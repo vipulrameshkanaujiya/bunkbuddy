@@ -11,11 +11,14 @@
 
 import './styles/variables.css';
 import './styles/liquid-glass.css';
+import './styles/home.css';
 
 import { LiquidGlassNavbar, TabKey } from './components/navigation/LiquidGlassNavbar';
 import { CompanionAvatar } from './components/home/CompanionAvatar';
 import { StreakMatrix } from './components/home/StreakMatrix';
+import { AutoPresentToggle } from './components/home/AutoPresentToggle';
 import { NextClassCard } from './components/home/NextClassCard';
+import { PrimarySubjectsAccordion } from './components/home/PrimarySubjectsAccordion';
 
 import { SwipableWeekStrip } from './components/schedule/SwipableWeekStrip';
 import { MonthCalendar } from './components/schedule/MonthCalendar';
@@ -52,7 +55,9 @@ export class AppOrchestrator {
   // Component instances for lifecycle management
   private homeCompanion: CompanionAvatar | null = null;
   private homeStreak: StreakMatrix | null = null;
+  private homeAutoPresent: AutoPresentToggle | null = null;
   private homeNextClass: NextClassCard | null = null;
+  private homePrimarySubjects: PrimarySubjectsAccordion | null = null;
 
   private scheduleWeekStrip: SwipableWeekStrip | null = null;
   private scheduleCalendar: MonthCalendar | null = null;
@@ -193,7 +198,9 @@ export class AppOrchestrator {
   private destroyActiveComponents(): void {
     if (this.homeCompanion) { this.homeCompanion.destroy(); this.homeCompanion = null; }
     if (this.homeStreak) { this.homeStreak.destroy(); this.homeStreak = null; }
+    if (this.homeAutoPresent) { this.homeAutoPresent.destroy(); this.homeAutoPresent = null; }
     if (this.homeNextClass) { this.homeNextClass.destroy(); this.homeNextClass = null; }
+    if (this.homePrimarySubjects) { this.homePrimarySubjects.destroy(); this.homePrimarySubjects = null; }
 
     if (this.scheduleWeekStrip) { this.scheduleWeekStrip.destroy(); this.scheduleWeekStrip = null; }
     if (this.scheduleCalendar) { this.scheduleCalendar.destroy(); this.scheduleCalendar = null; }
@@ -225,53 +232,136 @@ export class AppOrchestrator {
     if (!screen) return;
     screen.innerHTML = '';
 
-    // Header with greeting & companion
+    // Header with greeting, quick action controls & companion avatar
     const header = document.createElement('header');
     header.className = 'header';
-    header.style.display = 'flex';
-    header.style.justifyContent = 'space-between';
-    header.style.alignItems = 'center';
 
     const greetWrap = document.createElement('div');
+    greetWrap.className = 'greeting-wrap';
     const greetTitle = document.createElement('h1');
-    greetTitle.style.fontSize = '24px';
-    greetTitle.style.fontWeight = '700';
-    greetTitle.style.margin = '0';
+    greetTitle.className = 'greeting';
     const authState = authStore.getState();
-    greetTitle.textContent = `Hey, ${authState.user?.name.split(' ')[0] || 'Vipul'}`;
+    const userName = authState.user?.name.split(' ')[0] || 'Vipul';
+    greetTitle.textContent = `Good evening, ${userName}`;
     greetWrap.appendChild(greetTitle);
 
     const greetSub = document.createElement('p');
-    greetSub.style.fontSize = '13px';
-    greetSub.style.color = 'var(--muted)';
-    greetSub.style.margin = '2px 0 0 0';
+    greetSub.className = 'batch-meta';
     greetSub.textContent = 'AIIMS Patna MBBS • 2nd Prof';
     greetWrap.appendChild(greetSub);
     header.appendChild(greetWrap);
 
-    // Companion Avatar
+    // Header Right Actions (Notifications, Theme Toggle, Companion Avatar)
+    const headerActions = document.createElement('div');
+    headerActions.className = 'header-actions';
+
+    // 1. Notification Button with Badge
+    const notifBtn = document.createElement('button');
+    notifBtn.type = 'button';
+    notifBtn.className = 'theme-quick-btn notif-btn';
+    notifBtn.setAttribute('aria-label', 'Notifications');
+    notifBtn.title = 'Notifications';
+    notifBtn.style.position = 'relative';
+    notifBtn.innerHTML = `
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
+        <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
+      </svg>
+    `;
+    const pendingVerifs = attendanceStore.getState().pendingVerifications.filter((v) => v.status === 'pending').length;
+    const notifBadge = document.createElement('span');
+    notifBadge.className = 'notif-badge-pill';
+    notifBadge.textContent = String(pendingVerifs || 4);
+    notifBtn.appendChild(notifBadge);
+    notifBtn.addEventListener('click', () => {
+      HapticsService.light();
+      this.switchTab('attendance');
+    });
+    headerActions.appendChild(notifBtn);
+
+    // 2. Quick Theme Toggle Button
+    const themeBtn = document.createElement('button');
+    themeBtn.type = 'button';
+    themeBtn.className = 'theme-quick-btn';
+    themeBtn.setAttribute('aria-label', 'Toggle light or dark theme');
+    themeBtn.title = 'Toggle theme';
+    themeBtn.innerHTML = `
+      <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2"></path>
+        <path d="M12 20v2"></path>
+        <path d="m4.93 4.93 1.41 1.41"></path>
+        <path d="m17.66 17.66 1.41 1.41"></path>
+        <path d="M2 12h2"></path>
+        <path d="M20 12h2"></path>
+        <path d="m6.34 17.66-1.41 1.41"></path>
+        <path d="m19.07 4.93-1.41 1.41"></path>
+      </svg>
+      <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+      </svg>
+    `;
+    themeBtn.addEventListener('click', () => {
+      HapticsService.light();
+      const current = document.documentElement.getAttribute('data-theme') || 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      StorageService.setPreference('app_theme', next);
+    });
+    headerActions.appendChild(themeBtn);
+
+    // 3. Companion Avatar
     const compWrap = document.createElement('div');
     this.homeCompanion = new CompanionAvatar(compWrap, {
       name: 'BunkBuddy Owl',
       initialMood: 'success',
-      initialMessage: 'Great job maintaining attendance!',
+      initialMessage: 'Good job, Vipul!',
     });
-    header.appendChild(compWrap);
+    headerActions.appendChild(compWrap);
+    header.appendChild(headerActions);
     screen.appendChild(header);
 
-    // Streak Matrix
+    // 4. Streak Matrix Widget
     const streakContainer = document.createElement('div');
     this.homeStreak = new StreakMatrix(streakContainer, {
       streakCount: 19,
     });
     screen.appendChild(streakContainer);
 
-    // Next Class Card
+    // 5. Auto-Present Toggle Row
+    const autoPresentContainer = document.createElement('div');
+    this.homeAutoPresent = new AutoPresentToggle(autoPresentContainer);
+    screen.appendChild(autoPresentContainer);
+
+    // 6. Next Class Card
     const nextClassContainer = document.createElement('div');
     this.homeNextClass = new NextClassCard(nextClassContainer, {
       onNavigateSchedule: () => this.switchTab('schedule'),
     });
     screen.appendChild(nextClassContainer);
+
+    // 7. Primary Subjects Accordion
+    const subjectsContainer = document.createElement('div');
+    this.homePrimarySubjects = new PrimarySubjectsAccordion(subjectsContainer);
+    screen.appendChild(subjectsContainer);
+
+    // 8. Supported by Donor Footer
+    const footer = document.createElement('footer');
+    footer.className = 'footer-support';
+    const supSpan = document.createElement('span');
+    supSpan.textContent = 'Supported by';
+    footer.appendChild(supSpan);
+
+    const donorSlot = document.createElement('a');
+    donorSlot.className = 'donor-slot';
+    donorSlot.href = '#help';
+    const donorName = document.createElement('span');
+    donorName.className = 'donor-name';
+    donorName.id = 'donorName';
+    donorName.textContent = 'Ananya';
+    donorSlot.appendChild(donorName);
+    footer.appendChild(donorSlot);
+    screen.appendChild(footer);
   }
 
   private mountScheduleScreen(): void {

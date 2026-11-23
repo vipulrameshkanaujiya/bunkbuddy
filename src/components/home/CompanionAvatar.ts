@@ -58,6 +58,14 @@ export class CompanionAvatar {
     img.className = 'companion-img';
     img.alt = 'BunkBuddy Owl Companion';
     img.src = this.getAssetForMood(this.mood);
+    img.style.width = '48px';
+    img.style.height = '48px';
+    img.style.maxWidth = '48px';
+    img.style.maxHeight = '48px';
+    img.style.objectFit = 'contain';
+    img.style.flexShrink = '0';
+    img.style.display = 'block';
+    img.style.borderRadius = 'var(--radius)';
     this.imgElement = img;
     wrap.appendChild(img);
 

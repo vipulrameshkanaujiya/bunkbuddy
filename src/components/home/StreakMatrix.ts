@@ -56,14 +56,25 @@ export class StreakMatrix {
 
     const innerRow = document.createElement('div');
     innerRow.className = 'streak-inner-row';
+    innerRow.style.display = 'flex';
+    innerRow.style.alignItems = 'center';
+    innerRow.style.justifyContent = 'space-between';
+    innerRow.style.width = '100%';
 
     // Left: Week strip (4 days)
     const weekStrip = document.createElement('div');
     weekStrip.className = 'streak-week-strip';
+    weekStrip.style.display = 'flex';
+    weekStrip.style.alignItems = 'center';
+    weekStrip.style.gap = '8px';
 
     for (const day of this.days) {
       const dayItem = document.createElement('div');
       dayItem.className = 'streak-day-item';
+      dayItem.style.display = 'flex';
+      dayItem.style.flexDirection = 'column';
+      dayItem.style.alignItems = 'center';
+      dayItem.style.gap = '4px';
 
       const label = document.createElement('span');
       label.className = 'streak-day-label';
@@ -72,6 +83,11 @@ export class StreakMatrix {
 
       const pill = document.createElement('div');
       pill.className = `streak-day-pill ${day.status}`;
+      pill.style.width = '42px';
+      pill.style.height = '42px';
+      pill.style.display = 'flex';
+      pill.style.alignItems = 'center';
+      pill.style.justifyContent = 'center';
       if (day.status === 'checked') {
         pill.textContent = '✓';
       } else {
@@ -85,6 +101,9 @@ export class StreakMatrix {
     // Right: Large Heading with Flame Icon & Streak count
     const headingRight = document.createElement('div');
     headingRight.className = 'streak-heading-right';
+    headingRight.style.display = 'flex';
+    headingRight.style.alignItems = 'center';
+    headingRight.style.gap = '8px';
 
     const flameSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     flameSvg.setAttribute('class', 'flame-svg-large');
