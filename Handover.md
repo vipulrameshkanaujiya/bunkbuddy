@@ -4,35 +4,86 @@
 
 ---
 
-## Session: 2026-11-23 — Phase 0 Foundation Completed
+## Session: 2026-11-23 — Phase 1 Native Mobile Shell & Toolchain Completed
 
 - **Agent Model:** Gemini 3.8 Flash (High) / Antigravity Agent
-- **Status:** Phase 0 Completed (All acceptance criteria met; Phase 0.5 Seed Gate ready)
+- **Status:** Phase 1 Completed (Native Android shell, security configs, release keystore, and asset synchronization verified)
 - **Delivered in this session:**
-  1. **Repository & Governance Setup:**
-     - Initialized clean Git repository (`.git`, `.gitignore`, root commit `91fbc0e`).
-     - Created root [`Handover.md`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/Handover.md) and [`docs/Constraints.md`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/docs/Constraints.md) codifying non-negotiable architectural invariants (D1–D109).
-  2. **Canonical Threshold & Core Configuration:**
-     - Created [`lib/attendance/config.ts`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/lib/attendance/config.ts) establishing `ATTENDANCE_TARGET = 0.76` (75% statutory + 1% cushion) and NMC minimums.
-  3. **Rate Limiting & Auth Guards:**
-     - Created [`lib/rate-limit.ts`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/lib/rate-limit.ts) with D12 token-bucket policies (attendance mutations: 60/min; summary: 120/min; OCR imports: 5/hr).
-     - Created [`lib/auth/guards.ts`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/lib/auth/guards.ts) with `@aiims.edu` institutional domain lock, COPPA age gating (>= 13), and Batch Admin tenant isolation.
-  4. **Compliance Engines:**
-     - Created [`lib/compliance/nmc.ts`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/lib/compliance/nmc.ts) implementing independent mathematical evaluation for Theory (75%) vs Practical/Clinical Postings (80%).
-     - Created [`lib/compliance/dpdp.ts`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/lib/compliance/dpdp.ts) with data minimization validator, Section 12 erasure pipeline (30 days), and 72-hour DPBI breach reporting format.
-  5. **CI Anti-Hallucination Pipeline (D27):**
-     - [`scripts/lint-magic-numbers.js`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/scripts/lint-magic-numbers.js)
-     - [`scripts/lint-routes.js`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy 2.0/scripts/lint-routes.js)
-     - [`scripts/lint-import-boundaries.js`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy 2.0/scripts/lint-import-boundaries.js)
-     - [`scripts/lint-migrations.js`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy 2.0/scripts/lint-migrations.js)
-  6. **Database Foundation:**
-     - [`supabase/migrations/001_initial_schema.sql`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy 2.0/supabase/migrations/001_initial_schema.sql)
-     - [`supabase/seed.sql`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy 2.0/supabase/seed.sql) for AIIMS Patna and the 4 cohorts.
-  7. **Native Toolchain Configuration:**
-     - [`package.json`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy 2.0/package.json), [`tsconfig.json`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy 2.0/tsconfig.json), [`capacitor.config.ts`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy 2.0/capacitor.config.ts).
-     - Verified test suite: 12 unit tests passing in Vitest (`tests/unit/compliance.test.ts`, `tests/unit/auth-guards.test.ts`).
-     - TypeScript typecheck passing with 0 errors (`npm run typecheck`).
-- **Next Priorities (Phase 1):**
-  - Native Mobile Shell Setup (Capacitor 6 Android project initialization: `npx cap add android`, `AndroidManifest.xml` security hardening, Keystore generation).
+  1. **Capacitor 6 Android Platform Initialization:**
+     - Bundled production web build (`dist/index.html` and static assets).
+     - Generated native Android Studio project (`android/`) via `npx cap add android`.
+     - Linked 9 native hardware plugins: App, Haptics, Keyboard, Local Notifications, Network, Preferences, Push Notifications, Screen Orientation, and Status Bar.
+  2. **Android Native Security Hardening:**
+     - Enforced in [`android/app/src/main/AndroidManifest.xml`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/android/app/src/main/AndroidManifest.xml):
+       - `android:usesCleartextTraffic="false"`
+       - `android:allowBackup="false"` (adb backup extraction blocked)
+       - `android:networkSecurityConfig="@xml/network_security_config"`
+       - `launchMode="singleTask"`, `screenOrientation="portrait"`
+       - Deep linking domain filter pinned to `bunkbuddy.aiims.edu`.
+  3. **Network Security Specification:**
+     - Created [`android/app/src/main/res/xml/network_security_config.xml`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/android/app/src/main/res/xml/network_security_config.xml) with global cleartext traffic prohibition and CA trust anchors for `aiims.edu`.
+  4. **ProGuard / R8 Obfuscation:**
+     - Configured [`android/app/proguard-rules.pro`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/android/app/proguard-rules.pro) preserving WebView interfaces and Capacitor plugins while obfuscating source and shrinking dead code.
+  5. **Gradle Release Signing & Keystore:**
+     - Generated cryptographically secure 2048-bit RSA release signing key: `android/app/bunkbuddy-release.keystore` (10,000-day validity, protected by `.gitignore`).
+     - Configured [`android/app/build.gradle`](file:///c:/Users/prant/OneDrive/Documents/ANTIGRAVITY%20PROJECTS/bunkbuddy%202.0/android/app/build.gradle) with `versionCode 20001`, `versionName "2.0.1"`, and automated release signing.
+  6. **Asset Synchronization & CI Checks:**
+     - Synchronized web assets to Android assets (`npx cap sync android`).
+     - All 4 CI checks passing (`npm run ci:all`), Vitest 12/12 passing (`npm test`), and TypeScript typechecking passing with 0 errors.
+---
+
+## Session: 2026-11-23 — Phase 2 Modular Frontend Architecture & State Hydration Completed
+
+- **Agent Model:** Gemini 3.8 Flash (High) / Antigravity Agent
+- **Status:** Phase 2 Completed (Full TypeScript component decoupling, reactive Zustand state stores, native services, Apple Monochrome HIG compliance, and Security Checkpoint 2 passed)
+- **Delivered in this session:**
+  1. **Component Decoupling & Modular Architecture (`src/components/`):**
+     - `navigation/`:
+       - `TabGlider.ts`: Guglielmo Giannattasio spring meniscus sliding highlight physics.
+       - `LiquidGlassNavbar.ts`: 5-column locked floating island dock, 44×44px touch targets, monochrome badges.
+     - `home/`:
+       - `CompanionAvatar.ts`: AIIMS Patna Owl companion (idle/success/alert states, speech bubble, pop physics).
+       - `StreakMatrix.ts`: 4-day upward attendance strip, flame counter, Chess.com celebration modal.
+       - `NextClassCard.ts`: 12h upcoming lecture card, 44×44px Present/Absent tactile buttons, 5000ms guard.
+     - `schedule/`:
+       - `SwipableWeekStrip.ts`: 5-day auto-centering calendar strip (2 days left, active center, 2 days right), touch swipe gestures.
+       - `MonthCalendar.ts`: 7-column monthly grid with month/year navigation.
+       - `ClassFilter.ts`: Topic/faculty search with length clamping & segmented type filters.
+     - `attendance/`:
+       - `ActivityRings.ts`: Concentric dual SVG activity rings (Theory & Practical NMC statutory tracks), target 76% safe zone, popover explainer.
+       - `VerifyBanner.ts`: Baseline change notice with confirm / dispute review flow.
+       - `PastAccordion.ts`: Monthly reverse-chronological archive with CSV export.
+     - `simulator/`:
+       - `QuickBunkStepper.ts`: Missed classes stepper (clamped 0–30) with 2-day preset.
+       - `VacationPlanner.ts`: Date range selector with pre/post-exam presets.
+       - `VerdictCard.ts`: High-contrast SAFE / TIGHT / UNSAFE verdict with explicit blocker subject naming.
+     - `profile/`:
+       - `PreferencesCard.ts`: 12h/24h toggle, birthday broadcast switch, auto-present switch, cache purge.
+       - `ThemePicker.ts`: System/Light/Dark with native View Transitions API circular ripple reveal.
+       - `DataErasureModal.ts`: DPDP Act 2023 Section 12 Right to Erasure flow requiring typed "DELETE" confirmation.
+     - `admin/`:
+       - `ImporterModal.ts`: 3-mode OCR staging review table sanitized via `DOMPurify.sanitize()`.
+       - `ScheduleCloner.ts`: Week-to-week schedule replication with collision detection.
+       - `BatchExchanger.ts`: 3-tier governance modal for Year-Back student batch realignments.
+  2. **Reactive State Stores (`src/store/`):**
+     - `authStore.ts`: Session management, role whitelist, token handling.
+     - `attendanceStore.ts`: 5000ms cooldown guard, baseline confirmations, formal dispute queue.
+     - `scheduleStore.ts`: Timetable sessions, active date, week/month view modes.
+  3. **Native Device Services (`src/services/`):**
+     - `haptics.ts`: Impact and notification tactile feedback wrapper.
+     - `storage.ts`: Typed preference persistence and offline attendance queue.
+     - `api.ts`: Typed REST client with RFC 7807 error handling.
+  4. **Security Checkpoint 2 Enforcement:**
+     - Zero Unsanitized Dynamic DOM Insertion (strict text nodes & DOMPurify).
+     - Input Clamping & Validation (min/max numeric bounds, character limits).
+     - Lifecycle Memory Leak Audit (`destroyActiveComponents()` detaching all listeners on screen unmount).
+     - Automated Monochrome HIG Compliance Lint (`scripts/lint-monochrome.js`: 0 occurrences of `#007AFF`, `var(--orange)`, or red badges).
+  5. **Verification & Mobile Shell Synchronization:**
+     - Full CI Suite (`npm run ci:all`): 5 automated lint passes + strict `tsc --noEmit` passing with 0 errors.
+     - Unit Tests (`npm test`): 12/12 passing in Vitest.
+     - Vite Production Build (`npm run build`): Clean bundle (153kB raw / 42kB gzip).
+     - Capacitor Android Sync (`npx cap sync android`): 9 native plugins linked and web assets synced to `android/app/src/main/assets/public`.
+- **Next Priorities (Phase 3):**
+  - Backend API, Supabase Edge Functions / Cloudflare Workers, Google OAuth institutional `@aiims.edu` domain lock, and Gemini Vision Multimodal OCR microservice.
 - **Rollback Strategy:**
-  - Stable checkpoint at Git commit `91fbc0e`.
+  - Stable checkpoints at Git commit `9ea3a34` (Phase 1) and `91fbc0e` (Phase 0).

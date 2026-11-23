@@ -1,0 +1,218 @@
+/* ==========================================================================
+   BunkBuddy 2.0 — Liquid Glass & Surface Utilities (liquid-glass.css)
+   Guglielmo Giannattasio Liquid Glass Floating Island & Apple HIG Surfaces
+   ========================================================================== */
+
+/* Mobile Shell reference canvas (390 x 844px) */
+.phone {
+  width: 100%;
+  max-width: 430px;
+  min-height: 100vh;
+  margin: 0 auto;
+  position: relative;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+/* Floating Liquid Glass Island Navigation Dock (Decision D77, D94, D106) */
+.tab-bar {
+  position: fixed;
+  bottom: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 28px);
+  max-width: 382px;
+  height: 60px;
+  border-radius: var(--radius-pill);
+  background: var(--chrome-glass);
+  backdrop-filter: blur(28px) saturate(210%);
+  -webkit-backdrop-filter: blur(28px) saturate(210%);
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  display: grid !important;
+  grid-template-columns: repeat(5, 1fr) !important;
+  align-items: center;
+  z-index: 1000;
+  padding: 0 4px;
+}
+
+/* Liquid Meniscus Glider */
+.tab-glider {
+  position: absolute;
+  top: 5px;
+  bottom: 5px;
+  border-radius: 980px;
+  background: rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08), inset 0 1px 1px rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+  z-index: 1;
+  transition: transform 0.34s cubic-bezier(0.34, 1.4, 0.64, 1), width 0.22s ease !important;
+}
+
+html[data-theme="dark"] .tab-glider {
+  background: rgba(255, 255, 255, 0.16) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35),
+              inset 0 1px 1.5px rgba(255, 255, 255, 0.28),
+              inset 0 -1px 1px rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Tab Item Touch Target */
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  text-decoration: none;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 500;
+  transition: all var(--duration-snappy) var(--ease-spring);
+  position: relative;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  user-select: none;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tab-item:active {
+  transform: scale(0.92);
+}
+
+.tab-item.active {
+  color: var(--tab-active-color);
+  font-weight: 700;
+}
+
+.tab-item svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 1.8;
+  transition: stroke var(--duration-snappy) var(--ease-spring);
+}
+
+.tab-item.active svg {
+  stroke: var(--tab-active-color);
+}
+
+/* Notification Badge Pill (Monochrome Theme Accordance - Decision D105, D108) */
+.notif-badge-pill {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: var(--radius-pill);
+  background: var(--notif-badge-bg);
+  color: var(--notif-badge-fg);
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid var(--bg);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+}
+
+/* Liquid Glass Cards & Sheets */
+.glass-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04), 0 4px 12px rgba(0, 0, 0, 0.02);
+  transition: transform var(--duration-fast) var(--ease-spring);
+}
+
+.glass-card:active {
+  transform: scale(0.99);
+}
+
+/* Inset Dialog Modal Backdrops */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--backdrop);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 2000;
+  animation: fadeIn 200ms ease;
+}
+
+.modal-dialog {
+  width: 100%;
+  max-width: 360px;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  padding: 24px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
+  animation: popIn 240ms var(--ease-spring-bounce);
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  to { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+/* Primary Action Button (Apple HIG Monochrome) */
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--tab-active-color);
+  color: var(--card);
+  font-size: 14px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: transform 100ms var(--ease-spring), opacity 150ms ease;
+}
+
+.btn-primary:active {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+
+/* Secondary Frosted Glass Button */
+.btn-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 18px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-subtle);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: transform 100ms var(--ease-spring);
+}
+
+.btn-secondary:active {
+  transform: scale(0.96);
+}
