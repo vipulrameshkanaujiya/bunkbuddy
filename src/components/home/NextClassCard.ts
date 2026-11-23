@@ -163,22 +163,22 @@ export class NextClassCard {
 
     // Action button pair (Min 44x44px touch targets)
     const btnPair = document.createElement('div');
-    btnPair.style.display = 'grid';
-    btnPair.style.gridTemplateColumns = '1fr 1fr';
-    btnPair.style.gap = '8px';
+    btnPair.className = 'btn-pair';
 
     const btnPresent = document.createElement('button');
     btnPresent.type = 'button';
-    btnPresent.className = `btn-secondary ${this.classData.status === 'present' ? 'active' : ''}`;
-    btnPresent.style.minHeight = '44px';
-    btnPresent.textContent = this.classData.status === 'present' ? '✓ Present' : 'Present';
+    btnPresent.className = 'att-btn present';
+    btnPresent.id = 'homeBtnPresent';
+    btnPresent.setAttribute('aria-pressed', this.classData.status === 'present' ? 'true' : 'false');
+    btnPresent.textContent = 'Present';
     this.presentBtn = btnPresent;
 
     const btnAbsent = document.createElement('button');
     btnAbsent.type = 'button';
-    btnAbsent.className = `btn-secondary ${this.classData.status === 'absent' ? 'active' : ''}`;
-    btnAbsent.style.minHeight = '44px';
-    btnAbsent.textContent = this.classData.status === 'absent' ? '✕ Absent' : 'Absent';
+    btnAbsent.className = 'att-btn absent';
+    btnAbsent.id = 'homeBtnAbsent';
+    btnAbsent.setAttribute('aria-pressed', this.classData.status === 'absent' ? 'true' : 'false');
+    btnAbsent.textContent = 'Absent';
     this.absentBtn = btnAbsent;
 
     this.presentHandler = () => this.handleMark('present');
@@ -196,34 +196,21 @@ export class NextClassCard {
   }
 
   private handleMark(status: 'present' | 'absent'): void {
-    const store = attendanceStore.getState();
-    const today = new Date().toISOString().split('T')[0] as string;
+    const isCurrentlyActive = this.classData.status === status;
+    const nextStatus = isCurrentlyActive ? 'unmarked' : status;
 
-    const success = store.markAttendance(this.classData.id, today, status);
-    if (!success) {
-      HapticsService.warning();
-      return;
+    if (nextStatus !== 'unmarked') {
+      const store = attendanceStore.getState();
+      const today = new Date().toISOString().split('T')[0] as string;
+      store.markAttendance(this.classData.id, today, nextStatus);
     }
 
-    this.classData.status = status;
-    HapticsService.success();
+    this.classData.status = nextStatus;
+    HapticsService.light();
 
     if (this.presentBtn && this.absentBtn) {
-      if (status === 'present') {
-        this.presentBtn.textContent = '✓ Present';
-        this.presentBtn.style.fontWeight = '700';
-        this.presentBtn.style.borderColor = 'var(--text)';
-        this.absentBtn.textContent = 'Absent';
-        this.absentBtn.style.fontWeight = '500';
-        this.absentBtn.style.borderColor = 'var(--border)';
-      } else {
-        this.absentBtn.textContent = '✕ Absent';
-        this.absentBtn.style.fontWeight = '700';
-        this.absentBtn.style.borderColor = 'var(--text)';
-        this.presentBtn.textContent = 'Present';
-        this.presentBtn.style.fontWeight = '500';
-        this.presentBtn.style.borderColor = 'var(--border)';
-      }
+      this.presentBtn.setAttribute('aria-pressed', nextStatus === 'present' ? 'true' : 'false');
+      this.absentBtn.setAttribute('aria-pressed', nextStatus === 'absent' ? 'true' : 'false');
     }
   }
 

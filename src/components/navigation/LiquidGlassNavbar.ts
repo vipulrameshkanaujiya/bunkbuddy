@@ -43,35 +43,35 @@ export class LiquidGlassNavbar {
       {
         key: 'home',
         label: 'Home',
-        svgPath: '<path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
+        svgPath: '<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline>',
       },
       {
         key: 'schedule',
         label: 'Schedule',
-        svgPath: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+        svgPath: '<rect width="18" height="18" x="3" y="4" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line>',
       },
       {
         key: 'attendance',
         label: 'Attendance',
         badgeCount: pendingBadgeCount,
-        svgPath: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+        svgPath: '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect><path d="m9 14 2 2 4-4"></path>',
       },
       {
         key: 'simulator',
         label: 'Simulator',
-        svgPath: '<polygon points="5 3 19 12 5 21 5 3"/>',
+        svgPath: '<line x1="4" x2="20" y1="12" y2="12"></line><line x1="4" x2="20" y1="6" y2="6"></line><line x1="4" x2="20" y1="18" y2="18"></line><circle cx="8" cy="6" r="2"></circle><circle cx="16" cy="12" r="2"></circle><circle cx="10" cy="18" r="2"></circle>',
       },
       {
         key: 'profile',
         label: 'Profile',
-        svgPath: '<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+        svgPath: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle>',
       },
     ];
 
     const nav = document.createElement('nav');
     nav.className = 'tab-bar';
     nav.setAttribute('role', 'navigation');
-    nav.setAttribute('aria-label', 'Main Navigation');
+    nav.setAttribute('aria-label', 'Primary');
     this.navElement = nav;
 
     this.buttonMap.clear();
@@ -87,26 +87,37 @@ export class LiquidGlassNavbar {
 
       // Build SVG securely using namespace
       const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('width', '20');
+      svg.setAttribute('height', '20');
       svg.setAttribute('viewBox', '0 0 24 24');
       svg.setAttribute('fill', 'none');
       svg.setAttribute('stroke', 'currentColor');
-      svg.setAttribute('stroke-width', '1.8');
+      svg.setAttribute('stroke-width', '2');
       svg.setAttribute('stroke-linecap', 'round');
       svg.setAttribute('stroke-linejoin', 'round');
       svg.innerHTML = tab.svgPath; // Static hardcoded SVG path vectors only
-      btn.appendChild(svg);
 
-      const labelSpan = document.createElement('span');
-      labelSpan.textContent = tab.label;
-      btn.appendChild(labelSpan);
+      if (tab.key === 'attendance') {
+        const iconWrap = document.createElement('div');
+        iconWrap.style.cssText = 'position:relative;display:inline-flex;align-items:center;';
+        iconWrap.appendChild(svg);
 
-      if (tab.badgeCount && tab.badgeCount > 0) {
         const badge = document.createElement('span');
-        badge.className = 'notif-badge-pill';
-        badge.setAttribute('aria-label', `${tab.badgeCount} pending items`);
-        badge.textContent = String(tab.badgeCount);
-        btn.appendChild(badge);
+        badge.className = `tab-badge ${tab.badgeCount && tab.badgeCount > 0 ? '' : 'hidden'}`;
+        badge.id = 'attBadge';
+        badge.textContent = String(tab.badgeCount || 1);
+        iconWrap.appendChild(badge);
+        btn.appendChild(iconWrap);
+      } else {
+        btn.appendChild(svg);
       }
+
+      const mbLabel = document.createElement('span');
+      mbLabel.className = 'mb-label';
+      const labelText = document.createElement('span');
+      labelText.textContent = tab.label;
+      mbLabel.appendChild(labelText);
+      btn.appendChild(mbLabel);
 
       const handleClick = () => {
         if (this.activeTab !== tab.key) {

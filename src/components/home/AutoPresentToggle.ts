@@ -47,14 +47,16 @@ export class AutoPresentToggle {
 
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'switch-btn';
+    btn.className = 'switch-btn apple-switch';
+    btn.id = 'autoPresentSwitch';
     btn.setAttribute('role', 'switch');
     btn.setAttribute('aria-checked', isEnabled ? 'true' : 'false');
     btn.setAttribute('aria-label', 'Toggle Auto-present');
     this.switchBtn = btn;
 
     const knob = document.createElement('span');
-    knob.className = 'switch-knob';
+    knob.className = 'switch-knob apple-switch-knob';
+    knob.id = 'autoPresentKnob';
     btn.appendChild(knob);
     row.appendChild(btn);
 
