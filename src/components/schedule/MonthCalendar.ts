@@ -10,7 +10,7 @@
  */
 
 import { HapticsService } from '../../services/haptics';
-import { useScheduleStore } from '../../store/scheduleStore';
+import { scheduleStore } from '../../store/scheduleStore';
 
 export interface MonthCalendarOptions {
   initialDate?: string; // YYYY-MM-DD
@@ -153,7 +153,7 @@ export class MonthCalendar {
       const handleDayClick = () => {
         this.selectedDateStr = dateStr;
         HapticsService.light();
-        const store = useScheduleStore.getState();
+        const store = scheduleStore.getState();
         store.setSelectedDate(dateStr);
         if (this.onSelectDate) this.onSelectDate(dateStr);
         this.render();

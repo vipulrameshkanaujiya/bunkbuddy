@@ -37,9 +37,9 @@ import { ImporterModal } from './components/admin/ImporterModal';
 import { ScheduleCloner } from './components/admin/ScheduleCloner';
 import { BatchExchanger } from './components/admin/BatchExchanger';
 
-import { useAuthStore } from './store/authStore';
-import { useAttendanceStore } from './store/attendanceStore';
-import { useScheduleStore } from './store/scheduleStore';
+import { authStore } from './store/authStore';
+import { attendanceStore } from './store/attendanceStore';
+import { scheduleStore } from './store/scheduleStore';
 import { StorageService } from './services/storage';
 import { HapticsService } from './services/haptics';
 import { ATTENDANCE_TARGET, NMC_THEORY_STATUTORY } from '../lib/attendance/config';
@@ -102,12 +102,12 @@ export class AppOrchestrator {
       this.navbar = new LiquidGlassNavbar(navContainer, (tab) => {
         this.switchTab(tab);
       });
-      const pendingCount = useAttendanceStore.getState().pendingVerifications.filter((v) => v.status === 'pending').length;
+      const pendingCount = attendanceStore.getState().pendingVerifications.filter((v) => v.status === 'pending').length;
       this.navbar.render(pendingCount);
     }
 
     // 4. Subscribe to state updates
-    useAttendanceStore.subscribe((state) => {
+    attendanceStore.subscribe((state) => {
       const pending = state.pendingVerifications.filter((v) => v.status === 'pending').length;
       if (this.navbar) {
         this.navbar.updateBadge('attendance', pending);
@@ -237,7 +237,7 @@ export class AppOrchestrator {
     greetTitle.style.fontSize = '24px';
     greetTitle.style.fontWeight = '700';
     greetTitle.style.margin = '0';
-    const authState = useAuthStore.getState();
+    const authState = authStore.getState();
     greetTitle.textContent = `Hey, ${authState.user?.name.split(' ')[0] || 'Vipul'}`;
     greetWrap.appendChild(greetTitle);
 
@@ -300,7 +300,7 @@ export class AppOrchestrator {
     const weekStripContainer = document.createElement('div');
     this.scheduleWeekStrip = new SwipableWeekStrip(weekStripContainer, {
       onSelectDate: (d) => {
-        useScheduleStore.getState().setSelectedDate(d);
+        scheduleStore.getState().setSelectedDate(d);
         this.renderScheduleList();
       },
     });
@@ -321,7 +321,7 @@ export class AppOrchestrator {
     calWrap.style.marginTop = '10px';
     this.scheduleCalendar = new MonthCalendar(calWrap, {
       onSelectDate: (d) => {
-        useScheduleStore.getState().setSelectedDate(d);
+        scheduleStore.getState().setSelectedDate(d);
         this.renderScheduleList();
       },
     });
@@ -337,7 +337,7 @@ export class AppOrchestrator {
     if (!listWrap) return;
     listWrap.innerHTML = '';
 
-    const store = useScheduleStore.getState();
+    const store = scheduleStore.getState();
     let classes = store.classes;
 
     if (type !== 'all') {

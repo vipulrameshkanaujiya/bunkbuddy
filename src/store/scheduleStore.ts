@@ -4,7 +4,7 @@
  * Manages daily classes, week auto-centering, and calendar navigation.
  */
 
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 
 export interface ClassSession {
   id: string;
@@ -88,7 +88,7 @@ export const TODAY_SESSIONS_INITIAL: ClassSession[] = [
   },
 ];
 
-export const useScheduleStore = create<ScheduleState>((set) => ({
+export const scheduleStore = createStore<ScheduleState>((set) => ({
   selectedDate: '2026-11-12',
   calendarMode: 'week',
   searchQuery: '',
@@ -104,3 +104,5 @@ export const useScheduleStore = create<ScheduleState>((set) => ({
       ),
     })),
 }));
+
+export const useScheduleStore = scheduleStore;

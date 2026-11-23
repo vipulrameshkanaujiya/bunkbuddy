@@ -11,7 +11,7 @@
 
 import DOMPurify from 'dompurify';
 import { HapticsService } from '../../services/haptics';
-import { useAttendanceStore } from '../../store/attendanceStore';
+import { attendanceStore } from '../../store/attendanceStore';
 
 export interface VerifyBannerOptions {
   onResolved?: () => void;
@@ -35,7 +35,7 @@ export class VerifyBanner {
   public render(): void {
     this.destroy();
 
-    const store = useAttendanceStore.getState();
+    const store = attendanceStore.getState();
     const pendingItem = store.pendingVerifications.find((v) => v.status === 'pending');
 
     if (!pendingItem) {

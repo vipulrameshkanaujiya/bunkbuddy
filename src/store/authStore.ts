@@ -4,7 +4,7 @@
  * Manages active student profile, institutional role, and session hydration.
  */
 
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 import { UserRole } from '../../lib/auth/guards';
 
 export interface StudentProfile {
@@ -51,7 +51,7 @@ export const DEFAULT_STUDENT_VIPUL: StudentProfile = {
   birthYear: 2005,
 };
 
-export const useAuthStore = create<AuthState>((set) => ({
+export const authStore = createStore<AuthState>((set) => ({
   user: DEFAULT_STUDENT_VIPUL,
   isAuthenticated: true,
   isLoading: false,
@@ -65,3 +65,5 @@ export const useAuthStore = create<AuthState>((set) => ({
   setBirthdayOptIn: (birthdayBroadcastOptIn) => set({ birthdayBroadcastOptIn }),
   logout: () => set({ user: null, isAuthenticated: false }),
 }));
+
+export const useAuthStore = authStore;

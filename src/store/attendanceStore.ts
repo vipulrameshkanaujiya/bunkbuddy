@@ -8,7 +8,7 @@
  * - Temporal cutoff partitioning (Decision D45)
  */
 
-import { create } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 
 export interface SubjectAttendanceRecord {
   subjectId: string;
@@ -115,7 +115,7 @@ export const INITIAL_ATTENDANCE_RECORDS: Record<string, SubjectAttendanceRecord>
   },
 };
 
-export const useAttendanceStore = create<AttendanceState>((set, get) => ({
+export const attendanceStore = createStore<AttendanceState>((set, get) => ({
   records: INITIAL_ATTENDANCE_RECORDS,
   pendingVerifications: [
     {
@@ -163,3 +163,5 @@ export const useAttendanceStore = create<AttendanceState>((set, get) => ({
     return true;
   },
 }));
+
+export const useAttendanceStore = attendanceStore;

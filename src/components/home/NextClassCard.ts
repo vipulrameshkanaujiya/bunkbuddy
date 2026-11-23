@@ -10,7 +10,7 @@
  */
 
 import { HapticsService } from '../../services/haptics';
-import { useAttendanceStore } from '../../store/attendanceStore';
+import { attendanceStore } from '../../store/attendanceStore';
 
 export interface NextClassData {
   id: string;
@@ -196,7 +196,7 @@ export class NextClassCard {
   }
 
   private handleMark(status: 'present' | 'absent'): void {
-    const store = useAttendanceStore.getState();
+    const store = attendanceStore.getState();
     const today = new Date().toISOString().split('T')[0] as string;
 
     const success = store.markAttendance(this.classData.id, today, status);

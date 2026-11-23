@@ -10,7 +10,7 @@
  */
 
 import { HapticsService } from '../../services/haptics';
-import { useScheduleStore } from '../../store/scheduleStore';
+import { scheduleStore } from '../../store/scheduleStore';
 
 export interface WeekDayItem {
   dateStr: string; // YYYY-MM-DD
@@ -39,7 +39,7 @@ export class SwipableWeekStrip {
   constructor(container: HTMLElement, options?: SwipableWeekStripOptions) {
     this.container = container;
     this.onSelectDate = options?.onSelectDate;
-    const store = useScheduleStore.getState();
+    const store = scheduleStore.getState();
     this.selectedDate = store.selectedDate || (new Date().toISOString().split('T')[0] as string);
     this.render();
   }
@@ -145,7 +145,7 @@ export class SwipableWeekStrip {
     this.selectedDate = dateStr;
     HapticsService.light();
 
-    const store = useScheduleStore.getState();
+    const store = scheduleStore.getState();
     store.setSelectedDate(dateStr);
 
     if (this.onSelectDate) {

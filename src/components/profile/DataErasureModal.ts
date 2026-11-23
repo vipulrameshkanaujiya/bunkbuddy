@@ -11,7 +11,7 @@
 
 import { HapticsService } from '../../services/haptics';
 import { StorageService } from '../../services/storage';
-import { useAuthStore } from '../../store/authStore';
+import { authStore } from '../../store/authStore';
 
 export interface DataErasureModalOptions {
   onErasureCompleted?: () => void;
@@ -142,7 +142,7 @@ export class DataErasureModal {
       deleteBtn.disabled = true;
 
       await StorageService.clearPreferences();
-      useAuthStore.getState().logout();
+      authStore.getState().logout();
 
       this.close();
       if (this.onErasureCompleted) {
