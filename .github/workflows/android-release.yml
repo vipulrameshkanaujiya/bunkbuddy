@@ -1,0 +1,84 @@
+name: BunkBuddy 2.0 — Android Release Build & Deployment
+
+on:
+  push:
+    branches: [ master, main ]
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: 'npm'
+
+      - name: Set up OpenJDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install NPM Dependencies
+        run: npm ci
+
+      - name: Run CI Lint Pipeline (7 Automated Passes)
+        run: npm run ci:all
+
+      - name: Run Vitest Unit & Security Test Suites
+        run: npm test
+
+      - name: Run Mutation Verification Suite (Stryker)
+        run: npm run test:mutation
+
+      - name: Build Web Production Assets
+        run: npm run build
+
+      - name: Synchronize Capacitor Android Assets
+        run: npx cap sync android
+
+      - name: Grant Execute Permission to Gradle Wrapper
+        run: chmod +x android/gradlew
+
+      - name: Compile Standalone Release APK
+        run: |
+          cd android
+          ./gradlew assembleRelease
+        env:
+          BUNKBUDDY_KEYSTORE_PASSWORD: ${{ secrets.BUNKBUDDY_KEYSTORE_PASSWORD || 'bunkbuddy2026' }}
+          BUNKBUDDY_KEY_PASSWORD: ${{ secrets.BUNKBUDDY_KEY_PASSWORD || 'bunkbuddy2026' }}
+
+      - name: Compile Google Play Store AAB Bundle
+        run: |
+          cd android
+          ./gradlew bundleRelease
+        env:
+          BUNKBUDDY_KEYSTORE_PASSWORD: ${{ secrets.BUNKBUDDY_KEYSTORE_PASSWORD || 'bunkbuddy2026' }}
+          BUNKBUDDY_KEY_PASSWORD: ${{ secrets.BUNKBUDDY_KEY_PASSWORD || 'bunkbuddy2026' }}
+
+      - name: Upload Release APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BunkBuddy-Release-APK
+          path: android/app/build/outputs/apk/release/*.apk
+          retention-days: 30
+
+      - name: Upload Google Play AAB Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: BunkBuddy-GooglePlay-AAB
+          path: android/app/build/outputs/bundle/release/*.aab
+          retention-days: 30
