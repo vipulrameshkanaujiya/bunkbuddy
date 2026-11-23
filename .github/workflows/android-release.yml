@@ -55,21 +55,31 @@ jobs:
       - name: Grant Execute Permission to Gradle Wrapper
         run: chmod +x android/gradlew
 
+      - name: Decode Android Release Keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > android/app/bunkbuddy-release.keystore
+
       - name: Compile Standalone Release APK
         run: |
           cd android
           ./gradlew assembleRelease
         env:
-          BUNKBUDDY_KEYSTORE_PASSWORD: ${{ secrets.BUNKBUDDY_KEYSTORE_PASSWORD || 'bunkbuddy2026' }}
-          BUNKBUDDY_KEY_PASSWORD: ${{ secrets.BUNKBUDDY_KEY_PASSWORD || 'bunkbuddy2026' }}
+          BUNKBUDDY_KEYSTORE_PASSWORD: ${{ secrets.BUNKBUDDY_KEYSTORE_PASSWORD }}
+          BUNKBUDDY_KEY_PASSWORD: ${{ secrets.BUNKBUDDY_KEY_PASSWORD }}
 
       - name: Compile Google Play Store AAB Bundle
         run: |
           cd android
           ./gradlew bundleRelease
         env:
-          BUNKBUDDY_KEYSTORE_PASSWORD: ${{ secrets.BUNKBUDDY_KEYSTORE_PASSWORD || 'bunkbuddy2026' }}
-          BUNKBUDDY_KEY_PASSWORD: ${{ secrets.BUNKBUDDY_KEY_PASSWORD || 'bunkbuddy2026' }}
+          BUNKBUDDY_KEYSTORE_PASSWORD: ${{ secrets.BUNKBUDDY_KEYSTORE_PASSWORD }}
+          BUNKBUDDY_KEY_PASSWORD: ${{ secrets.BUNKBUDDY_KEY_PASSWORD }}
+
+      - name: Cleanup Android Release Keystore
+        if: always()
+        run: rm -f android/app/bunkbuddy-release.keystore
 
       - name: Upload Release APK Artifact
         uses: actions/upload-artifact@v4
