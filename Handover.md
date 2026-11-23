@@ -83,7 +83,39 @@
      - Unit Tests (`npm test`): 12/12 passing in Vitest.
      - Vite Production Build (`npm run build`): Clean bundle (153kB raw / 42kB gzip).
      - Capacitor Android Sync (`npx cap sync android`): 9 native plugins linked and web assets synced to `android/app/src/main/assets/public`.
-- **Next Priorities (Phase 3):**
-  - Backend API, Supabase Edge Functions / Cloudflare Workers, Google OAuth institutional `@aiims.edu` domain lock, and Gemini Vision Multimodal OCR microservice.
+---
+
+## Session: 2026-11-23 — Phase 3 Backend API, Authentication & Multimodal OCR Microservice Completed
+
+- **Agent Model:** Gemini 3.8 Flash (High) / Antigravity Agent
+- **Status:** Phase 3 Completed (Institutional OAuth domain lock, cryptographic JWT tokens, Gemini Flash multimodal OCR microservice, RESTful /api/v1/ router, rate limiter, immutable audit logger, RLS migrations, and Security Checkpoint 3 passed)
+- **Delivered in this session:**
+  1. **Database Schema & RLS Migrations (`supabase/migrations/002_phase3_backend_schema.sql`):**
+     - Authored PostgreSQL migration for `attendance_records` (constraints: `theory_attended <= theory_total`, `practical_attended <= practical_total`).
+     - Added `schedules`, `batch_exchange_requests`, `disputes`, and `admin_audit_logs`.
+     - Configured Row-Level Security (RLS) policies: students restricted to self records, batch admins restricted to their cohort, append-only audit logging.
+     - Passed `scripts/lint-migrations.js` with clean `$$` delimiters.
+  2. **Zod Validation Schemas (`src/backend/schemas.ts`):**
+     - Enforced `@aiims.edu` institutional domain regex and 4–7 digit roll number format.
+     - Defined bounded schemas for attendance mutations, disputes, 10MB file caps for OCR (`OcrUploadRequestSchema`), and `OcrResultPayloadSchema`.
+  3. **Institutional Authentication & JWT Engine (`src/backend/auth.ts`):**
+     - Built Google OAuth domain lock rejecting non-`@aiims.edu` addresses with RFC 7807 401 Unauthorized Problem Details.
+     - Built cryptographically signed JWT access tokens (15-min TTL) and rotating Refresh Token flow (30-day TTL).
+  4. **Multimodal Gemini Flash OCR Microservice (`src/backend/ocr.ts`):**
+     - Integrated official Google Gen AI SDK (`@google/genai`) with model `gemini-2.0-flash`.
+     - Enforced strict JSON schema extraction for clinical attendance registers.
+     - Added deterministic test suite fallback parser for offline/test environments.
+  5. **RESTful API Router (`src/backend/api/router.ts`):**
+     - Enforced `/api/v1/` routes with noun-based REST endpoints (`/auth/tokens`, `/auth/refresh`, `/students/me`, `/attendance`, `/attendance/sync`, `/disputes`, `/schedules`, `/schedules/clones`, `/ocr/attendance`, `/batch-exchanges`).
+     - Standardized RFC 7807 Problem Details error responses (`application/problem+json`).
+  6. **Immutable Audit Logger (`src/backend/audit.ts`):**
+     - SHA-256 tamper-evident log chaining preserving NMC 5-year compliance audit trail.
+  7. **Comprehensive Test Suite & Verification:**
+     - Created 3 new test suites: `tests/unit/backend-auth.test.ts`, `tests/unit/backend-ocr.test.ts`, and `tests/unit/backend-api.test.ts`.
+     - 32/32 tests passing across all 5 test files in Vitest (`npm test`).
+     - All 5 CI lint checks passing (`npm run ci:all`) + strict TypeScript typecheck (0 errors).
+     - Vite bundle built and synchronized to Capacitor Android (`npx cap sync android`).
+- **Next Priorities (Phase 4):**
+  - Comprehensive Security Audits & Penetration Testing (SAST, Semgrep, dependency vulnerability audits, OWASP Top 10 hardening, and dynamic security validation).
 - **Rollback Strategy:**
-  - Stable checkpoints at Git commit `9ea3a34` (Phase 1) and `91fbc0e` (Phase 0).
+  - Stable checkpoints at Git commit `2033282` (Phase 2), `9ea3a34` (Phase 1), and `91fbc0e` (Phase 0).
