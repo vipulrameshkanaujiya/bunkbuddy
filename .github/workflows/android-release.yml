@@ -46,7 +46,10 @@ jobs:
       - name: Run Mutation Verification Suite (Stryker)
         run: npm run test:mutation
 
-      - name: Build Web Production Assets
+      - name: Build Web Bundle
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
         run: npm run build
 
       - name: Synchronize Capacitor Android Assets

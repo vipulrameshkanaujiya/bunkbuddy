@@ -66,3 +66,14 @@ BEGIN
     ON CONFLICT (batch_id, name) DO NOTHING;
   END IF;
 END $$;
+
+-- 4. Administrative Whitelist (Role & Batch Permissions Seed)
+INSERT INTO admin_whitelist (email, role, assigned_cohort) VALUES
+  ('vipulrameshakanaujiya@gmail.com', 'SUPER_ADMIN', NULL),
+  ('docprepaiims@gmail.com', 'BATCH_ADMIN', '1st Proff (MBBS 2026)'),
+  ('bunkbuddy7@gmail.com', 'BATCH_ADMIN', '2nd Proff (MBBS 2025)'),
+  ('kanaujiya.24052@aiimspatna.org', 'BATCH_ADMIN', '3rd Proff (MBBS 2024)'),
+  ('abcdefghijklmnop12453586@gmail.com', 'BATCH_ADMIN', 'Final Proff (MBBS 2023)')
+ON CONFLICT (email) DO UPDATE SET 
+  role = EXCLUDED.role, 
+  assigned_cohort = EXCLUDED.assigned_cohort;
