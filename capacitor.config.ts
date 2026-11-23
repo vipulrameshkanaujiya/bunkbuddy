@@ -4,7 +4,6 @@ const config: CapacitorConfig = {
   appId: 'in.aiims.bunkbuddy',
   appName: 'BunkBuddy',
   webDir: 'dist',
-  bundledWebRuntime: false,
   backgroundColor: '#0A0806',
   server: {
     androidScheme: 'https',
