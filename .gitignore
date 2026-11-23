@@ -35,3 +35,12 @@ Thumbs.db
 .vscode/
 .idea/
 .obsidian/
+
+# Local Workspace & Personal Docs
+_local_workspace/
+.obsidian/
+*.zip
+node_modules/
+dist/
+android/app/build/
+*.keystore
