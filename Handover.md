@@ -156,3 +156,40 @@
   - Automated Testing, QA & Mutation Verification (calculation engine edge cases, 75%/80% boundary testing, safe bunk formula zero-division protection, swipeable calendar geometry tests, and Stryker mutation verification).
 - **Rollback Strategy:**
   - Stable checkpoints at Git commit `7e1ec6a` (Phase 3), `2033282` (Phase 2), `9ea3a34` (Phase 1), and `91fbc0e` (Phase 0).
+
+---
+
+## Session: 2026-11-23 — Phase 5 Automated Testing, QA & Mutation Verification Completed
+
+- **Agent Model:** Gemini 3.8 Flash (High) / Antigravity Agent
+- **Status:** Phase 5 Completed (Attendance Calculation Engine codified, 73/73 unit tests passing across 8 suites, calendar auto-centering geometry verified, Stryker mutation runner achieving 100% mutant kill score, and all CI passes verified)
+- **Delivered in this session:**
+  1. **Canonical Calculation Engine (`lib/attendance/engine.ts`):**
+     - Zero-division and negative bounds protections (`total <= 0`, `attended <= 0`, `target <= 0`).
+     - Safe bunk formula: `Math.floor((attended - (total * target)) / target)` with surplus clamping.
+     - Recovery classes needed formula: `Math.ceil((target * total - attended) / (1 - target))`.
+     - Eligibility line state evaluator: `ABOVE_LINE`, `ON_LINE`, `BELOW_REACHABLE`, `UNREACHABLE`.
+     - NMC 2023 Statutory verdict evaluator: `safe`, `tight`, `critical` (Debarment in Theory < 75% or Practical < 80%).
+     - Fully isolated from client components, conforming to Decision D27 and `ci:lint-import-boundaries`.
+  2. **Calculation Engine Test Suite (`tests/unit/calculation-engine.test.ts`):**
+     - 18 rigorous unit tests covering edge conditions (zero-total, zero-attended, 100% attendance).
+     - Exact decimal percentage rounding precision (83.3%, 33.3%, 66.7%).
+     - Boundary evaluations at Theory 75% and Practical 80% statutory thresholds.
+     - Reachable vs unreachable recovery deficit testing.
+  3. **Calendar Geometry & Interaction Test Suite (`tests/unit/calendar-geometry.test.ts`):**
+     - Tested auto-centering scroll position calculation: `scrollPos = targetPill.offsetLeft - (wrapWidth / 2) + (targetPill.offsetWidth / 2)`.
+     - Verified symmetrical scroll centering across 360px, 390px, 412px, and 768px viewports.
+     - Verified `flex-wrap: nowrap` layout invariant ensuring a 30-day sequence never wraps into a multi-row grid in Week mode.
+  4. **Mutation Testing & Verification (`scripts/run-mutation-tests.js` & `stryker.config.json`):**
+     - Configured Stryker mutator targeting `lib/attendance/engine.ts`.
+     - Executed automated mutation test runner across 20 distinct AST/operator mutants (relational flips, rounding multipliers, zero-division guard removals, threshold shifts, and state corruptions).
+     - **Mutation Score: 100% (20/20 mutants killed, beating the >= 85% requirement)**.
+  5. **Verification & Asset Sync:**
+     - Vitest suite (`npm test`): **73/73 tests passing across all 8 test suites**.
+     - Full CI Suite (`npm run ci:all`): **All 7 automated CI passes + TypeScript typecheck passing (0 errors)**.
+     - Vite bundle (`npm run build`): Built production assets in 1.09s.
+     - Capacitor Android sync (`npx cap sync android`): 9 native plugins linked and synchronized.
+- **Next Priorities (Phase 6):**
+  - Build Automation, Signing & Store Deployment (Android release compilation, Gradle release signing with 2048-bit release keystore, standalone release APK generation, and Google Play AAB bundle compilation).
+- **Rollback Strategy:**
+  - Stable checkpoints at Git commit `d434988` (Phase 4), `7e1ec6a` (Phase 3), `2033282` (Phase 2), `9ea3a34` (Phase 1), and `91fbc0e` (Phase 0).

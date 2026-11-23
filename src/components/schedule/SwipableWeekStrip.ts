@@ -50,6 +50,7 @@ export class SwipableWeekStrip {
     const wrap = document.createElement('div');
     wrap.className = 'cal-week-wrap';
     wrap.style.display = 'flex';
+    wrap.style.flexWrap = 'nowrap';
     wrap.style.justifyContent = 'space-between';
     wrap.style.alignItems = 'center';
     wrap.style.padding = '8px 4px';
@@ -194,6 +195,17 @@ export class SwipableWeekStrip {
     }
 
     return items;
+  }
+
+  /**
+   * Calculates auto-centering scroll position for target pill:
+   * scrollPos = targetPill.offsetLeft - (wrapWidth / 2) + (targetPill.offsetWidth / 2)
+   */
+  public static calculateAutoCenterOffset(
+    targetPill: { offsetLeft: number; offsetWidth: number },
+    wrapWidth: number
+  ): number {
+    return targetPill.offsetLeft - (wrapWidth / 2) + (targetPill.offsetWidth / 2);
   }
 
   public destroy(): void {
