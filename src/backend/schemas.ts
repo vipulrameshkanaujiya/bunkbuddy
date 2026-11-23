@@ -21,10 +21,7 @@ export const GoogleAuthTokenSchema = z.object({
 export const StudentIdentitySchema = z.object({
   email: z
     .string()
-    .email('Invalid email address')
-    .refine((val) => val.endsWith('@aiims.edu'), {
-      message: 'Access Denied: Only verified AIIMS institutional accounts (@aiims.edu) are permitted.',
-    }),
+    .regex(AIIMS_EMAIL_REGEX, 'Access Denied: Only verified AIIMS institutional accounts (@aiims.edu) are permitted.'),
   name: z.string().min(2).max(100),
   rollNumber: z.string().regex(ROLL_NUMBER_REGEX, 'Roll number must be 4 to 7 digits'),
   cohort: z.string().min(4).max(30),

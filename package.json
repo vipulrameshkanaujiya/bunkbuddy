@@ -14,7 +14,9 @@
     "ci:lint-import-boundaries": "node scripts/lint-import-boundaries.js",
     "ci:lint-migrations": "node scripts/lint-migrations.js",
     "ci:lint-monochrome": "node scripts/lint-monochrome.js",
-    "ci:all": "npm run ci:lint-magic-numbers && npm run ci:lint-routes && npm run ci:lint-import-boundaries && npm run ci:lint-migrations && npm run ci:lint-monochrome && npm run typecheck"
+    "ci:audit-secrets": "node scripts/audit-secrets.js",
+    "ci:audit-sast": "node scripts/audit-sast.js",
+    "ci:all": "npm run ci:lint-magic-numbers && npm run ci:lint-routes && npm run ci:lint-import-boundaries && npm run ci:lint-migrations && npm run ci:lint-monochrome && npm run ci:audit-secrets && npm run ci:audit-sast && npm run typecheck"
   },
   "dependencies": {
     "@capacitor/android": "^6.1.0",
