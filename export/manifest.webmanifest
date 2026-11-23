@@ -1,0 +1,25 @@
+{
+  "name": "BunkBuddy 2.0 — AIIMS Patna MBBS Companion",
+  "short_name": "BunkBuddy",
+  "description": "Non-blame mobile attendance, schedule, simulation and streak companion for AIIMS Patna MBBS medical students.",
+  "start_url": "./home-preview.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F2",
+  "theme_color": "#FAF7F2",
+  "icons": [
+    {
+      "src": "./companion/success.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./companion/success.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

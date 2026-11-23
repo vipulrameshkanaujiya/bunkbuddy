@@ -1,0 +1,37 @@
+{
+  "name": "bunkbuddy",
+  "version": "2.0.1",
+  "private": true,
+  "description": "BunkBuddy 2.0 — AIIMS Patna MBBS Academic Intelligence & Clinical Attendance Companion",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "ci:lint-magic-numbers": "node scripts/lint-magic-numbers.js",
+    "ci:lint-routes": "node scripts/lint-routes.js",
+    "ci:lint-import-boundaries": "node scripts/lint-import-boundaries.js",
+    "ci:lint-migrations": "node scripts/lint-migrations.js",
+    "ci:all": "npm run ci:lint-magic-numbers && npm run ci:lint-routes && npm run ci:lint-import-boundaries && npm run ci:lint-migrations && npm run typecheck"
+  },
+  "dependencies": {
+    "@capacitor/android": "^6.1.0",
+    "@capacitor/app": "^6.0.0",
+    "@capacitor/core": "^6.1.0",
+    "@capacitor/haptics": "^6.0.0",
+    "@capacitor/keyboard": "^6.0.0",
+    "@capacitor/local-notifications": "^6.0.0",
+    "@capacitor/network": "^6.0.0",
+    "@capacitor/preferences": "^6.0.0",
+    "@capacitor/push-notifications": "^6.0.0",
+    "@capacitor/screen-orientation": "^6.0.0",
+    "@capacitor/status-bar": "^6.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.0",
+    "typescript": "^5.6.3",
+    "vite": "^5.4.10",
+    "vitest": "^2.1.4"
+  }
+}
