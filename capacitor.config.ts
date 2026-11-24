@@ -4,7 +4,7 @@ const config: CapacitorConfig = {
   appId: 'in.aiims.bunkbuddy',
   appName: 'BunkBuddy',
   webDir: 'dist',
-  backgroundColor: '#0A0806',
+  backgroundColor: '#FAF7F2',
   server: {
     androidScheme: 'https',
     cleartext: false,
@@ -12,7 +12,7 @@ const config: CapacitorConfig = {
   plugins: {
     StatusBar: {
       style: 'DARK',
-      backgroundColor: '#0A0806',
+      backgroundColor: '#FAF7F2',
       overlaysWebView: true,
     },
     LocalNotifications: {

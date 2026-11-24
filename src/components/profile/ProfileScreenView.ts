@@ -43,7 +43,7 @@ export class ProfileScreenView {
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
               <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
             </svg>
-            <span class="notif-badge-pill" id="profHeaderNotifBadge">4</span>
+            <span class="notif-badge-pill hidden" id="profHeaderNotifBadge" style="display:none !important;"></span>
           </button>
           <button type="button" class="theme-quick-btn" id="profQuickThemeBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
             <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -149,7 +149,7 @@ export class ProfileScreenView {
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
               </div>
               <span class="settings-row-title">Notifications</span>
-              <span class="notif-badge-pill" id="profileNotifBadge" style="display:inline-block;">4</span>
+              <span class="notif-badge-pill hidden" id="profileNotifBadge" style="display:none !important;"></span>
             </div>
             <div class="settings-row-right">
               <button type="button" class="switch-btn apple-switch" id="profNotifToggleSwitch" role="switch" aria-checked="true" aria-label="Toggle notifications on or off">

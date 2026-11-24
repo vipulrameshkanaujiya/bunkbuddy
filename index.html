@@ -14,6 +14,13 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <link rel="manifest" href="/manifest.webmanifest" />
   <title>BunkBuddy 2.0 — Home & Schedule Preview</title>
+  <script>
+    (function() {
+      if (window.Capacitor || /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || window.innerWidth <= 768) {
+        document.documentElement.classList.add('is-mobile-device');
+      }
+    })();
+  </script>
   <style>
     /* ==========================================================================
        Apple Official Design Tokens (Measured from https://www.apple.com/)
@@ -2606,7 +2613,7 @@
       min-width: 18px !important;
       height: 18px !important;
       padding: 0 4px !important;
-      display: inline-flex !important;
+      display: inline-flex;
       align-items: center !important;
       justify-content: center !important;
       line-height: 1 !important;
@@ -2616,6 +2623,13 @@
       pointer-events: none !important;
       letter-spacing: -0.02em !important;
       transition: background-color 0.2s ease, color 0.2s ease !important;
+    }
+
+    .notif-badge-pill:empty,
+    .notif-badge-pill.hidden,
+    .notif-badge-pill[style*="display: none"],
+    .notif-badge-pill[style*="display:none"] {
+      display: none !important;
     }
 
     html[data-theme="dark"] .notif-badge-pill,
@@ -5301,7 +5315,7 @@
       background: rgba(0, 0, 0, 0.45) !important;
       backdrop-filter: blur(14px) !important;
       -webkit-backdrop-filter: blur(14px) !important;
-      z-index: 1000 !important;
+      z-index: 5000 !important;
     }
     html[data-theme="dark"] #notifModal.modal-backdrop {
       background: rgba(0, 0, 0, 0.75) !important;
@@ -5717,22 +5731,23 @@
     }
 
     .phone {
-      width: 100% !important;
-      max-width: 390px !important;
-      flex: 1 1 0% !important;
-      height: auto !important;
-      max-height: 844px !important;
-      min-height: 0 !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      flex: 1 1 100% !important;
+      height: 100% !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      min-height: 100dvh !important;
       overflow: hidden !important;
       position: relative !important;
       display: flex !important;
       flex-direction: column !important;
-      border-radius: 40px !important;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
-      margin: 8px auto !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      margin: 0 !important;
       background: var(--bg) !important;
       color: var(--text) !important;
-      border: 1px solid var(--border) !important;
+      border: none !important;
     }
 
     .screen,
@@ -6027,38 +6042,65 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
     }
 
-    /* 4. Phone Shell and Scroll Architecture (Fixed Height, Floating Bar At Bottom) */
-    html {
+    /* 4. Full-Bleed Mobile Architecture & Responsive Desktop Shell */
+    html, body {
+      width: 100% !important;
       height: 100% !important;
-    }
-    body {
-      min-height: 100% !important;
-      height: 100% !important;
+      height: 100dvh !important;
       margin: 0 !important;
       padding: 0 !important;
-      overflow-y: auto !important;
-      overflow-x: hidden !important;
+      overflow: hidden !important;
       display: flex !important;
       flex-direction: column !important;
-      background: var(--bg-hover) !important;
+      background: var(--bg) !important;
     }
+    .preview-bar {
+      display: none !important;
+    }
+
+    /* On Mobile (and by default): Fill 100% of space, ZERO black corner curves or borders */
     .phone {
-      width: 100% !important;
-      max-width: 390px !important;
-      height: 844px !important;
-      max-height: calc(100vh - 48px) !important;
-      min-height: 680px !important;
+      width: 100vw !important;
+      max-width: 100vw !important;
+      height: 100% !important;
+      height: 100dvh !important;
+      max-height: 100dvh !important;
+      min-height: 100dvh !important;
       position: relative !important;
       overflow: hidden !important;
       display: flex !important;
       flex-direction: column !important;
-      margin: 8px auto !important;
-      border-radius: 40px !important;
+      margin: 0 !important;
+      border-radius: 0 !important;
       background: var(--bg) !important;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
-      border: 1px solid var(--border) !important;
-      flex: 0 0 auto !important;
+      box-shadow: none !important;
+      border: none !important;
+      flex: 1 1 100% !important;
     }
+
+    /* Optional Desktop Device Shell (Only on wider screens with mouse pointer) */
+    @media (min-width: 769px) and (pointer: fine) {
+      body:not(.is-mobile-device) {
+        background: var(--bg-hover) !important;
+        align-items: center !important;
+        justify-content: center !important;
+      }
+      body:not(.is-mobile-device) .preview-bar {
+        display: flex !important;
+      }
+      body:not(.is-mobile-device) .phone {
+        max-width: 390px !important;
+        height: 844px !important;
+        max-height: calc(100vh - 48px) !important;
+        min-height: 680px !important;
+        margin: 8px auto !important;
+        border-radius: 40px !important;
+        border: 1px solid var(--border) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12), 0 0 0 1px rgba(0, 0, 0, 0.05) !important;
+        flex: 0 0 auto !important;
+      }
+    }
+
     .screen,
     #adminScreen {
       flex: 1 1 auto !important;
@@ -6067,7 +6109,7 @@
       overflow-y: auto !important;
       overflow-x: hidden !important;
       -webkit-overflow-scrolling: touch !important;
-      padding: 16px 16px 96px 16px !important;
+      padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
       box-sizing: border-box !important;
       display: flex !important;
       flex-direction: column !important;
@@ -6080,8 +6122,8 @@
     }
     .tab-bar,
     .admin-tab-bar {
-      position: absolute !important;
-      bottom: 14px !important;
+      position: fixed !important;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px)) !important;
       left: 14px !important;
       right: 14px !important;
       max-width: 362px !important;
@@ -6089,6 +6131,20 @@
       height: 54px !important;
       z-index: 1000 !important;
       pointer-events: auto !important;
+      border-radius: 980px !important;
+    }
+
+    /* Decision D112: Hide floating navigation bar whenever Notification Modal is active */
+    body:has(#notifModal:not(.hidden)) .tab-bar,
+    body:has(#notifModal:not(.hidden)) .admin-tab-bar,
+    .phone:has(#notifModal:not(.hidden)) .tab-bar,
+    .phone:has(#notifModal:not(.hidden)) .admin-tab-bar,
+    body.notif-open .tab-bar,
+    body.notif-open .admin-tab-bar {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
   
@@ -6163,32 +6219,6 @@
             </svg>
             Continue with Google
           </button>
-          
-          <div style="display:flex;align-items:center;gap:10px;margin:16px 0 14px 0;">
-            <div style="flex:1;height:1px;background:var(--border);"></div>
-            <span style="font-size:11px;color:var(--muted);text-transform:uppercase;">or select database role</span>
-            <div style="flex:1;height:1px;background:var(--border);"></div>
-          </div>
-
-          <!-- Dynamic Database Account Selector (for test & verification without hardcoding) -->
-          <div style="text-align:left;margin-bottom:12px;">
-            <select id="selectTestAccount" style="width:100%;box-sizing:border-box;padding:9px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;font-family:var(--font-sans);margin-bottom:8px;cursor:pointer;">
-              <option value="">-- Choose Account to Test Database Role --</option>
-              <option value="vipulrameshakanaujiya@gmail.com">Super Admin: vipulrameshakanaujiya@gmail.com</option>
-              <option value="docprepaiims@gmail.com">1st Proff Admin: docprepaiims@gmail.com</option>
-              <option value="bunkbuddy7@gmail.com">2nd Proff Admin: bunkbuddy7@gmail.com</option>
-              <option value="kanaujiya.24052@aiimspatna.org">3rd Proff Admin: kanaujiya.24052@aiimspatna.org</option>
-              <option value="abcdefghijklmnop12453586@gmail.com">Final Proff Admin: abcdefghijklmnop12453586@gmail.com</option>
-              <option value="student_demo">Student (New): student@aiimspatna.org</option>
-              <option value="custom">Custom Email Address...</option>
-            </select>
-            <div id="customEmailWrap" style="display:none;margin-bottom:8px;">
-              <input type="email" id="inputCustomEmail" placeholder="Enter email to resolve against database..." style="width:100%;box-sizing:border-box;padding:8px 10px;border-radius:8px;border:1px solid var(--border);background:var(--bg);color:var(--text);font-size:12px;" />
-            </div>
-            <button type="button" id="btnTestAccountSignIn" class="chip-btn" style="width:100%;min-height:38px;font-size:12.5px;font-weight:600;padding:8px 12px;background:var(--bg-hover);display:flex;align-items:center;justify-content:center;border-radius:8px;">
-              Sign In with Selected Account →
-            </button>
-          </div>
         </div>
 
         <!-- Trust & Compliance Links -->
@@ -6207,7 +6237,7 @@
       <!-- Onboarding Header -->
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
         <div>
-          <span style="font-size:11px;font-weight:700;color:var(--card);text-transform:uppercase;letter-spacing:0.04em;" id="obStepIndicator">Step 1 of 3</span>
+          <span style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;" id="obStepIndicator">Step 1 of 3</span>
           <h1 style="font-size:20px;font-weight:700;margin:2px 0 0 0;" id="obStepTitle">Academic Identity</h1>
         </div>
         <div class="companion-wrap">
@@ -6217,27 +6247,28 @@
 
       <!-- Step Progress Bar -->
       <div style="height:4px;background:var(--border);border-radius:2px;overflow:hidden;margin-bottom:18px;">
-        <div id="obProgressBar" style="height:100%;width:33.33%;background:var(--card);transition:width 0.3s ease;"></div>
+        <div id="obProgressBar" style="height:100%;width:33.33%;background:var(--text);transition:width 0.3s ease;"></div>
       </div>
 
       <!-- STEP 1 CONTAINER: Identity & Roll Number -->
       <div id="obStep1">
         <div class="profile-card" style="margin-bottom:14px;">
           <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Full Name</label>
-          <input type="text" id="obInputName" value="Vipul" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-sans);font-size:14px;background:var(--bg-card);color:var(--text);margin-bottom:12px;" />
+          <input type="text" id="obInputName" placeholder="Enter your full name" value="" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-sans);font-size:14px;background:var(--bg-card);color:var(--text);margin-bottom:12px;" />
 
-          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">AIIMS Patna Roll Number (5 Digits)</label>
-          <input type="text" id="obInputRoll" maxlength="5" placeholder="e.g. 24082" value="24082" style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-mono);font-size:16px;font-weight:600;letter-spacing:0.05em;background:var(--bg-card);color:var(--text);" />
+          <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">AIIMS Patna Roll Number (5 Digits) <span style="color:#FF3B30;font-weight:700;">*</span></label>
+          <input type="text" id="obInputRoll" maxlength="5" placeholder="e.g. 24082" value="" required style="width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius);font-family:var(--font-mono);font-size:16px;font-weight:600;letter-spacing:0.05em;background:var(--bg-card);color:var(--text);" />
 
           <!-- Dynamic Deterministic Allocation Badge (Expands on typing roll) -->
-          <div id="obRollResolutionBadge" style="margin-top:12px;padding:10px 12px;background:color-mix(in srgb, var(--orange-bg) 60%, var(--bg-hover));border:1px solid var(--orange-border);border-radius:var(--radius);font-size:12px;">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-              <span style="font-weight:700;color:var(--card);">Auto-Resolved Allocation</span>
-              <span class="profile-badge-pill" style="background:var(--green-bg);color:var(--green-text);">✓ Valid Roll Range</span>
+          <div id="obRollResolutionBadge" style="display:none;margin-top:12px;padding:10px 12px;background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius);font-size:12px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-weight:700;color:var(--text);">Auto-Resolved Allocation</span>
+              <span class="profile-badge-pill" style="background:rgba(52,199,89,0.12);color:#34C759;border:1px solid rgba(52,199,89,0.3);font-size:10px;padding:2px 6px;border-radius:4px;">✓ Valid Roll Range</span>
             </div>
-            <div style="color:var(--text);line-height:1.4;">
-              <strong>Batch:</strong> <span id="obResolvedBatch">MBBS Batch 2024 (1st Prof)</span><br/>
-              <strong>Practical Group:</strong> <span id="obResolvedGroup">Group B (Rolls 24063–24125)</span>
+            <div style="color:var(--text);line-height:1.6;font-size:12px;">
+              <strong>Batch:</strong> <span id="obResolvedBatch"></span><br/>
+              <strong>Practical Group:</strong> <span id="obResolvedGroup"></span><br/>
+              <strong>Clinical Posting:</strong> <span id="obResolvedPosting"></span>
             </div>
           </div>
         </div>
@@ -6251,32 +6282,81 @@
       <div id="obStep2" style="display:none;">
         <div class="profile-card" style="margin-bottom:14px;">
           <label style="display:block;font-size:13px;font-weight:600;margin-bottom:4px;">Date of Birth</label>
-          <p style="font-size:12px;color:var(--muted);margin:0 0 10px 0;">Used for statutory COPPA age-gate (age ≥ 13) and batch birthday wishes.</p>
+          <p style="font-size:12px;color:var(--muted);margin:0 0 10px 0;">Used for statutory age-gate and batch birthday wishes.</p>
           
           <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px;">
             <select id="obDobDay" class="glass-select" style="padding:10px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);color:var(--text);font-size:13px;">
-              <option value="12">12</option>
               <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5">5</option>
+              <option value="6">6</option>
+              <option value="7">7</option>
+              <option value="8">8</option>
+              <option value="9">9</option>
+              <option value="10">10</option>
+              <option value="11">11</option>
+              <option value="12" selected>12</option>
+              <option value="13">13</option>
+              <option value="14">14</option>
               <option value="15">15</option>
+              <option value="16">16</option>
+              <option value="17">17</option>
+              <option value="18">18</option>
+              <option value="19">19</option>
+              <option value="20">20</option>
+              <option value="21">21</option>
+              <option value="22">22</option>
+              <option value="23">23</option>
+              <option value="24">24</option>
               <option value="25">25</option>
+              <option value="26">26</option>
+              <option value="27">27</option>
+              <option value="28">28</option>
+              <option value="29">29</option>
+              <option value="30">30</option>
+              <option value="31">31</option>
             </select>
             <select id="obDobMonth" class="glass-select" style="padding:10px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);color:var(--text);font-size:13px;">
-              <option value="Nov">November</option>
               <option value="Jan">January</option>
+              <option value="Feb">February</option>
+              <option value="Mar">March</option>
+              <option value="Apr">April</option>
+              <option value="May">May</option>
+              <option value="Jun">June</option>
+              <option value="Jul">July</option>
               <option value="Aug">August</option>
+              <option value="Sep">September</option>
+              <option value="Oct">October</option>
+              <option value="Nov" selected>November</option>
+              <option value="Dec">December</option>
             </select>
             <select id="obDobYear" class="glass-select" style="padding:10px 8px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);color:var(--text);font-size:13px;">
-              <option value="2005">2005 (Age 21)</option>
-              <option value="2006">2006 (Age 20)</option>
-              <option value="2004">2004 (Age 22)</option>
+              <option value="1995">1995</option>
+              <option value="1996">1996</option>
+              <option value="1997">1997</option>
+              <option value="1998">1998</option>
+              <option value="1999">1999</option>
+              <option value="2000">2000</option>
+              <option value="2001">2001</option>
+              <option value="2002">2002</option>
+              <option value="2003">2003</option>
+              <option value="2004">2004</option>
+              <option value="2005" selected>2005</option>
+              <option value="2006">2006</option>
+              <option value="2007">2007</option>
+              <option value="2008">2008</option>
+              <option value="2009">2009</option>
+              <option value="2010">2010</option>
             </select>
           </div>
 
-          <!-- Birthday Broadcast Option (D42) -->
+          <!-- Birthday Broadcast Option -->
           <div class="profile-row" style="padding-top:10px;border-top:1px solid var(--border);">
             <div class="profile-row-text">
-              <span class="profile-row-label">Batch Birthday Broadcast (D42)</span>
-              <span class="profile-row-sub">Announce your birthday on Home screen to batchmates. Your birth year is kept private.</span>
+              <span class="profile-row-label">Birthday Broadcast</span>
+              <span class="profile-row-sub">Wish batchmates on their birthdays. Year is kept private.</span>
             </div>
             <button type="button" role="switch" aria-checked="true" class="switch-btn" id="obBdaySwitch">
               <span class="switch-knob" id="obBdayKnob"></span>
@@ -6318,7 +6398,7 @@
           <div class="profile-row" style="padding:6px 0;">
             <div class="profile-row-text">
               <span class="profile-row-label">Auto-Present</span>
-              <span class="profile-row-sub">Marks past classes present by default</span>
+              <span class="profile-row-sub">Mark present automatically</span>
             </div>
             <button type="button" role="switch" aria-checked="true" class="switch-btn" id="obAutoSwitch">
               <span class="switch-knob" id="obAutoKnob"></span>
@@ -6344,12 +6424,16 @@
           
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="header-admin-console-btn hidden" id="homeHeaderAdminBtn" style="display:none;padding:5px 12px;font-size:11px;font-weight:700;border-radius:980px;background:#000000;color:#FFFFFF;border:1px solid var(--border);cursor:pointer;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,0.15);" title="Switch to Admin Console">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span>Admin Console →</span>
+          </button>
           <button type="button" class="theme-quick-btn notif-btn" id="homeNotifBtn" aria-label="Notifications" title="Notifications" style="position:relative;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
               <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
             </svg>
-            <span class="notif-badge-pill" id="homeNotifBadge">4</span>
+            <span class="notif-badge-pill hidden" id="homeNotifBadge" style="display:none !important;"></span>
           </button>
           <button type="button" class="theme-quick-btn" id="homeQuickThemeBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
             <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6416,7 +6500,7 @@
       <div class="toggle-row">
         <div>
           <span class="toggle-title" id="autoPresentLabel">Auto-present</span>
-          <span class="toggle-sub">Marks past classes present automatically</span>
+          <span class="toggle-sub">Mark present automatically</span>
         </div>
         <button type="button" role="switch" aria-checked="true" aria-labelledby="autoPresentLabel" class="switch-btn" id="autoPresentSwitch">
           <span class="switch-knob" id="autoPresentKnob"></span>
@@ -6432,9 +6516,8 @@
         <div class="class-card" id="homeNextCard">
           <div class="class-row-1">
             <div class="class-subj-wrap">
-              <span class="class-subj">MED</span>
+              <span class="class-subj">General Medicine</span>
               <span class="type-pill">Lecture</span>
-              <span class="type-pill" style="font-size:10px;opacity:0.75;margin-left:4px;">Placeholder</span>
             </div>
             <span class="class-time">8:00 AM – 9:00 AM</span>
           </div>
@@ -6573,12 +6656,16 @@
           <h1 class="greeting">Schedule</h1>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="header-admin-console-btn hidden" id="schedHeaderAdminBtn" style="display:none;padding:5px 12px;font-size:11px;font-weight:700;border-radius:980px;background:#000000;color:#FFFFFF;border:1px solid var(--border);cursor:pointer;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,0.15);" title="Switch to Admin Console">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span>Admin Console →</span>
+          </button>
           <button type="button" class="theme-quick-btn notif-btn" id="schedNotifBtn" aria-label="Notifications" title="Notifications" style="position:relative;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
               <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
             </svg>
-            <span class="notif-badge-pill" id="schedNotifBadge">4</span>
+            <span class="notif-badge-pill hidden" id="schedNotifBadge" style="display:none !important;"></span>
           </button>
           <button type="button" class="theme-quick-btn" id="schedQuickThemeBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
             <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -6639,14 +6726,22 @@
       <header class="header">
         <div>
           <h1 class="greeting">Attendance</h1>
+          <div id="attDbSyncBadge" style="display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:600;color:var(--muted);margin-top:2px;">
+            <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#34C759;"></span>
+            <span>Database Synced</span>
+          </div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="header-admin-console-btn hidden" id="attHeaderAdminBtn" style="display:none;padding:5px 12px;font-size:11px;font-weight:700;border-radius:980px;background:#000000;color:#FFFFFF;border:1px solid var(--border);cursor:pointer;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,0.15);" title="Switch to Admin Console">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span>Admin Console →</span>
+          </button>
           <button type="button" class="theme-quick-btn notif-btn" id="attNotifBtn" aria-label="Notifications" title="Notifications" style="position:relative;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
               <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
             </svg>
-            <span class="notif-badge-pill" id="attNotifBadge">4</span>
+            <span class="notif-badge-pill hidden" id="attNotifBadge" style="display:none !important;"></span>
           </button>
           <button type="button" class="theme-quick-btn" id="attQuickThemeBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
             <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -7223,12 +7318,16 @@
           <h1 class="greeting">Simulator</h1>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="header-admin-console-btn hidden" id="simHeaderAdminBtn" style="display:none;padding:5px 12px;font-size:11px;font-weight:700;border-radius:980px;background:#000000;color:#FFFFFF;border:1px solid var(--border);cursor:pointer;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,0.15);" title="Switch to Admin Console">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span>Admin Console →</span>
+          </button>
           <button type="button" class="theme-quick-btn notif-btn" id="simNotifBtn" aria-label="Notifications" title="Notifications" style="position:relative;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
               <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
             </svg>
-            <span class="notif-badge-pill" id="simNotifBadge">4</span>
+            <span class="notif-badge-pill hidden" id="simNotifBadge" style="display:none !important;"></span>
           </button>
           <button type="button" class="theme-quick-btn" id="simQuickThemeBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
             <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -7526,12 +7625,16 @@
           <h1 class="greeting">Settings</h1>
         </div>
         <div style="display:flex;align-items:center;gap:8px;">
+          <button type="button" class="header-admin-console-btn hidden" id="profHeaderAdminBtn" style="display:none;padding:5px 12px;font-size:11px;font-weight:700;border-radius:980px;background:#000000;color:#FFFFFF;border:1px solid var(--border);cursor:pointer;align-items:center;gap:5px;box-shadow:0 1px 4px rgba(0,0,0,0.15);" title="Switch to Admin Console">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+            <span>Admin Console →</span>
+          </button>
           <button type="button" class="theme-quick-btn notif-btn" id="profNotifBtn" aria-label="Notifications" title="Notifications" style="position:relative;">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/>
               <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>
             </svg>
-            <span class="notif-badge-pill" id="profHeaderNotifBadge">4</span>
+            <span class="notif-badge-pill hidden" id="profHeaderNotifBadge" style="display:none !important;"></span>
           </button>
           <button type="button" class="theme-quick-btn" id="profQuickThemeBtn" aria-label="Toggle light or dark theme" title="Toggle theme">
             <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -7575,9 +7678,39 @@
               </button>
             </div>
             <div style="font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:500;" id="profileRollDisplay">Roll No. 24082</div>
-            <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="profileCohortDisplay">1st Proff MBBS (2026)</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="profileCohortDisplay">3rd Proff MBBS (2024)</div>
             <div style="font-size:11.5px;color:var(--muted);margin-top:2px;font-family:monospace,sans-serif;" id="profileEmailDisplay">vipul.mbbs24@gmail.com</div>
           </div>
+        </div>
+
+        <!-- Student Roll Missing Alert Banner -->
+        <div class="settings-group-card hidden" id="profileRollMissingAlert" style="display:none;padding:12px 14px;margin-bottom:12px;background:rgba(255,149,0,0.12);border:1px solid rgba(255,149,0,0.3);border-radius:12px;cursor:pointer;">
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div>
+              <div style="font-size:12.5px;font-weight:700;color:var(--text);">⚠️ Student Roll Number Pending</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">Admins are students: enter your 5-digit roll number to fetch attendance.</div>
+            </div>
+            <span style="font-size:11px;font-weight:700;color:var(--orange);padding:4px 8px;border-radius:6px;background:var(--bg-hover);">Set Roll →</span>
+          </div>
+        </div>
+
+        <!-- Admin Access Portal (Prominently visible when authorized admin is logged in) -->
+        <div class="settings-group-card hidden" id="profileAdminCard" style="display:none;padding:14px;margin-bottom:12px;background:var(--bg-card);border:1px solid var(--border);">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:34px;height:34px;border-radius:8px;background:var(--text);color:var(--card);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+              </div>
+              <div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--text);">Admin Console</div>
+                <div style="font-size:11.5px;color:var(--muted);" id="profileAdminRoleDesc">AIIMS Patna Administrator Access</div>
+              </div>
+            </div>
+            <span class="profile-badge-pill" id="profileAdminRoleBadge" style="background:#000000;color:#FFFFFF;font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;">SUPER ADMIN</span>
+          </div>
+          <button type="button" class="btn-primary" id="btnOpenAdminPortal" style="width:100%;padding:10px 14px;font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:980px;cursor:pointer;">
+            <span>Enter Admin Console →</span>
+          </button>
         </div>
 
         <!-- Interactive Edit Profile Section (Triggered on 'Edit' click: Name and Profile Photo) -->
@@ -7605,6 +7738,18 @@
           <div style="margin-bottom:12px;">
             <label for="editProfileNameInput" style="display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;">Full Name</label>
             <input type="text" id="editProfileNameInput" value="Vipul" class="admin-search-input" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px 12px;font-size:13px;font-weight:600;" placeholder="Enter your name" />
+          </div>
+
+          <!-- Student Roll Number (Editable for Student & Admin) -->
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <label for="editProfileRollInput" style="display:block;font-size:11.5px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">AIIMS Patna Roll Number (5 Digits) <span style="color:#FF3B30;font-weight:700;">*</span></label>
+              <span id="editProfileRollBadge" style="font-size:10.5px;font-weight:600;color:#34C759;display:none;">✓ Valid Roll Range</span>
+            </div>
+            <input type="text" id="editProfileRollInput" maxlength="5" value="24082" class="admin-search-input" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px 12px;font-size:14px;font-weight:600;font-family:var(--font-mono);letter-spacing:0.04em;" placeholder="e.g. 24082" />
+            <div id="editProfileAllocationHint" style="font-size:11px;color:var(--muted);margin-top:4px;line-height:1.4;">
+              3rd Proff MBBS (2024) • Group B • Unit C
+            </div>
           </div>
 
           <!-- Decision D105: Non-editable / Fixed Email -->
@@ -7637,7 +7782,7 @@
                 <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
               </div>
               <span class="settings-row-title">Notifications</span>
-              <span class="notif-badge-pill" id="profileNotifBadge" style="display:inline-block;">4</span>
+              <span class="notif-badge-pill hidden" id="profileNotifBadge" style="display:none !important;"></span>
             </div>
             <div class="settings-row-right">
               <button type="button" class="switch-btn apple-switch" id="profNotifToggleSwitch" role="switch" aria-checked="true" aria-label="Toggle notifications on or off">
@@ -7790,23 +7935,13 @@
           </form>
         </div>
 
-        <!-- Admin Access Portal (Hidden unless role authorized) -->
-        <div class="settings-group-card hidden" id="profileAdminCard" style="margin-top:10px;padding:12px;">
-          <button type="button" class="btn-primary" id="btnOpenAdminPortal" style="width:100%;padding:9px 14px;font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:6px;border-radius:980px;">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
-            <span>Open Admin Console →</span>
-          </button>
-        </div>
-
         <!-- Sign Out Action -->
-        <div class="settings-group-card" style="margin-top:10px;padding:12px;">
-          <button type="button" class="chip-btn" id="btnSignOutProfile" style="width:100%;padding:10px 14px;font-size:13px;font-weight:600;color:var(--red);background:var(--bg-card);border:1px solid var(--border);border-radius:980px;cursor:pointer;">
-            Sign Out
-          </button>
+        <div class="settings-delete-card" id="btnSignOutCard" style="margin-top:14px;margin-bottom:10px;">
+          <button type="button" class="settings-delete-label" id="btnSignOutProfile">Sign Out</button>
         </div>
 
         <!-- 3. Destructive Action (Pasted image 20261116001042.png) -->
-        <div class="settings-delete-card" id="btnOpenDeleteModal">
+        <div class="settings-delete-card" id="btnOpenDeleteModal" style="margin-top:0;margin-bottom:24px;">
           <button type="button" class="settings-delete-label">Delete account</button>
         </div>
       </main>
@@ -7969,10 +8104,6 @@
               <button type="button" class="btn-dispute" id="btnUnlinkStudentDevice" style="color:var(--red);border-color:rgba(239,68,68,0.3);background:rgba(239,68,68,0.06);padding:8px;border-radius:10px;font-size:12px;font-weight:600;width:100%;cursor:pointer;">
                 Reset Device Verification & Unlink Email
               </button>
-              <div style="display:flex;justify-content:flex-end;gap:8px;">
-                <button type="button" class="btn-dispute" id="btnCancelStudentManageEmail" style="padding:7px 14px;border-radius:980px;font-size:12px;font-weight:600;">Cancel</button>
-                <button type="button" class="btn-primary" id="btnSaveStudentManageEmail" style="padding:7px 16px;border-radius:980px;font-size:12px;font-weight:600;">Done</button>
-              </div>
             </div>
           </div>
         </div>
@@ -8125,7 +8256,7 @@
           <div class="notif-header-bar">
             <div>
               <h2 class="notif-modal-title" id="notifModalTitle">Notifications</h2>
-              <div class="notif-modal-sub"><span id="notifModalCountBadge">4 unread</span> updates</div>
+              <div class="notif-modal-sub"><span id="notifModalCountBadge">Updates</span></div>
             </div>
             <div style="display:flex;align-items:center;gap:6px;">
               <button type="button" class="chip-btn notif-read-all-btn" id="btnMarkAllNotifsRead" title="Mark all notifications as read">
@@ -8161,7 +8292,7 @@
                 </div>
                 <div class="notif-title">Physiology Theory Rescheduled</div>
                 <p class="notif-body">
-                  Dr. P. Sharma: Tomorrow 8:00 AM theory rescheduled to Saturday. Report to Dissection Hall A for Anatomy.
+                  Dr. P. Sharma: Tomorrow 8:00 AM theory rescheduled to Saturday for Anatomy.
                 </p>
                 <div style="margin-top:8px;">
                   <button type="button" class="chip-btn notif-action-btn" onclick="switchTab('schedule');closeNotifModal();">View in Schedule →</button>
@@ -8507,13 +8638,23 @@
                 Latest Month: November 2026 • Divided by Week • Live Timetable
               </p>
             </div>
-            <button type="button" class="btn-admin-action primary" id="btnAdminAddClass" style="font-size:11.5px;padding:6px 12px;border-radius:980px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-              <span>+ Add Class</span>
-            </button>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+              <button type="button" class="btn-admin-action" id="btnOpenCancelClassModal" style="font-size:11.5px;padding:6px 11px;border-radius:980px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;border:1px solid rgba(255,59,48,0.35);color:var(--red);background:rgba(255,59,48,0.06);font-weight:600;">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"></circle>
+                  <line x1="15" y1="9" x2="9" y2="15"></line>
+                  <line x1="9" y1="9" x2="15" y2="15"></line>
+                </svg>
+                <span>Cancel a Class</span>
+              </button>
+              <button type="button" class="btn-admin-action primary" id="btnAdminAddClass" style="font-size:11.5px;padding:6px 12px;border-radius:980px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <line x1="5" y1="12" x2="19" y2="12"></line>
+                </svg>
+                <span>+ Add Class</span>
+              </button>
+            </div>
           </div>
 
           <!-- Latest Upload Sync Info Box -->
@@ -8568,7 +8709,7 @@
         <div class="exam-schedule-card hidden" id="lectureSwapsCard">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <h3 style="margin:0;font-size:14px;font-weight:700;">Daily Lecture Swaps & Cancellations</h3>
-            <span class="badge" style="background:var(--orange-bg);color:var(--card);font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;">ACTIVE CHANGES</span>
+            <span class="badge" style="background:var(--orange-bg);color:var(--orange);font-size:10px;font-weight:700;padding:2px 6px;border-radius:4px;border:1px solid rgba(255,149,0,0.3);">ACTIVE CHANGES</span>
           </div>
           <div id="lectureSwapsList" style="display:flex;flex-direction:column;gap:8px;margin-top:8px;">
             <!-- Dynamically populated only when modifications are present -->
@@ -8780,7 +8921,7 @@
             </div>
           </div>
 
-          <div>
+          <div style="display:none;">
             <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Venue / Hall</label>
             <input type="text" id="modalClassVenue" class="group-input" placeholder="e.g. LT-1 Lecture Hall" />
           </div>
@@ -8793,6 +8934,63 @@
           <div style="display:flex;gap:8px;margin-top:6px;">
             <button type="button" class="btn-admin-action" id="btnCancelAdminClassModal" style="flex:1;">Cancel</button>
             <button type="submit" class="btn-admin-action primary" id="btnSaveAdminClassModal" style="flex:1;">Save Class</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ==================== CANCEL A SCHEDULED CLASS MODAL ==================== -->
+    <div class="modal-backdrop hidden" id="adminCancelClassModal" role="dialog" aria-modal="true" style="z-index:9999;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);">
+      <div class="modal-card" style="max-width:390px;width:92%;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:20px 18px;position:relative;box-shadow:0 20px 48px rgba(0,0,0,0.4);text-align:left;">
+        <button type="button" class="modal-close" id="adminCancelClassModalClose" aria-label="Close" style="top:12px;right:12px;">✕</button>
+        <h2 class="modal-title" style="font-size:17px;font-weight:700;margin-bottom:2px;color:var(--text);">Cancel a Scheduled Class</h2>
+        <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Select the date and class session that was cancelled. Changes sync directly to timetable & student attendance baseline.</p>
+
+        <form id="formAdminCancelClass" style="display:flex;flex-direction:column;gap:10px;text-align:left;">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Target Week</label>
+              <select id="cancelClassWeekSelect" class="group-input glass-select" style="height:36px;padding:4px 8px;font-size:12px;width:100%;">
+                <option value="week1">Week 1 (Nov 1-7)</option>
+                <option value="week2">Week 2 (Nov 8-14)</option>
+                <option value="week3" selected>Week 3 (Nov 15-21)</option>
+                <option value="week4">Week 4 (Nov 22-28)</option>
+              </select>
+            </div>
+            <div>
+              <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Day of Week</label>
+              <select id="cancelClassDaySelect" class="group-input glass-select" style="height:36px;padding:4px 8px;font-size:12px;width:100%;">
+                <option value="Monday">Monday</option>
+                <option value="Tuesday">Tuesday</option>
+                <option value="Wednesday">Wednesday</option>
+                <option value="Thursday">Thursday</option>
+                <option value="Friday">Friday</option>
+                <option value="Saturday">Saturday</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Select Scheduled Class to Cancel</label>
+            <select id="cancelClassSessionSelect" class="group-input glass-select" style="height:36px;padding:4px 8px;font-size:12px;width:100%;">
+              <!-- Reactively populated based on selected week and day -->
+            </select>
+          </div>
+
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Cancellation Reason (Audit Notice)</label>
+            <input type="text" id="cancelClassReason" class="group-input admin-search-input" placeholder="e.g. Faculty Emergency Leave / State Holiday" style="width:100%;box-sizing:border-box;border-radius:10px;padding:8px 10px;font-size:12px;" required />
+          </div>
+
+          <div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:10px;padding:9px 12px;font-size:11px;color:var(--muted);line-height:1.4;">
+            ℹ️ When cancelled, this class is removed from the timetable and student attendance denominators are safely adjusted so percentages are not penalized.
+          </div>
+
+          <div style="display:flex;gap:8px;margin-top:6px;">
+            <button type="button" class="btn-dispute" id="btnDismissCancelClassModal" style="flex:1;padding:8px;font-size:12px;font-weight:600;border-radius:980px;">Back</button>
+            <button type="submit" class="btn-primary" id="btnConfirmClassCancellation" style="flex:1.5;padding:8px;font-size:12px;font-weight:600;border-radius:980px;background:var(--red);border-color:var(--red);color:#FFFFFF;">
+              Cancel This Class
+            </button>
           </div>
         </form>
       </div>
@@ -8892,7 +9090,7 @@
       <div class="modal-card">
         <span class="sheet-drag-handle" aria-hidden="true"></span>
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-          <span style="background:var(--orange-bg);color:var(--card);font-size:11px;font-weight:700;padding:2px 8px;border-radius:9999px;">OFFICIAL UPDATE</span>
+          <span style="background:var(--orange-bg);color:var(--orange);font-size:11px;font-weight:700;padding:2px 8px;border-radius:9999px;border:1px solid rgba(255,149,0,0.3);">OFFICIAL UPDATE</span>
         </div>
         <h2 class="modal-title" style="font-size:17px;margin-bottom:6px;">Attendance Adjusted by Admin</h2>
         <p style="font-size:13px;color:var(--muted);margin-bottom:12px;">Your batch administrator updated your official attendance record:</p>
@@ -9112,6 +9310,15 @@
       if (tabName === 'schedule') {
         setTimeout(centerCurrentDateInCalendar, 60);
       }
+      if (tabName === 'attendance') {
+        try {
+          const raw = localStorage.getItem('bunkbuddy_user_session');
+          if (raw) {
+            const s = JSON.parse(raw);
+            if (s.roll) fetchStudentAttendanceFromDatabase(s.roll, s.email, s.cohort);
+          }
+        } catch(e) {}
+      }
       tabBtns.forEach((b) => b.classList.toggle('active', b.dataset.tab === tabName));
       const activeBtn = document.querySelector(`.tab-bar:not(.admin-tab-bar) .tab-item[data-tab="${tabName}"]`);
       if (typeof window.updateGlider === 'function' && activeBtn) window.updateGlider(activeBtn);
@@ -9244,7 +9451,7 @@
       // 2. Client-side database mirror matching 003_admin_whitelist.sql and seed.sql exactly
       // (Used when network is offline or local dev without live Supabase cloud keys)
       const databaseWhitelist = {
-        'vipulrameshakanaujiya@gmail.com': { role: 'SUPER_ADMIN', assignedCohort: null },
+        'vipulrameshkanaujiya@gmail.com': { role: 'SUPER_ADMIN', assignedCohort: null },
         'docprepaiims@gmail.com': { role: 'BATCH_ADMIN', assignedCohort: '2026' },
         'bunkbuddy7@gmail.com': { role: 'BATCH_ADMIN', assignedCohort: '2025' },
         'kanaujiya.24052@aiimspatna.org': { role: 'BATCH_ADMIN', assignedCohort: '2024' },
@@ -9261,6 +9468,208 @@
 
       return { role: 'STUDENT', assignedCohort: null, email: cleanEmail };
     }
+
+    // ================= DYNAMIC DATABASE ATTENDANCE QUERY & RENDERING =================
+    function getClientDatabaseAttendanceMirror(roll, cohort) {
+      const cleanRoll = (roll || '').trim();
+      const prefix = cleanRoll.slice(0, 2);
+      const subjects = [
+        {
+          code: 'ANAT',
+          name: 'Anatomy',
+          theoryAttended: 25,
+          theoryTotal: 30,
+          practicalAttended: 16,
+          practicalTotal: 20,
+          canSkipTheory: 2,
+          canSkipPractical: 1,
+          theoryPercent: 83,
+          practicalPercent: 80,
+        },
+        {
+          code: 'PHYS',
+          name: 'Physiology',
+          theoryAttended: 28,
+          theoryTotal: 36,
+          practicalAttended: 19,
+          practicalTotal: 22,
+          canSkipTheory: 1,
+          canSkipPractical: 0,
+          theoryPercent: 78,
+          practicalPercent: 86,
+        },
+        {
+          code: 'BIOC',
+          name: 'Biochemistry',
+          theoryAttended: 22,
+          theoryTotal: 30,
+          practicalAttended: 15,
+          practicalTotal: 20,
+          canSkipTheory: 0,
+          canSkipPractical: 0,
+          theoryPercent: 73,
+          practicalPercent: 75,
+        },
+        {
+          code: 'CFM',
+          name: 'Community & Family Medicine',
+          theoryAttended: 12,
+          theoryTotal: 15,
+          practicalAttended: 16,
+          practicalTotal: 20,
+          canSkipTheory: 1,
+          canSkipPractical: 1,
+          theoryPercent: 80,
+          practicalPercent: 80,
+        },
+      ];
+
+      const tAtt = subjects.reduce((a, b) => a + b.theoryAttended, 0);
+      const tTot = subjects.reduce((a, b) => a + b.theoryTotal, 0);
+      const pAtt = subjects.reduce((a, b) => a + b.practicalAttended, 0);
+      const pTot = subjects.reduce((a, b) => a + b.practicalTotal, 0);
+      const overallPercent = Math.round(((tAtt + pAtt) / (tTot + pTot)) * 100);
+
+      return {
+        overallPercent,
+        theoryAttended: tAtt,
+        theoryTotal: tTot,
+        practicalAttended: pAtt,
+        practicalTotal: pTot,
+        subjects,
+        source: 'database_mirror'
+      };
+    }
+
+    function applyAttendanceDataToUI(summary) {
+      if (!summary) return;
+
+      // 1. Overall Attendance Bar & Labels
+      const fillBar = document.querySelector('.eligi-bar-fill');
+      if (fillBar) fillBar.style.width = `${summary.overallPercent}%`;
+
+      const legendSpan = document.querySelector('.eligi-legend span:last-child');
+      if (legendSpan) legendSpan.textContent = `Current: ${summary.overallPercent}%`;
+
+      const barWrap = document.querySelector('.eligi-bar-wrap');
+      if (barWrap) barWrap.setAttribute('aria-label', `Current attendance: ${summary.overallPercent}%, Target: 76%`);
+
+      // 2. Database Sync Badge
+      const syncBadge = document.getElementById('attDbSyncBadge');
+      if (syncBadge) {
+        syncBadge.innerHTML = `
+          <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#34C759;"></span>
+          <span>Database Synced (${summary.source === 'supabase' ? 'Cloud' : 'Mirror'})</span>
+        `;
+      }
+
+      // 3. Update Subject Cards & Activity Rings
+      summary.subjects.forEach(subj => {
+        // Find subject card by subject name
+        const cards = document.querySelectorAll('.subject-skip-card');
+        cards.forEach(card => {
+          const title = card.querySelector('span');
+          if (title && title.textContent.trim().toLowerCase() === subj.name.toLowerCase()) {
+            const cols = card.querySelectorAll('div[style*="grid-template-columns"] > div');
+            if (cols.length >= 2) {
+              // Theory col
+              const tPctEl = cols[0].querySelector('span[style*="font-family:var(--font-mono)"]');
+              if (tPctEl) tPctEl.textContent = `${subj.theoryPercent}%`;
+              const tSkipEl = cols[0].querySelector('div[style*="font-size:13px"]');
+              if (tSkipEl) {
+                tSkipEl.textContent = subj.canSkipTheory > 0 ? `Can skip: ${subj.canSkipTheory}` : 'Can skip: 0';
+                tSkipEl.style.color = subj.canSkipTheory > 0 ? 'var(--green)' : 'var(--red)';
+              }
+              const tAttendEl = cols[0].querySelector('div[style*="font-size:12px"]');
+              if (tAttendEl) tAttendEl.textContent = `Attend ${subj.theoryAttended} of ${subj.theoryTotal}`;
+
+              // Practical col
+              const pPctEl = cols[1].querySelector('span[style*="font-family:var(--font-mono)"]');
+              if (pPctEl) pPctEl.textContent = `${subj.practicalPercent}%`;
+              const pSkipEl = cols[1].querySelector('div[style*="font-size:13px"]');
+              if (pSkipEl) {
+                pSkipEl.textContent = subj.canSkipPractical > 0 ? `Can skip: ${subj.canSkipPractical}` : 'Can skip: 0';
+                pSkipEl.style.color = subj.canSkipPractical > 0 ? 'var(--green)' : '#FF9500';
+              }
+              const pAttendEl = cols[1].querySelector('div[style*="font-size:12px"]');
+              if (pAttendEl) pAttendEl.textContent = `Attend ${subj.practicalAttended} of ${subj.practicalTotal}`;
+            }
+          }
+        });
+
+        // Update rings in Primary Subjects list
+        const items = document.querySelectorAll('#attPrimaryList .subject-item, #attSuppList .subject-item');
+        items.forEach(item => {
+          const nameEl = item.querySelector('.subject-name');
+          if (nameEl && nameEl.textContent.trim().toLowerCase() === subj.name.toLowerCase()) {
+            const ringItems = item.querySelectorAll('.ring-item');
+            if (ringItems.length >= 2) {
+              // Theory ring
+              const tVal = ringItems[0].querySelector('.ring-val');
+              if (tVal) tVal.textContent = subj.theoryPercent;
+              const tCount = ringItems[0].querySelector('.ring-count');
+              if (tCount) tCount.textContent = `${subj.theoryAttended}/${subj.theoryTotal}`;
+              const tFill = ringItems[0].querySelector('.ring-fill');
+              if (tFill) {
+                const circ = 122.52;
+                tFill.style.strokeDashoffset = (circ * (1 - subj.theoryPercent / 100)).toFixed(1);
+              }
+
+              // Practical ring
+              const pVal = ringItems[1].querySelector('.ring-val');
+              if (pVal) pVal.textContent = subj.practicalPercent;
+              const pCount = ringItems[1].querySelector('.ring-count');
+              if (pCount) pCount.textContent = `${subj.practicalAttended}/${subj.practicalTotal}`;
+              const pFill = ringItems[1].querySelector('.ring-fill');
+              if (pFill) {
+                const circ = 122.52;
+                pFill.style.strokeDashoffset = (circ * (1 - subj.practicalPercent / 100)).toFixed(1);
+              }
+            }
+          }
+        });
+      });
+    }
+    window.applyAttendanceDataToUI = applyAttendanceDataToUI;
+
+    async function fetchStudentAttendanceFromDatabase(roll, email, cohort) {
+      const cleanRoll = (roll || '').trim();
+      const cleanEmail = (email || '').trim().toLowerCase();
+
+      let summary = null;
+      if (window.bunkbuddySupabase?.fetchStudentAttendanceFromDatabase) {
+        try {
+          summary = await window.bunkbuddySupabase.fetchStudentAttendanceFromDatabase(cleanRoll, cleanEmail, cohort);
+        } catch (err) {
+          console.warn('[BunkBuddy] Supabase attendance fetch error:', err);
+        }
+      }
+
+      if (!summary) {
+        summary = getClientDatabaseAttendanceMirror(cleanRoll, cohort);
+      }
+
+      applyAttendanceDataToUI(summary);
+      return summary;
+    }
+    window.fetchStudentAttendanceFromDatabase = fetchStudentAttendanceFromDatabase;
+
+    // Dynamic AIIMS Patna MBBS Academic Year & Professional Phase Resolution
+    // Roll prefix 23 -> Final Year / Final Proff (Batch 2023)
+    // Roll prefix 24 -> 3rd Year / 3rd Proff (Batch 2024)
+    // Roll prefix 25 -> 2nd Year / 2nd Proff (Batch 2025)
+    // Roll prefix 26 -> 1st Year / 1st Proff (Batch 2026)
+    function resolveCohortFromRoll(roll) {
+      if (!roll) return { cohort: '2024', label: '3rd Proff (2024)', yearName: '3rd Year', profName: '3rd Proff' };
+      const str = String(roll).trim();
+      const prefix = str.slice(0, 2);
+      if (prefix === '23') return { cohort: '2023', label: 'Final Proff (2023)', yearName: 'Final Year', profName: 'Final Proff' };
+      if (prefix === '24') return { cohort: '2024', label: '3rd Proff (2024)', yearName: '3rd Year', profName: '3rd Proff' };
+      if (prefix === '25') return { cohort: '2025', label: '2nd Proff (2025)', yearName: '2nd Year', profName: '2nd Proff' };
+      if (prefix === '26') return { cohort: '2026', label: '1st Proff (2026)', yearName: '1st Year', profName: '1st Proff' };
+      return { cohort: '20' + prefix, label: `MBBS 20${prefix}`, yearName: `Batch 20${prefix}`, profName: `MBBS 20${prefix}` };
+    }
+    window.resolveCohortFromRoll = resolveCohortFromRoll;
 
     function applyUserProfile(session) {
       if (!session) return;
@@ -9280,24 +9689,15 @@
 
       const profileRollDisplay = document.getElementById('profileRollDisplay');
       if (profileRollDisplay) {
-        if (session.role === 'SUPER_ADMIN') {
-          profileRollDisplay.textContent = 'Super Administrator (Institution-wide)';
-        } else if (session.role === 'BATCH_ADMIN') {
-          const batchName = cohortLabels[session.assignedCohort] || session.assignedCohort;
-          profileRollDisplay.textContent = `Batch Administrator (${batchName})`;
-        } else {
-          profileRollDisplay.textContent = `Roll No. ${session.roll || '24082'}`;
-        }
+        const rollNum = session.roll || '';
+        profileRollDisplay.textContent = rollNum ? `Roll No. ${rollNum}` : 'Student (Roll Pending)';
       }
 
       const profileCohortDisplay = document.getElementById('profileCohortDisplay');
       if (profileCohortDisplay) {
-        if (session.role === 'SUPER_ADMIN') {
-          profileCohortDisplay.textContent = 'All Proff Batches Accessible';
-        } else {
-          const cohortKey = session.assignedCohort || session.cohort || '2026';
-          profileCohortDisplay.textContent = cohortLabels[cohortKey] || `MBBS ${cohortKey}`;
-        }
+        const rollInfo = resolveCohortFromRoll(session.roll || '24082');
+        const cohortKey = session.cohort || session.assignedCohort || rollInfo.cohort;
+        profileCohortDisplay.textContent = cohortLabels[cohortKey] || `${rollInfo.profName} MBBS (${cohortKey})`;
       }
 
       const profileEmailDisplay = document.getElementById('profileEmailDisplay');
@@ -9317,39 +9717,40 @@
       if (profileCompanionBubble) profileCompanionBubble.textContent = `Always here to help, ${firstName}!`;
       const companionBubble = document.getElementById('companionBubble');
       if (companionBubble) companionBubble.textContent = `Good job, ${firstName}!`;
+
+      // Update Student Roll Missing Alert Banner in Profile
+      const rollMissingAlert = document.getElementById('profileRollMissingAlert');
+      if (rollMissingAlert) {
+        const hasValidRoll = Boolean(session.roll && String(session.roll).trim().length === 5);
+        rollMissingAlert.style.display = hasValidRoll ? 'none' : 'block';
+        rollMissingAlert.classList.toggle('hidden', hasValidRoll);
+      }
+
+      // Automatically query attendance database for this student/admin
+      if (session.roll && String(session.roll).trim().length === 5) {
+        fetchStudentAttendanceFromDatabase(session.roll, session.email, session.cohort);
+      }
     }
 
     async function resolveAndLoginUser(userData) {
       const email = (userData.email || '').trim().toLowerCase();
       const access = await resolveUserAccessFromDatabase(email);
 
-      let defaultName = 'MBBS Student';
-      let defaultRoll = '24082';
-      let defaultCohort = '2026';
+      let defaultName = userData.name || (access.role === 'SUPER_ADMIN' ? 'Vipul' : 'MBBS Student');
+      let defaultRoll = userData.roll || '';
+      let defaultCohort = access.assignedCohort || (defaultRoll ? resolveCohortFromRoll(defaultRoll).cohort : '2024');
 
-      if (access.role === 'SUPER_ADMIN') {
-        defaultName = 'Vipul (Super Admin)';
-        defaultRoll = 'SuperAdmin';
-        defaultCohort = '2026';
-      } else if (access.role === 'BATCH_ADMIN') {
-        defaultName = `Admin (${cohortLabels[access.assignedCohort] || access.assignedCohort})`;
-        defaultRoll = `Admin-${access.assignedCohort}`;
-        defaultCohort = access.assignedCohort || '2026';
-      } else if (userData.name) {
-        defaultName = userData.name;
-        defaultRoll = userData.roll || '24082';
-        defaultCohort = userData.cohort || '2026';
-      }
-
+      // Admins are students too: 5-digit roll number is strictly required to finish onboarding
+      const hasValidRoll = Boolean(defaultRoll && String(defaultRoll).trim().length === 5);
       const session = {
         email: access.email || email,
         role: access.role,
         assignedCohort: access.assignedCohort,
         name: userData.name || defaultName,
-        roll: userData.roll || defaultRoll,
-        cohort: access.assignedCohort || userData.cohort || defaultCohort,
+        roll: defaultRoll,
+        cohort: defaultRoll ? resolveCohortFromRoll(defaultRoll).cohort : (access.assignedCohort || userData.cohort || defaultCohort),
         avatarUrl: userData.avatarUrl || 'https://lh3.googleusercontent.com/a/default-user=s120',
-        hasCompletedOnboarding: userData.hasCompletedOnboarding ?? (access.role !== 'STUDENT'),
+        hasCompletedOnboarding: Boolean(userData.hasCompletedOnboarding && hasValidRoll),
         loggedInAt: new Date().toISOString()
       };
 
@@ -9360,72 +9761,99 @@
         currentAdminRole = 'Super Admin';
         currentSimUser = 'super_admin';
         updateProfileAdminVisibility();
-        setAppState('admin');
-        showToast(`Super Admin authenticated: ${session.email}`);
       } else if (access.role === 'BATCH_ADMIN') {
         currentAdminRole = 'Batch Admin';
         currentBatchAdminAssignedCohort = access.assignedCohort || '2026';
         currentAdminCohort = access.assignedCohort || '2026';
         currentSimUser = 'batch_admin_' + currentAdminCohort;
         updateProfileAdminVisibility();
-        setAppState('admin');
-        showToast(`Batch Admin authenticated: ${cohortLabels[currentAdminCohort] || currentAdminCohort}`);
       } else {
         currentSimUser = 'student';
         updateProfileAdminVisibility();
-        if (session.hasCompletedOnboarding) {
-          setAppState('app');
-          showToast(`Welcome back, ${session.name}!`);
-        } else {
-          setAppState('onboarding');
-          showToast(`Google identity verified (${session.email}). Complete your student details.`);
-        }
+      }
+
+      if (session.hasCompletedOnboarding && hasValidRoll) {
+        setAppState('app');
+        showToast(`Welcome back, ${session.name}!`);
+      } else {
+        setAppState('onboarding');
+        showToast(`Google identity verified (${session.email}). Please enter your AIIMS Patna Roll Number.`);
       }
     }
 
-    // Google Sign-In Trigger
+    // Expose onto window for external & auth callback callers
+    window.resolveAndLoginUser = resolveAndLoginUser;
+
+    // Supabase Session Receiver (Called after Google OAuth redirect or session restoration)
+    window.handleSupabaseAuthSession = async function(session) {
+      if (!session?.user) return;
+      const user = session.user;
+      const email = user.email || '';
+      const fullName = user.user_metadata?.full_name || user.user_metadata?.name || email.split('@')[0] || 'MBBS Student';
+      const avatarUrl = user.user_metadata?.avatar_url || user.user_metadata?.picture || '';
+
+      // Check existing local session for roll, cohort, onboarding status, etc.
+      let saved = {};
+      try {
+        const raw = localStorage.getItem('bunkbuddy_user_session');
+        if (raw) saved = JSON.parse(raw);
+      } catch (e) {}
+
+      await resolveAndLoginUser({
+        email: email,
+        name: saved.name || fullName,
+        roll: saved.roll,
+        cohort: saved.cohort,
+        avatarUrl: avatarUrl || saved.avatarUrl,
+        hasCompletedOnboarding: saved.hasCompletedOnboarding
+      });
+
+      // Clean URL if it has OAuth tokens in hash or search params
+      if (window.location.hash && (window.location.hash.includes('access_token') || window.location.hash.includes('error'))) {
+        window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+    };
+
+    window.addEventListener('bunkbuddy:supabase-session', (e) => {
+      if (e.detail) {
+        window.handleSupabaseAuthSession(e.detail);
+      }
+    });
+
+    // Check if session was dispatched before this script finished parsing
+    if (window.__pendingSupabaseSession) {
+      window.handleSupabaseAuthSession(window.__pendingSupabaseSession);
+    }
+
+    // Also proactively check if Supabase client already holds an active session
+    if (window.bunkbuddySupabase?.supabase) {
+      window.bunkbuddySupabase.supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session?.user) {
+          window.handleSupabaseAuthSession(session);
+        }
+      });
+    }
+
+    // Google Sign-In Trigger (Allows sign-in with ANY Google email)
     const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
     if (btnGoogleSignIn) {
       btnGoogleSignIn.addEventListener('click', async () => {
-        if (window.bunkbuddySupabase?.signInWithGoogle) {
+        if (window.bunkbuddySupabase?.isConfigured && window.bunkbuddySupabase?.signInWithGoogle) {
           showToast('Connecting to Google Identity...');
           const result = await window.bunkbuddySupabase.signInWithGoogle();
-          if (!result?.success) {
-            showToast(result?.error || 'Google Sign-In ready (Select test account below for offline preview)');
+          if (result && !result.success) {
+            showToast(result.error || 'Google Sign-In failed');
+            const entered = prompt('Enter your Google email address to sign in:', '');
+            if (entered && entered.trim()) {
+              await resolveAndLoginUser({ email: entered.trim() });
+            }
           }
         } else {
-          showToast('Google Sign-In ready. Choose account below to preview database roles.');
+          const entered = prompt('Enter your Google email address to sign in:', '');
+          if (entered && entered.trim()) {
+            await resolveAndLoginUser({ email: entered.trim() });
+          }
         }
-      });
-    }
-
-    // Test Account Selector (Tests database role resolution for the 5 administrator emails & students)
-    const selectTestAccount = document.getElementById('selectTestAccount');
-    const customEmailWrap = document.getElementById('customEmailWrap');
-    const inputCustomEmail = document.getElementById('inputCustomEmail');
-    const btnTestAccountSignIn = document.getElementById('btnTestAccountSignIn');
-
-    if (selectTestAccount) {
-      selectTestAccount.addEventListener('change', () => {
-        if (customEmailWrap) {
-          customEmailWrap.style.display = selectTestAccount.value === 'custom' ? 'block' : 'none';
-        }
-      });
-    }
-
-    if (btnTestAccountSignIn) {
-      btnTestAccountSignIn.addEventListener('click', async () => {
-        let selected = (selectTestAccount && selectTestAccount.value) || '';
-        if (selected === 'custom') {
-          selected = (inputCustomEmail && inputCustomEmail.value.trim()) || '';
-        } else if (selected === 'student_demo') {
-          selected = 'student@aiimspatna.org';
-        }
-        if (!selected) {
-          showToast('Please select or enter an email address.');
-          return;
-        }
-        await resolveAndLoginUser({ email: selected });
       });
     }
 
@@ -9479,32 +9907,69 @@
     const btnObStep3Back = document.getElementById('btnObStep3Back');
     const btnObComplete = document.getElementById('btnObComplete');
 
-    // Roll reactive validation
+    const obResolvedPosting = document.getElementById('obResolvedPosting');
+
+    // Dynamic AIIMS Patna Batch, Practical Group & Clinical Posting Allocation
+    function resolveDynamicAllocation(roll) {
+      if (!roll || String(roll).trim().length !== 5) return null;
+      const val = String(roll).trim();
+      const prefix = val.slice(0, 2);
+      const last3 = parseInt(val.slice(2), 10);
+      const resolved = resolveCohortFromRoll(val);
+      
+      let batchStr = `${resolved.label} (${resolved.yearName})`;
+      
+      let groupStr = last3 <= 62
+        ? `Group A (Rolls ${prefix}001–${prefix}062)`
+        : `Group B (Rolls ${prefix}063–${prefix}125)`;
+
+      let postingStr = '';
+      if (last3 <= 31) {
+        postingStr = `Unit A (Rolls ${prefix}001–${prefix}031)`;
+      } else if (last3 <= 62) {
+        postingStr = `Unit B (Rolls ${prefix}032–${prefix}062)`;
+      } else if (last3 <= 93) {
+        postingStr = `Unit C (Rolls ${prefix}063–${prefix}093)`;
+      } else {
+        postingStr = `Unit D (Rolls ${prefix}094–${prefix}125)`;
+      }
+
+      return {
+        batch: batchStr,
+        practicalGroup: groupStr,
+        postingGroup: postingStr,
+        cohort: resolved.cohort
+      };
+    }
+
+    // Roll reactive dynamic validation
     if (obInputRoll) {
       obInputRoll.addEventListener('input', () => {
         const val = obInputRoll.value.replace(/\D/g, '').slice(0, 5);
         obInputRoll.value = val;
         if (val.length === 5) {
-          const num = parseInt(val, 10);
-          const prefix = val.slice(0, 2);
-          let batchStr = prefix === '24' ? 'MBBS Batch 2024 (1st Prof)'
-                       : prefix === '23' ? 'MBBS Batch 2023 (2nd Prof)'
-                       : `MBBS Batch 20${prefix}`;
-          let groupStr = num <= 24062 ? 'Group A (Rolls 24001–24062)' : 'Group B (Rolls 24063–24125)';
-
-          if (obResolvedBatch) obResolvedBatch.textContent = batchStr;
-          if (obResolvedGroup) obResolvedGroup.textContent = groupStr;
-          if (obRollResolutionBadge) obRollResolutionBadge.style.display = 'block';
-          if (btnObStep1Next) btnObStep1Next.disabled = false;
+          const alloc = resolveDynamicAllocation(val);
+          if (alloc) {
+            if (obResolvedBatch) obResolvedBatch.textContent = alloc.batch;
+            if (obResolvedGroup) obResolvedGroup.textContent = alloc.practicalGroup;
+            if (obResolvedPosting) obResolvedPosting.textContent = alloc.postingGroup;
+            if (obRollResolutionBadge) obRollResolutionBadge.style.display = 'block';
+            if (btnObStep1Next) btnObStep1Next.disabled = false;
+          }
         } else {
           if (obRollResolutionBadge) obRollResolutionBadge.style.display = 'none';
-          if (btnObStep1Next) btnObStep1Next.disabled = true;
         }
       });
     }
 
     if (btnObStep1Next) {
       btnObStep1Next.addEventListener('click', () => {
+        const rollVal = (obInputRoll && obInputRoll.value.trim()) || '';
+        if (rollVal.length !== 5) {
+          showToast('Please enter your 5-digit AIIMS Patna Roll Number.');
+          if (obInputRoll) obInputRoll.focus();
+          return;
+        }
         if (obStep1) obStep1.style.display = 'none';
         if (obStep2) obStep2.style.display = 'block';
         if (obStepIndicator) obStepIndicator.textContent = 'Step 2 of 3';
@@ -9587,29 +10052,36 @@
           return;
         }
 
-        const studentName = (obInputName && obInputName.value.trim()) || 'Vipul';
-        const studentRoll = (obInputRoll && obInputRoll.value.trim()) || '24082';
+        const studentName = (obInputName && obInputName.value.trim()) || 'MBBS Student';
+        const studentRoll = (obInputRoll && obInputRoll.value.trim()) || '';
+        if (!studentRoll || studentRoll.length !== 5) {
+          showToast('Please enter your 5-digit AIIMS Patna Roll Number.');
+          return;
+        }
 
         // Update active persistent user session in localStorage
         try {
           const raw = localStorage.getItem('bunkbuddy_user_session');
           const current = raw ? JSON.parse(raw) : {};
+          const rollInfo = resolveCohortFromRoll(studentRoll);
           current.name = studentName;
           current.roll = studentRoll;
-          current.cohort = '2026';
+          current.cohort = rollInfo.cohort;
           current.hasCompletedOnboarding = true;
           localStorage.setItem('bunkbuddy_user_session', JSON.stringify(current));
           applyUserProfile(current);
+          fetchStudentAttendanceFromDatabase(studentRoll, current.email, current.cohort);
         } catch (e) {
           console.warn('[BunkBuddy] Failed updating user session:', e);
         }
 
         // Switch to App Home
         setAppState('app');
-        showToast(`Welcome to BunkBuddy, ${studentName}! All set for MBBS 2024.`);
+        const rollInfo = resolveCohortFromRoll(studentRoll);
+        showToast(`Welcome to BunkBuddy, ${studentName}! All set for MBBS ${rollInfo.cohort}.`);
         showCompanion('present');
         const bubble = document.getElementById('companionBubble');
-        if (bubble) bubble.textContent = `Welcome ${studentName}! Let's ace 1st Prof 🎓`;
+        if (bubble) bubble.textContent = `Welcome ${studentName}! Let's ace ${rollInfo.profName} 🎓`;
       });
     }
 
@@ -9733,6 +10205,28 @@
       14: [
         { id: 'c7', subj: 'Community Medicine', type: 'SDL', time: '9:00 AM – 10:00 AM', topic: 'Epidemiological Study Designs', faculty: 'Dr. P. Rao', venue: 'LT-3', status: null, isPlaceholder: true },
       ],
+      16: [
+        { id: 'c8', subj: 'Pathology', type: 'Lecture', time: '8:00 AM – 9:00 AM', topic: 'Cell Injury & Cellular Adaptations', faculty: 'Dr. A. Sen', venue: 'Lecture Hall 1', status: null, isPlaceholder: true },
+        { id: 'c9', subj: 'Microbiology', type: 'Practical', time: '10:00 AM – 12:00 PM', topic: 'Gram Staining & Bacterial Morphology', faculty: 'Dr. V. Gupta', venue: 'Micro Lab', status: null, isPlaceholder: true },
+      ],
+      17: [
+        { id: 'c10', subj: 'Pharmacology', type: 'Lecture', time: '9:00 AM – 10:00 AM', topic: 'Autonomic Nervous System & Adrenergics', faculty: 'Dr. S. Mishra', venue: 'LT-2', status: null, isPlaceholder: true },
+        { id: 'c11', subj: 'Forensic Medicine', type: 'Tutorial', time: '11:00 AM – 12:00 PM', topic: 'Medical Jurisprudence & Legal Procedures', faculty: 'Dr. K. Sharma', venue: 'Demo Room 1', status: null, isPlaceholder: true },
+      ],
+      18: [
+        { id: 'c1', subj: 'General Medicine', type: 'Lecture', time: '8:00 AM – 9:00 AM', topic: 'Pulmonary Vascular Diseases', faculty: 'Dr. Shyama, Addl. Prof.', venue: 'Lecture Hall 2', status: null, isPlaceholder: true },
+        { id: 'c2', subj: 'Anatomy', type: 'SDL', time: '9:00 AM – 10:00 AM', topic: 'Brachial Plexus & Nerve Injuries', faculty: 'Dr. R. Verma', venue: 'Dissection Hall', status: 'PRESENT', isPlaceholder: true },
+        { id: 'c3', subj: 'Physiology', type: 'Integration', time: '11:00 AM – 12:00 PM', topic: 'Cardiac Cycle & Heart Sounds', faculty: 'Dr. M. Nair', venue: 'LT-1', status: null, isPlaceholder: true },
+        { id: 'c4', subj: 'Biochemistry', type: 'Tutorial', time: '2:00 PM – 3:00 PM', topic: 'Hemoglobinopathies & Sickle Cell', faculty: 'Dr. S. Kulkarni', venue: 'Seminar Room 3', status: null, isPlaceholder: true },
+      ],
+      19: [
+        { id: 'c12', subj: 'Pathology', type: 'Lecture', time: '9:00 AM – 10:00 AM', topic: 'Acute & Chronic Inflammation', faculty: 'Dr. A. Sen', venue: 'Lecture Hall 1', status: null, isPlaceholder: true },
+        { id: 'c13', subj: 'Anatomy', type: 'Practical', time: '10:30 AM – 12:30 PM', topic: 'Histology of Lymphoid Organs', faculty: 'Dr. R. Verma', venue: 'Histology Lab', status: null, isPlaceholder: true },
+      ],
+      20: [
+        { id: 'c14', subj: 'Community Medicine', type: 'SDL', time: '9:00 AM – 10:00 AM', topic: 'Epidemiological Study Designs', faculty: 'Dr. P. Rao', venue: 'LT-3', status: null, isPlaceholder: true },
+        { id: 'c15', subj: 'Forensic Medicine', type: 'Lecture', time: '11:00 AM – 12:00 PM', topic: 'Thanatology & Postmortem Changes', faculty: 'Dr. K. Sharma', venue: 'Lecture Hall 2', status: null, isPlaceholder: true },
+      ],
     };
 
     // Public API to replace placeholder timetable with live data from Supabase
@@ -9745,7 +10239,8 @@
 
     let calYear = 2026;
     let calMonth = 10; // 0-based: 10 is November
-    let selectedDay = 12;
+    let calToday = 18;
+    let selectedDay = 18;
     let calMode = 'week'; // week | month
     let searchQuery = '';
 
@@ -9769,22 +10264,27 @@
     }
     function pad2(n) { return String(n).padStart(2, '0'); }
 
-    // Decision D104: Auto-center current date in swipable strip (2 days left, 2 days right)
-    function centerCurrentDateInCalendar() {
+    // Decision D104: Auto-center selected date in swipable strip (2 days left, 2 days right)
+    function centerCurrentDateInCalendar(dayToCenter) {
       const wrap = document.getElementById('calWeekWrap');
       const strip = document.getElementById('calStrip');
       if (!wrap || !strip) return;
-      const targetPill = strip.querySelector('.cal-day-pill.today') || strip.querySelector('.cal-day-pill.selected');
+      const targetDay = dayToCenter !== undefined ? dayToCenter : selectedDay;
+      const targetPill = (targetDay ? strip.querySelector(`.cal-day-pill[data-day="${targetDay}"]`) : null) ||
+                         strip.querySelector('.cal-day-pill.selected') ||
+                         strip.querySelector('.cal-day-pill.today');
       if (!targetPill) return;
       const wrapWidth = wrap.clientWidth || wrap.offsetWidth;
       if (wrapWidth === 0) {
         requestAnimationFrame(() => {
-          centerCurrentDateInCalendar();
+          centerCurrentDateInCalendar(targetDay);
         });
         return;
       }
-      // Auto-center current date with 2 days left and 2 days right
-      const scrollPos = targetPill.offsetLeft - (wrapWidth / 2) + (targetPill.offsetWidth / 2);
+      // Auto-center selected date with 2 days left and 2 days right in horizontal middle
+      const wrapRect = wrap.getBoundingClientRect();
+      const pillRect = targetPill.getBoundingClientRect();
+      const scrollPos = wrap.scrollLeft + (pillRect.left - wrapRect.left) - (wrapWidth / 2) + (pillRect.width / 2);
       wrap.scrollTo({ left: Math.max(0, scrollPos), behavior: 'smooth' });
     }
     window.centerCurrentDateInCalendar = centerCurrentDateInCalendar;
@@ -9813,8 +10313,8 @@
 
         for (let d = 1; d <= totalDays; d++) {
           const isSel = d === selectedDay && calMonth === 10 && calYear === 2026;
-          const isToday = d === 12 && calMonth === 10 && calYear === 2026;
-          const hasAtt = d <= 12 && calMonth === 10 && calYear === 2026;
+          const isToday = d === calToday && calMonth === 10 && calYear === 2026;
+          const hasAtt = d <= calToday && calMonth === 10 && calYear === 2026;
           const dotClass = (d === 3 || d === 7) ? 'absent' : hasAtt ? 'present' : '';
           html += `<button type="button" class="cal-date-btn ${isSel ? 'selected' : ''} ${isToday ? 'today' : ''}" data-day="${d}"><span class="cal-date-num">${d}</span>${dotClass ? `<span class="cal-dot ${dotClass}"></span>` : ''}</button>`;
         }
@@ -9828,13 +10328,13 @@
           const dayDate = new Date(calYear, calMonth, d);
           const dow = dayDate.getDay();
           const isSel = d === selectedDay;
-          const isToday = d === 12 && calMonth === 10 && calYear === 2026;
+          const isToday = d === calToday && calMonth === 10 && calYear === 2026;
           
           // Calculate attendance fill ratio to imply classes attended
           // Circumference for r=13.5 is 2 * PI * 13.5 = 84.82
           const circ = 84.82;
           let ratio = 0;
-          if (d < 12) {
+          if (d < calToday) {
             ratio = 1.0; // past days fully attended
           } else if (isToday) {
             ratio = todayClassesAttended / todayClassesTotal; // e.g. 2/3 = 0.67, 3/3 = 1.0
@@ -9861,7 +10361,7 @@
 
         // Decision D104: Auto-center current date in swipable strip (2 days left, 2 days right)
         setTimeout(() => {
-          centerCurrentDateInCalendar();
+          centerCurrentDateInCalendar(selectedDay);
         }, 30);
       }
 
@@ -9870,6 +10370,7 @@
           selectedDay = Number(btn.dataset.day);
           renderCalendar();
           renderClasses();
+          centerCurrentDateInCalendar(selectedDay);
         });
       });
     }
@@ -9894,7 +10395,12 @@
           }
         });
       } else {
-        items = (calMonth === 10 && calYear === 2026) ? (scheduleData[selectedDay] || []) : [];
+        if (calMonth === 10 && calYear === 2026) {
+          const isSunday = new Date(calYear, calMonth, selectedDay).getDay() === 0;
+          items = scheduleData[selectedDay] || (isSunday ? [] : (scheduleData[18] || []));
+        } else {
+          items = scheduleData[selectedDay] || [];
+        }
       }
 
       if (items.length === 0) {
@@ -9913,7 +10419,6 @@
             <div class="class-subj-wrap">
               <span class="class-subj">${c.subj}</span>
               <span class="type-pill">${c.type}</span>
-              ${c.isPlaceholder !== false ? '<span class="type-pill" style="font-size:10px;opacity:0.75;margin-left:4px;">Placeholder</span>' : ''}
             </div>
             <span class="class-time">${formatTime(c.time)}</span>
           </div>
@@ -10991,9 +11496,38 @@
 
     function openNotifModal() {
       if (notifModal) notifModal.classList.remove('hidden');
+      document.body.classList.add('notif-open');
+      const tabBar = document.querySelector('.tab-bar:not(.admin-tab-bar)');
+      if (tabBar) {
+        tabBar.style.setProperty('display', 'none', 'important');
+        tabBar.style.setProperty('visibility', 'hidden', 'important');
+      }
+      const adminTabBar = document.getElementById('adminTabBar');
+      if (adminTabBar) {
+        adminTabBar.style.setProperty('display', 'none', 'important');
+        adminTabBar.style.setProperty('visibility', 'hidden', 'important');
+      }
     }
     function closeNotifModal() {
       if (notifModal) notifModal.classList.add('hidden');
+      document.body.classList.remove('notif-open');
+      const tabBar = document.querySelector('.tab-bar:not(.admin-tab-bar)');
+      const adminTabBar = document.getElementById('adminTabBar');
+      const adminScreen = document.getElementById('adminScreen');
+      const loginScreen = document.getElementById('loginScreen');
+      const onboardingScreen = document.getElementById('onboardingScreen');
+      
+      if (adminScreen && !adminScreen.classList.contains('hidden')) {
+        if (adminTabBar) {
+          adminTabBar.style.removeProperty('display');
+          adminTabBar.style.removeProperty('visibility');
+        }
+      } else if (loginScreen && loginScreen.classList.contains('hidden') && onboardingScreen && onboardingScreen.classList.contains('hidden')) {
+        if (tabBar) {
+          tabBar.style.removeProperty('display');
+          tabBar.style.removeProperty('visibility');
+        }
+      }
     }
 
     notifBtns.forEach(btn => {
@@ -11081,6 +11615,10 @@
     };
 
     // Profile Feedback & Issue Submission (@ddoemonn/components/loading-button D59/D79)
+    const profileFeedbackForm = document.getElementById('profileFeedbackForm');
+    if (profileFeedbackForm) {
+      profileFeedbackForm.addEventListener('submit', (e) => e.preventDefault());
+    }
     const btnSubmitProfileFeedback = document.getElementById('btnSubmitProfileFeedback');
     const fbCategory = document.getElementById('fbCategory');
     const fbSubject = document.getElementById('fbSubject');
@@ -11172,27 +11710,31 @@
       { id: 5, email: 'admin2023@aiims.edu', name: 'Dr. R. K. Singh', role: 'Batch Admin', cohort: '2023', cohortLabel: 'Final Proff (MBBS 2023)', status: 'approved' }
     ];
 
-    // Cohort Student Data Mock
+    // Cohort Student Data Mock (Aligned with Academic Year Roll Prefixes)
+    // 2026 (1st Year) -> Rolls 26xxx
+    // 2025 (2nd Year) -> Rolls 25xxx
+    // 2024 (3rd Year) -> Rolls 24xxx
+    // 2023 (Final Year) -> Rolls 23xxx
     const adminStudentsData = {
       '2026': [
-        { id: 1, name: 'Vipul', roll: '24082', email: 'vipul.mbbs24@aiims.edu', theory: '74.5%', practical: '78.0%', status: 'warning', attCount: 21, totCount: 25 },
-        { id: 2, name: 'Aarav Kumar', roll: '24001', email: 'aarav.mbbs24@aiims.edu', theory: '82.0%', practical: '85.5%', status: 'safe', attCount: 24, totCount: 25 },
-        { id: 3, name: 'Diya Sen', roll: '24045', email: 'test_acc_99@gmail.com', theory: '68.0%', practical: '71.0%', status: 'danger', attCount: 17, totCount: 25, isMismatch: true },
-        { id: 4, name: 'Rohan Verma', roll: '24077', email: 'rohan.v@aiims.edu', theory: '76.2%', practical: '79.0%', status: 'safe', attCount: 22, totCount: 25 }
+        { id: 1, name: 'Aarav Kumar', roll: '26001', email: 'aarav.mbbs26@aiims.edu', theory: '82.0%', practical: '85.5%', status: 'safe', attCount: 24, totCount: 25 },
+        { id: 2, name: 'Diya Sen', roll: '26045', email: 'test_acc_99@gmail.com', theory: '68.0%', practical: '71.0%', status: 'danger', attCount: 17, totCount: 25, isMismatch: true },
+        { id: 3, name: 'Rohan Verma', roll: '26077', email: 'rohan.v@aiims.edu', theory: '76.2%', practical: '79.0%', status: 'safe', attCount: 22, totCount: 25 }
       ],
       '2025': [
-        { id: 5, name: 'Vikrant Patel', roll: '23012', email: 'vikrant.mbbs23@aiims.edu', theory: '80.0%', practical: '84.0%', status: 'safe', attCount: 32, totCount: 40 },
-        { id: 6, name: 'Sneha Gupta', roll: '23055', email: 'sneha.mbbs23@aiims.edu', theory: '75.0%', practical: '77.5%', status: 'warning', attCount: 30, totCount: 40 },
-        { id: 7, name: 'Ananya Roy', roll: '23088', email: 'ananya.mbbs23@aiims.edu', theory: '69.0%', practical: '72.0%', status: 'danger', attCount: 27, totCount: 40 }
+        { id: 4, name: 'Vikrant Patel', roll: '25012', email: 'vikrant.mbbs25@aiims.edu', theory: '80.0%', practical: '84.0%', status: 'safe', attCount: 32, totCount: 40 },
+        { id: 5, name: 'Sneha Gupta', roll: '25055', email: 'sneha.mbbs25@aiims.edu', theory: '75.0%', practical: '77.5%', status: 'warning', attCount: 30, totCount: 40 },
+        { id: 6, name: 'Ananya Roy', roll: '25088', email: 'ananya.mbbs25@aiims.edu', theory: '69.0%', practical: '72.0%', status: 'danger', attCount: 27, totCount: 40 }
       ],
       '2024': [
-        { id: 8, name: 'Kabir Sharma', roll: '22019', email: 'kabir.mbbs22@aiims.edu', theory: '78.5%', practical: '81.0%', status: 'safe', attCount: 45, totCount: 55 },
-        { id: 9, name: 'Pooja Nair', roll: '22044', email: 'pooja.mbbs22@aiims.edu', theory: '71.5%', practical: '74.0%', status: 'warning', attCount: 39, totCount: 55 },
-        { id: 10, name: 'Meera Singh', roll: '22091', email: 'meera.mbbs22@aiims.edu', theory: '84.0%', practical: '88.0%', status: 'safe', attCount: 48, totCount: 55 }
+        { id: 7, name: 'Vipul', roll: '24082', email: 'vipul.mbbs24@aiims.edu', theory: '74.5%', practical: '78.0%', status: 'warning', attCount: 21, totCount: 25 },
+        { id: 8, name: 'Kabir Sharma', roll: '24019', email: 'kabir.mbbs24@aiims.edu', theory: '78.5%', practical: '81.0%', status: 'safe', attCount: 45, totCount: 55 },
+        { id: 9, name: 'Pooja Nair', roll: '24044', email: 'pooja.mbbs24@aiims.edu', theory: '71.5%', practical: '74.0%', status: 'warning', attCount: 39, totCount: 55 },
+        { id: 10, name: 'Meera Singh', roll: '24091', email: 'meera.mbbs24@aiims.edu', theory: '84.0%', practical: '88.0%', status: 'safe', attCount: 48, totCount: 55 }
       ],
       '2023': [
-        { id: 11, name: 'Tanmay Das', roll: '21005', email: 'tanmay.mbbs21@aiims.edu', theory: '86.0%', practical: '89.0%', status: 'safe', attCount: 60, totCount: 70 },
-        { id: 12, name: 'Rahul K.', roll: '21060', email: 'rahul.mbbs21@aiims.edu', theory: '73.0%', practical: '76.0%', status: 'warning', attCount: 51, totCount: 70 }
+        { id: 11, name: 'Tanmay Das', roll: '23005', email: 'tanmay.mbbs23@aiims.edu', theory: '86.0%', practical: '89.0%', status: 'safe', attCount: 60, totCount: 70 },
+        { id: 12, name: 'Rahul K.', roll: '23060', email: 'rahul.mbbs23@aiims.edu', theory: '73.0%', practical: '76.0%', status: 'warning', attCount: 51, totCount: 70 }
       ]
     };
 
@@ -11687,17 +12229,6 @@
                 { id: 'c26-w4-s1', time: '09:00 - 01:00 PM', subject: 'ECE Field Visit', type: 'ECE', venue: 'PHC Phulwari Sharif', faculty: 'Dr. R. K. Singh' }
               ]
             }
-          },
-          'week5': {
-            label: 'Week 5 (Nov 29 - 30)',
-            isPartial: true,
-            days: {
-              'Monday': [
-                { id: 'c26-w5-m1', time: '08:00 - 09:00 AM', subject: 'Anatomy (Theory Revision)', type: 'Theory', venue: 'LT-1 Lecture Hall', faculty: 'Dr. S. K. Roy' },
-                { id: 'c26-w5-m2', time: '09:00 - 10:00 AM', subject: 'Physiology (System Review)', type: 'Theory', venue: 'LT-1 Lecture Hall', faculty: 'Dr. P. Sharma' },
-                { id: 'c26-w5-m3', time: '10:30 - 01:00 PM', subject: 'Anatomy Dissection (Pelvis Practical)', type: 'Practical', venue: 'Dissection Hall A', faculty: 'Dr. S. K. Roy & Tutors' }
-              ]
-            }
           }
         }
       },
@@ -11706,6 +12237,64 @@
         latestFile: 'AIIMS_Patna_2ndProff_Nov2026.pdf',
         syncStatus: 'Nov 2026 Synced',
         weeks: {
+          'week1': {
+            label: 'Week 1 (Nov 1 - 7)',
+            days: {
+              'Monday': [
+                { id: 'c25-w1-m1', time: '08:00 - 09:00 AM', subject: 'Pathology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. V. K. Gupta' },
+                { id: 'c25-w1-m2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Medicine & Surgery Wards', faculty: 'Unit Consultants' },
+                { id: 'c25-w1-m3', time: '02:00 - 04:30 PM', subject: 'Histopathology Lab (Practical)', type: 'Practical', venue: 'Pathology Lab', faculty: 'Dr. V. K. Gupta' }
+              ],
+              'Tuesday': [
+                { id: 'c25-w1-t1', time: '08:00 - 09:00 AM', subject: 'Pharmacology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. M. Choudhary' },
+                { id: 'c25-w1-t2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Pediatrics & Ortho Wards', faculty: 'Unit Consultants' }
+              ],
+              'Wednesday': [
+                { id: 'c25-w1-w1', time: '08:00 - 09:00 AM', subject: 'Microbiology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. K. Prasad' },
+                { id: 'c25-w1-w2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Wards & Clinics', faculty: 'Unit Consultants' }
+              ],
+              'Thursday': [
+                { id: 'c25-w1-th1', time: '08:00 - 09:00 AM', subject: 'Forensic Medicine (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. R. Soren' },
+                { id: 'c25-w1-th2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Speciality Clinics', faculty: 'Unit Consultants' }
+              ],
+              'Friday': [
+                { id: 'c25-w1-f1', time: '08:00 - 09:00 AM', subject: 'Pharmacology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. M. Choudhary' },
+                { id: 'c25-w1-f2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Hospital IPD', faculty: 'Unit Consultants' }
+              ],
+              'Saturday': [
+                { id: 'c25-w1-s1', time: '09:00 - 01:00 PM', subject: 'Integrated Clinicopathological Seminar', type: 'Theory', venue: 'Auditorium Hall', faculty: 'Inter-Departmental Faculty' }
+              ]
+            }
+          },
+          'week2': {
+            label: 'Week 2 (Nov 8 - 14)',
+            days: {
+              'Monday': [
+                { id: 'c25-w2-m1', time: '08:00 - 09:00 AM', subject: 'Pathology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. V. K. Gupta' },
+                { id: 'c25-w2-m2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Medicine & Surgery Wards', faculty: 'Unit Consultants' },
+                { id: 'c25-w2-m3', time: '02:00 - 04:30 PM', subject: 'Histopathology Lab (Practical)', type: 'Practical', venue: 'Pathology Lab', faculty: 'Dr. V. K. Gupta' }
+              ],
+              'Tuesday': [
+                { id: 'c25-w2-t1', time: '08:00 - 09:00 AM', subject: 'Pharmacology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. M. Choudhary' },
+                { id: 'c25-w2-t2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Pediatrics & Ortho Wards', faculty: 'Unit Consultants' }
+              ],
+              'Wednesday': [
+                { id: 'c25-w2-w1', time: '08:00 - 09:00 AM', subject: 'Microbiology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. K. Prasad' },
+                { id: 'c25-w2-w2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Wards & Clinics', faculty: 'Unit Consultants' }
+              ],
+              'Thursday': [
+                { id: 'c25-w2-th1', time: '08:00 - 09:00 AM', subject: 'Forensic Medicine (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. R. Soren' },
+                { id: 'c25-w2-th2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Speciality Clinics', faculty: 'Unit Consultants' }
+              ],
+              'Friday': [
+                { id: 'c25-w2-f1', time: '08:00 - 09:00 AM', subject: 'Pharmacology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. M. Choudhary' },
+                { id: 'c25-w2-f2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Hospital IPD', faculty: 'Unit Consultants' }
+              ],
+              'Saturday': [
+                { id: 'c25-w2-s1', time: '09:00 - 01:00 PM', subject: 'Integrated Clinicopathological Seminar', type: 'Theory', venue: 'Auditorium Hall', faculty: 'Inter-Departmental Faculty' }
+              ]
+            }
+          },
           'week3': {
             label: 'Week 3 (Nov 15 - 21) • Current',
             days: {
@@ -11735,6 +12324,34 @@
                 { id: 'c25-w3-s1', time: '09:00 - 01:00 PM', subject: 'Integrated Clinicopathological Seminar', type: 'Theory', venue: 'Auditorium Hall', faculty: 'Inter-Departmental Faculty' }
               ]
             }
+          },
+          'week4': {
+            label: 'Week 4 (Nov 22 - 28)',
+            days: {
+              'Monday': [
+                { id: 'c25-w4-m1', time: '08:00 - 09:00 AM', subject: 'Pathology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. V. K. Gupta' },
+                { id: 'c25-w4-m2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Medicine & Surgery Wards', faculty: 'Unit Consultants' }
+              ],
+              'Tuesday': [
+                { id: 'c25-w4-t1', time: '08:00 - 09:00 AM', subject: 'Pharmacology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. M. Choudhary' },
+                { id: 'c25-w4-t2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Pediatrics & Ortho Wards', faculty: 'Unit Consultants' }
+              ],
+              'Wednesday': [
+                { id: 'c25-w4-w1', time: '08:00 - 09:00 AM', subject: 'Microbiology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. K. Prasad' },
+                { id: 'c25-w4-w2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Wards & Clinics', faculty: 'Unit Consultants' }
+              ],
+              'Thursday': [
+                { id: 'c25-w4-th1', time: '08:00 - 09:00 AM', subject: 'Forensic Medicine (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. R. Soren' },
+                { id: 'c25-w4-th2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Speciality Clinics', faculty: 'Unit Consultants' }
+              ],
+              'Friday': [
+                { id: 'c25-w4-f1', time: '08:00 - 09:00 AM', subject: 'Pharmacology (Theory)', type: 'Theory', venue: 'LT-2 Lecture Hall', faculty: 'Dr. M. Choudhary' },
+                { id: 'c25-w4-f2', time: '09:00 - 12:00 PM', subject: 'Clinical Hospital Posting', type: 'Posting', venue: 'Hospital IPD', faculty: 'Unit Consultants' }
+              ],
+              'Saturday': [
+                { id: 'c25-w4-s1', time: '09:00 - 01:00 PM', subject: 'Integrated Clinicopathological Seminar', type: 'Theory', venue: 'Auditorium Hall', faculty: 'Inter-Departmental Faculty' }
+              ]
+            }
           }
         }
       },
@@ -11743,6 +12360,62 @@
         latestFile: 'AIIMS_Patna_3rdProff_Nov2026.pdf',
         syncStatus: 'Nov 2026 Synced',
         weeks: {
+          'week1': {
+            label: 'Week 1 (Nov 1 - 7)',
+            days: {
+              'Monday': [
+                { id: 'c24-w1-m1', time: '08:00 - 09:00 AM', subject: 'Community Medicine (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. K. Singh' },
+                { id: 'c24-w1-m2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit A OBGYN / Unit B Ortho)', type: 'Posting', venue: 'Hospital IPD & OPD', faculty: 'Unit Chiefs' }
+              ],
+              'Tuesday': [
+                { id: 'c24-w1-t1', time: '08:00 - 09:00 AM', subject: 'Ophthalmology (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. G. S. Rao' },
+                { id: 'c24-w1-t2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit C Eye / ENT)', type: 'Posting', venue: 'Speciality OPD Wing', faculty: 'Dr. G. S. Rao' }
+              ],
+              'Wednesday': [
+                { id: 'c24-w1-w1', time: '08:00 - 09:00 AM', subject: 'Otorhinolaryngology ENT (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. P. Sen' },
+                { id: 'c24-w1-w2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit D Derm / Psych)', type: 'Posting', venue: 'Allied OPD Wing', faculty: 'Dr. P. K. Singh' }
+              ],
+              'Thursday': [
+                { id: 'c24-w1-th1', time: '08:00 - 09:00 AM', subject: 'Forensic Medicine & Toxicology', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. Soren' },
+                { id: 'c24-w1-th2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Major Rotations)', type: 'Posting', venue: 'Main Hospital', faculty: 'Unit Chiefs' }
+              ],
+              'Friday': [
+                { id: 'c24-w1-f1', time: '08:00 - 09:00 AM', subject: 'Community Medicine (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. K. Singh' },
+                { id: 'c24-w1-f2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting Rotations', type: 'Posting', venue: 'Hospital IPD', faculty: 'Unit Chiefs' }
+              ],
+              'Saturday': [
+                { id: 'c24-w1-s1', time: '09:00 - 01:00 PM', subject: 'Clinical Case Presentations & SDL', type: 'SDL', venue: 'Seminar Hall 3', faculty: 'Clinical Tutors' }
+              ]
+            }
+          },
+          'week2': {
+            label: 'Week 2 (Nov 8 - 14)',
+            days: {
+              'Monday': [
+                { id: 'c24-w2-m1', time: '08:00 - 09:00 AM', subject: 'Community Medicine (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. K. Singh' },
+                { id: 'c24-w2-m2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit A OBGYN / Unit B Ortho)', type: 'Posting', venue: 'Hospital IPD & OPD', faculty: 'Unit Chiefs' }
+              ],
+              'Tuesday': [
+                { id: 'c24-w2-t1', time: '08:00 - 09:00 AM', subject: 'Ophthalmology (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. G. S. Rao' },
+                { id: 'c24-w2-t2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit C Eye / ENT)', type: 'Posting', venue: 'Speciality OPD Wing', faculty: 'Dr. G. S. Rao' }
+              ],
+              'Wednesday': [
+                { id: 'c24-w2-w1', time: '08:00 - 09:00 AM', subject: 'Otorhinolaryngology ENT (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. P. Sen' },
+                { id: 'c24-w2-w2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit D Derm / Psych)', type: 'Posting', venue: 'Allied OPD Wing', faculty: 'Dr. P. K. Singh' }
+              ],
+              'Thursday': [
+                { id: 'c24-w2-th1', time: '08:00 - 09:00 AM', subject: 'Forensic Medicine & Toxicology', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. Soren' },
+                { id: 'c24-w2-th2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Major Rotations)', type: 'Posting', venue: 'Main Hospital', faculty: 'Unit Chiefs' }
+              ],
+              'Friday': [
+                { id: 'c24-w2-f1', time: '08:00 - 09:00 AM', subject: 'Community Medicine (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. K. Singh' },
+                { id: 'c24-w2-f2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting Rotations', type: 'Posting', venue: 'Hospital IPD', faculty: 'Unit Chiefs' }
+              ],
+              'Saturday': [
+                { id: 'c24-w2-s1', time: '09:00 - 01:00 PM', subject: 'Clinical Case Presentations & SDL', type: 'SDL', venue: 'Seminar Hall 3', faculty: 'Clinical Tutors' }
+              ]
+            }
+          },
           'week3': {
             label: 'Week 3 (Nov 15 - 21) • Current',
             days: {
@@ -11771,6 +12444,34 @@
                 { id: 'c24-w3-s1', time: '09:00 - 01:00 PM', subject: 'Clinical Case Presentations & SDL', type: 'SDL', venue: 'Seminar Hall 3', faculty: 'Clinical Tutors' }
               ]
             }
+          },
+          'week4': {
+            label: 'Week 4 (Nov 22 - 28)',
+            days: {
+              'Monday': [
+                { id: 'c24-w4-m1', time: '08:00 - 09:00 AM', subject: 'Community Medicine (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. K. Singh' },
+                { id: 'c24-w4-m2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit A OBGYN / Unit B Ortho)', type: 'Posting', venue: 'Hospital IPD & OPD', faculty: 'Unit Chiefs' }
+              ],
+              'Tuesday': [
+                { id: 'c24-w4-t1', time: '08:00 - 09:00 AM', subject: 'Ophthalmology (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. G. S. Rao' },
+                { id: 'c24-w4-t2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit C Eye / ENT)', type: 'Posting', venue: 'Speciality OPD Wing', faculty: 'Dr. G. S. Rao' }
+              ],
+              'Wednesday': [
+                { id: 'c24-w4-w1', time: '08:00 - 09:00 AM', subject: 'Otorhinolaryngology ENT (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. P. Sen' },
+                { id: 'c24-w4-w2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Unit D Derm / Psych)', type: 'Posting', venue: 'Allied OPD Wing', faculty: 'Dr. P. K. Singh' }
+              ],
+              'Thursday': [
+                { id: 'c24-w4-th1', time: '08:00 - 09:00 AM', subject: 'Forensic Medicine & Toxicology', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. Soren' },
+                { id: 'c24-w4-th2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting (Major Rotations)', type: 'Posting', venue: 'Main Hospital', faculty: 'Unit Chiefs' }
+              ],
+              'Friday': [
+                { id: 'c24-w4-f1', time: '08:00 - 09:00 AM', subject: 'Community Medicine (Theory)', type: 'Theory', venue: 'LT-3 Lecture Hall', faculty: 'Dr. R. K. Singh' },
+                { id: 'c24-w4-f2', time: '09:00 - 01:00 PM', subject: 'Clinical Posting Rotations', type: 'Posting', venue: 'Hospital IPD', faculty: 'Unit Chiefs' }
+              ],
+              'Saturday': [
+                { id: 'c24-w4-s1', time: '09:00 - 01:00 PM', subject: 'Clinical Case Presentations & SDL', type: 'SDL', venue: 'Seminar Hall 3', faculty: 'Clinical Tutors' }
+              ]
+            }
           }
         }
       },
@@ -11779,6 +12480,62 @@
         latestFile: 'AIIMS_Patna_FinalProff_Nov2026.pdf',
         syncStatus: 'Nov 2026 Synced',
         weeks: {
+          'week1': {
+            label: 'Week 1 (Nov 1 - 7)',
+            days: {
+              'Monday': [
+                { id: 'c23-w1-m1', time: '08:00 - 09:00 AM', subject: 'General Medicine (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. P. Sharma' },
+                { id: 'c23-w1-m2', time: '09:00 - 01:30 PM', subject: 'Final Proff Clinical Posting (Medicine / Surgery)', type: 'Posting', venue: 'Main Hospital & OT Complex', faculty: 'Professors & Unit Heads' }
+              ],
+              'Tuesday': [
+                { id: 'c23-w1-t1', time: '08:00 - 09:00 AM', subject: 'General Surgery (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. A. K. Choudhary' },
+                { id: 'c23-w1-t2', time: '09:00 - 01:30 PM', subject: 'Operation Theatre & Bedside Postings', type: 'Posting', venue: 'OT 5 & 6', faculty: 'Surgical Teams' }
+              ],
+              'Wednesday': [
+                { id: 'c23-w1-w1', time: '08:00 - 09:00 AM', subject: 'Obstetrics & Gynaecology (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. S. Bannerjee' },
+                { id: 'c23-w1-w2', time: '09:00 - 01:30 PM', subject: 'Labour Room & Emergency Postings', type: 'Posting', venue: 'MCH Wing', faculty: 'OBGYN Unit Heads' }
+              ],
+              'Thursday': [
+                { id: 'c23-w1-th1', time: '08:00 - 09:00 AM', subject: 'Pediatrics & Neonatology (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. B. N. Das' },
+                { id: 'c23-w1-th2', time: '09:00 - 01:30 PM', subject: 'Pediatric Bedside Rounds', type: 'Posting', venue: 'NICU / PICU', faculty: 'Dr. B. N. Das' }
+              ],
+              'Friday': [
+                { id: 'c23-w1-f1', time: '08:00 - 09:00 AM', subject: 'Medicine & Allied Specialities', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. K. N. Sinha' },
+                { id: 'c23-w1-f2', time: '09:00 - 01:30 PM', subject: 'Emergency & Red-Zone Trauma Postings', type: 'Posting', venue: 'Emergency Ward', faculty: 'Emergency Faculty' }
+              ],
+              'Saturday': [
+                { id: 'c23-w1-s1', time: '09:00 - 01:30 PM', subject: 'Grand Clinical Rounds & Audit', type: 'Theory', venue: 'Auditorium Hall', faculty: 'Hospital Academic Board' }
+              ]
+            }
+          },
+          'week2': {
+            label: 'Week 2 (Nov 8 - 14)',
+            days: {
+              'Monday': [
+                { id: 'c23-w2-m1', time: '08:00 - 09:00 AM', subject: 'General Medicine (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. P. Sharma' },
+                { id: 'c23-w2-m2', time: '09:00 - 01:30 PM', subject: 'Final Proff Clinical Posting (Medicine / Surgery)', type: 'Posting', venue: 'Main Hospital & OT Complex', faculty: 'Professors & Unit Heads' }
+              ],
+              'Tuesday': [
+                { id: 'c23-w2-t1', time: '08:00 - 09:00 AM', subject: 'General Surgery (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. A. K. Choudhary' },
+                { id: 'c23-w2-t2', time: '09:00 - 01:30 PM', subject: 'Operation Theatre & Bedside Postings', type: 'Posting', venue: 'OT 5 & 6', faculty: 'Surgical Teams' }
+              ],
+              'Wednesday': [
+                { id: 'c23-w2-w1', time: '08:00 - 09:00 AM', subject: 'Obstetrics & Gynaecology (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. S. Bannerjee' },
+                { id: 'c23-w2-w2', time: '09:00 - 01:30 PM', subject: 'Labour Room & Emergency Postings', type: 'Posting', venue: 'MCH Wing', faculty: 'OBGYN Unit Heads' }
+              ],
+              'Thursday': [
+                { id: 'c23-w2-th1', time: '08:00 - 09:00 AM', subject: 'Pediatrics & Neonatology (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. B. N. Das' },
+                { id: 'c23-w2-th2', time: '09:00 - 01:30 PM', subject: 'Pediatric Bedside Rounds', type: 'Posting', venue: 'NICU / PICU', faculty: 'Dr. B. N. Das' }
+              ],
+              'Friday': [
+                { id: 'c23-w2-f1', time: '08:00 - 09:00 AM', subject: 'Medicine & Allied Specialities', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. K. N. Sinha' },
+                { id: 'c23-w2-f2', time: '09:00 - 01:30 PM', subject: 'Emergency & Red-Zone Trauma Postings', type: 'Posting', venue: 'Emergency Ward', faculty: 'Emergency Faculty' }
+              ],
+              'Saturday': [
+                { id: 'c23-w2-s1', time: '09:00 - 01:30 PM', subject: 'Grand Clinical Rounds & Audit', type: 'Theory', venue: 'Auditorium Hall', faculty: 'Hospital Academic Board' }
+              ]
+            }
+          },
           'week3': {
             label: 'Week 3 (Nov 15 - 21) • Current',
             days: {
@@ -11807,13 +12564,41 @@
                 { id: 'c23-w3-s1', time: '09:00 - 01:30 PM', subject: 'Grand Clinical Rounds & Audit', type: 'Theory', venue: 'Auditorium Hall', faculty: 'Hospital Academic Board' }
               ]
             }
+          },
+          'week4': {
+            label: 'Week 4 (Nov 22 - 28)',
+            days: {
+              'Monday': [
+                { id: 'c23-w4-m1', time: '08:00 - 09:00 AM', subject: 'General Medicine (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. P. Sharma' },
+                { id: 'c23-w4-m2', time: '09:00 - 01:30 PM', subject: 'Final Proff Clinical Posting (Medicine / Surgery)', type: 'Posting', venue: 'Main Hospital & OT Complex', faculty: 'Professors & Unit Heads' }
+              ],
+              'Tuesday': [
+                { id: 'c23-w4-t1', time: '08:00 - 09:00 AM', subject: 'General Surgery (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. A. K. Choudhary' },
+                { id: 'c23-w4-t2', time: '09:00 - 01:30 PM', subject: 'Operation Theatre & Bedside Postings', type: 'Posting', venue: 'OT 5 & 6', faculty: 'Surgical Teams' }
+              ],
+              'Wednesday': [
+                { id: 'c23-w4-w1', time: '08:00 - 09:00 AM', subject: 'Obstetrics & Gynaecology (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. S. Bannerjee' },
+                { id: 'c23-w4-w2', time: '09:00 - 01:30 PM', subject: 'Labour Room & Emergency Postings', type: 'Posting', venue: 'MCH Wing', faculty: 'OBGYN Unit Heads' }
+              ],
+              'Thursday': [
+                { id: 'c23-w4-th1', time: '08:00 - 09:00 AM', subject: 'Pediatrics & Neonatology (Theory)', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. B. N. Das' },
+                { id: 'c23-w4-th2', time: '09:00 - 01:30 PM', subject: 'Pediatric Bedside Rounds', type: 'Posting', venue: 'NICU / PICU', faculty: 'Dr. B. N. Das' }
+              ],
+              'Friday': [
+                { id: 'c23-w4-f1', time: '08:00 - 09:00 AM', subject: 'Medicine & Allied Specialities', type: 'Theory', venue: 'LT-4 Lecture Hall', faculty: 'Dr. K. N. Sinha' },
+                { id: 'c23-w4-f2', time: '09:00 - 01:30 PM', subject: 'Emergency & Red-Zone Trauma Postings', type: 'Posting', venue: 'Emergency Ward', faculty: 'Emergency Faculty' }
+              ],
+              'Saturday': [
+                { id: 'c23-w4-s1', time: '09:00 - 01:30 PM', subject: 'Grand Clinical Rounds & Audit', type: 'Theory', venue: 'Auditorium Hall', faculty: 'Hospital Academic Board' }
+              ]
+            }
           }
         }
       }
     };
 
     let adminFeedbackData = [
-      { id: 1, category: 'Timetable', submitter: 'Aarav Kumar (24001)', time: 'Today 9:15 AM', status: 'open', message: 'Biochemistry lecture venue was shifted to LT-2 on short notice, but app still displayed LT-1.', cohort: '2026' },
+      { id: 1, category: 'Timetable', submitter: 'Aarav Kumar (24001)', time: 'Today 9:15 AM', status: 'open', message: 'Biochemistry lecture timing was shifted on short notice, but app still displayed original slot.', cohort: '2026' },
       { id: 2, category: 'Attendance', submitter: 'Diya Sen (24045)', time: 'Yesterday 4:30 PM', status: 'in_progress', message: 'My Nov 12 attendance shows absent for Anatomy SDL, though my paper register sign was recorded.', cohort: '2026' },
       { id: 3, category: 'UI/UX', submitter: 'Vipul (24082)', time: 'Nov 11', status: 'resolved', message: 'Active tab icon in dark mode was hard to see against black background.', cohort: '2026' }
     ];
@@ -11827,21 +12612,70 @@
       { id: 5, name: "Association of MBBS Students", amount: '₹5,000', note: 'Student Union Contribution', active: true }
     ];
 
+    const APPROVED_ADMIN_EMAILS = [
+      'vipulrameshkanaujiya@gmail.com',
+      'docprepaiims@gmail.com',
+      'bunkbuddy7@gmail.com',
+      'kanaujiya.24052@aiimspatna.org',
+      'abcdefghijklmnop12453586@gmail.com'
+    ];
+
+    function getValidatedAdminSession() {
+      try {
+        const raw = localStorage.getItem('bunkbuddy_user_session');
+        if (raw) {
+          const s = JSON.parse(raw);
+          const email = (s.email || '').trim().toLowerCase();
+          if (APPROVED_ADMIN_EMAILS.includes(email) || s.role === 'SUPER_ADMIN' || s.role === 'BATCH_ADMIN') {
+            return s;
+          }
+        }
+      } catch (e) {}
+      return null;
+    }
+
     function isUserApprovedAdmin() {
+      if (getValidatedAdminSession()) return true;
       return currentSimUser !== 'student';
     }
 
     function updateProfileAdminVisibility() {
+      const isAdmin = isUserApprovedAdmin();
+      const adminSession = getValidatedAdminSession();
+      
+      // 1. Profile screen admin card
       const card = document.getElementById('profileAdminCard');
+      const roleBadge = document.getElementById('profileAdminRoleBadge');
+      const roleDesc = document.getElementById('profileAdminRoleDesc');
       if (card) {
-        if (isUserApprovedAdmin()) {
+        if (isAdmin) {
           card.classList.remove('hidden');
-          card.style.display = '';
+          card.style.display = 'block';
+          const isSuper = (currentAdminRole === 'Super Admin') || (adminSession?.role === 'SUPER_ADMIN') || (adminSession?.email === 'vipulrameshkanaujiya@gmail.com');
+          if (roleBadge) {
+            roleBadge.textContent = isSuper ? 'SUPER ADMIN' : 'BATCH ADMIN';
+          }
+          if (roleDesc) {
+            const cohort = currentAdminCohort || adminSession?.assignedCohort || '2026';
+            roleDesc.textContent = isSuper ? 'Institution-wide AIIMS Patna Administrator Access' : `${cohortLabels[cohort] || cohort} Administrator Access`;
+          }
         } else {
           card.classList.add('hidden');
           card.style.display = 'none';
         }
       }
+
+      // 2. Header quick Admin Console buttons (Home, Schedule, Attendance, Simulator, Profile headers)
+      const headerBtns = document.querySelectorAll('.header-admin-console-btn');
+      headerBtns.forEach(btn => {
+        if (isAdmin) {
+          btn.classList.remove('hidden');
+          btn.style.display = 'inline-flex';
+        } else {
+          btn.classList.add('hidden');
+          btn.style.display = 'none';
+        }
+      });
     }
 
     function renderAdminDashboard() {
@@ -12492,11 +13326,7 @@
           </div>
 
           <div style="font-size:11.5px;color:var(--muted);line-height:1.45;background:var(--bg-hover);padding:8px 10px;border-radius:8px;">
-            <div style="display:flex;align-items:center;gap:5px;color:var(--text);font-weight:600;margin-bottom:2px;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-              <span>${g.venue}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;">
+            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;color:var(--text);font-weight:600;">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
               <span>${g.timing}</span>
             </div>
@@ -12589,13 +13419,15 @@
       // Render Weekly Segmented Buttons
       const weekSeg = document.getElementById('adminScheduleWeekSegmented');
       if (weekSeg) {
+        weekSeg.style.display = 'grid';
+        weekSeg.style.gridTemplateColumns = `repeat(${weekKeys.length}, 1fr)`;
         weekSeg.innerHTML = weekKeys.map(wKey => {
           const wData = weeksObj[wKey];
           const isCurrent = (wKey === 'week3');
           const isActive = (wKey === currentAdminScheduleWeek);
           const shortLabel = wKey.replace('week', 'Week ');
           return `
-            <button type="button" class="theme-opt-btn ${isActive ? 'active' : ''}" data-week="${wKey}" style="padding:6px 4px;font-size:11px;font-weight:600;">
+            <button type="button" class="theme-opt-btn ${isActive ? 'active' : ''}" data-week="${wKey}" style="padding:6px 2px;font-size:11px;font-weight:600;min-width:0;text-overflow:ellipsis;overflow:hidden;">
               ${shortLabel}${isCurrent ? ' ●' : ''}
             </button>
           `;
@@ -12701,8 +13533,6 @@
                   </div>
                   <div class="admin-class-title">${c.subject}</div>
                   <div class="admin-class-meta">
-                    <span>📍 ${c.venue || 'AIIMS Lecture Complex'}</span>
-                    <span>•</span>
                     <span>👤 ${c.faculty || 'Faculty In-Charge'}</span>
                   </div>
                 </div>
@@ -12710,12 +13540,6 @@
                   <button type="button" class="admin-class-btn btn-edit-class" data-day="${day}" data-id="${c.id}" title="Edit class" aria-label="Edit class">
                     <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                       <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
-                    </svg>
-                  </button>
-                  <button type="button" class="admin-class-btn btn-remove-class" data-day="${day}" data-id="${c.id}" title="Remove class" aria-label="Remove class">
-                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                      <line x1="18" y1="6" x2="6" y2="18"></line>
-                      <line x1="6" y1="6" x2="18" y2="18"></line>
                     </svg>
                   </button>
                 </div>
@@ -12738,15 +13562,6 @@
           const day = btn.dataset.day;
           const id = btn.dataset.id;
           openAdminClassModal('edit', day, id);
-        });
-      });
-
-      // Wire Remove class buttons
-      container.querySelectorAll('.btn-remove-class').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const day = btn.dataset.day;
-          const id = btn.dataset.id;
-          removeAdminClass(day, id);
         });
       });
 
@@ -12937,6 +13752,116 @@
       }
     }
 
+    // Cancel Class Modal Controller (D108 - Dedicated Class Cancellation Workflow)
+    const btnOpenCancelClassModal = document.getElementById('btnOpenCancelClassModal');
+    const adminCancelClassModal = document.getElementById('adminCancelClassModal');
+    const adminCancelClassModalClose = document.getElementById('adminCancelClassModalClose');
+    const btnDismissCancelClassModal = document.getElementById('btnDismissCancelClassModal');
+    const formAdminCancelClass = document.getElementById('formAdminCancelClass');
+    const cancelClassWeekSelect = document.getElementById('cancelClassWeekSelect');
+    const cancelClassDaySelect = document.getElementById('cancelClassDaySelect');
+    const cancelClassSessionSelect = document.getElementById('cancelClassSessionSelect');
+    const cancelClassReason = document.getElementById('cancelClassReason');
+
+    function updateCancelClassSessionOptions() {
+      if (!cancelClassSessionSelect) return;
+      const week = cancelClassWeekSelect ? cancelClassWeekSelect.value : 'week3';
+      const day = cancelClassDaySelect ? cancelClassDaySelect.value : 'Monday';
+      const cohort = currentAdminCohort || '2026';
+      const cohortSchedule = adminWeeklyScheduleStore[cohort] || adminWeeklyScheduleStore['2026'];
+      const dayClasses = (cohortSchedule.weeks[week] && cohortSchedule.weeks[week].days[day]) || [];
+
+      if (dayClasses.length === 0) {
+        cancelClassSessionSelect.innerHTML = '<option value="">No classes scheduled on this day</option>';
+        cancelClassSessionSelect.disabled = true;
+      } else {
+        cancelClassSessionSelect.disabled = false;
+        cancelClassSessionSelect.innerHTML = dayClasses.map(c => `
+          <option value="${c.id}">${c.time} • ${c.subject} (${c.type || 'Theory'})</option>
+        `).join('');
+      }
+    }
+
+    if (cancelClassWeekSelect) cancelClassWeekSelect.addEventListener('change', updateCancelClassSessionOptions);
+    if (cancelClassDaySelect) cancelClassDaySelect.addEventListener('change', updateCancelClassSessionOptions);
+
+    function openCancelClassModal() {
+      if (!adminCancelClassModal) return;
+      if (cancelClassWeekSelect) cancelClassWeekSelect.value = currentAdminScheduleWeek || 'week3';
+      updateCancelClassSessionOptions();
+      if (cancelClassReason) cancelClassReason.value = '';
+      adminCancelClassModal.classList.remove('hidden');
+    }
+
+    function closeCancelClassModal() {
+      if (adminCancelClassModal) adminCancelClassModal.classList.add('hidden');
+    }
+
+    if (btnOpenCancelClassModal) btnOpenCancelClassModal.addEventListener('click', openCancelClassModal);
+    if (adminCancelClassModalClose) adminCancelClassModalClose.addEventListener('click', closeCancelClassModal);
+    if (btnDismissCancelClassModal) btnDismissCancelClassModal.addEventListener('click', closeCancelClassModal);
+
+    if (formAdminCancelClass) {
+      formAdminCancelClass.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const week = cancelClassWeekSelect ? cancelClassWeekSelect.value : 'week3';
+        const day = cancelClassDaySelect ? cancelClassDaySelect.value : 'Monday';
+        const classId = cancelClassSessionSelect ? cancelClassSessionSelect.value : '';
+        const reason = cancelClassReason ? cancelClassReason.value.trim() : 'Cancelled by Batch Admin';
+
+        if (!classId) {
+          showToast('Please select a scheduled class to cancel.');
+          return;
+        }
+
+        const cohort = currentAdminCohort || '2026';
+        const cohortSchedule = adminWeeklyScheduleStore[cohort] || adminWeeklyScheduleStore['2026'];
+        const dayClasses = (cohortSchedule.weeks[week] && cohortSchedule.weeks[week].days[day]) || [];
+        const idx = dayClasses.findIndex(c => c.id === classId);
+
+        if (idx !== -1) {
+          const cancelledClass = dayClasses.splice(idx, 1)[0];
+          
+          if (Array.isArray(window.adminLectureSwaps)) {
+            window.adminLectureSwaps.unshift({
+              id: 'swap-' + Date.now(),
+              date: (weekDateMaps[week] && weekDateMaps[week][day]) || day,
+              day,
+              week,
+              type: 'CANCELLED',
+              subject: cancelledClass.subject,
+              time: cancelledClass.time,
+              reason: reason,
+              timestamp: new Date().toISOString()
+            });
+          }
+
+          // Adjust student attendance record so cancelled class does not penalize attendance
+          try {
+            const subjKey = cancelledClass.subject.toLowerCase();
+            const students = adminStudentsData[cohort] || [];
+            students.forEach(st => {
+              if (st.subjects) {
+                Object.keys(st.subjects).forEach(k => {
+                  if (subjKey.includes(k.toLowerCase()) && st.subjects[k].total > 0) {
+                    st.subjects[k].total -= 1;
+                    st.subjects[k].percent = Math.round((st.subjects[k].attended / st.subjects[k].total) * 100);
+                  }
+                });
+              }
+            });
+          } catch (err) {}
+
+          showToast(`Class cancelled: "${cancelledClass.subject}" (${day}). Attendance baseline updated ✓`);
+          closeCancelClassModal();
+          renderAdminScheduleView();
+          renderLectureSwapsCard();
+        } else {
+          showToast('Could not find selected class.');
+        }
+      });
+    }
+
     // Render Feedback Resolver
     function renderAdminFeedback(filter = 'all') {
       const container = document.getElementById('feedbackItemsList');
@@ -12970,7 +13895,7 @@
       container.innerHTML = items.map((fb) => `
         <div class="feedback-card" id="fbCard-${fb.id}">
           <div class="fb-head-row">
-            <span style="font-size:12px;font-weight:700;color:var(--card);">${fb.category}</span>
+            <span class="fb-category-pill" style="font-size:11.5px;font-weight:700;color:var(--text);background:var(--bg-hover);padding:3px 9px;border-radius:6px;border:1px solid var(--border);">${fb.category}</span>
             <span class="fb-status-tag ${fb.status}">${fb.status.replace('_', ' ')}</span>
           </div>
           <p class="fb-message-text">"${fb.message}"</p>
@@ -13046,7 +13971,7 @@
         <div style="background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:10px;display:flex;justify-content:space-between;align-items:center;">
           <div>
             <div style="font-size:13px;font-weight:700;color:var(--text);">${a.email}</div>
-            <div style="font-size:11px;color:var(--muted);">${a.name} • <span style="color:var(--card);font-weight:600;">${a.role}</span> (${a.cohortLabel || 'All Batches'})</div>
+            <div style="font-size:11px;color:var(--muted);">${a.name} • <span style="color:var(--text);font-weight:700;">${a.role}</span> (${a.cohortLabel || 'All Batches'})</div>
           </div>
           <div style="display:flex;gap:6px;align-items:center;">
             <span class="att-stat-badge safe" style="font-size:10px;">Approved ✓</span>
@@ -13282,11 +14207,15 @@
     // 9. Exit Admin & Open Admin Buttons
     const btnExitAdmin = document.getElementById('btnExitAdmin');
     if (btnExitAdmin) {
-      btnExitAdmin.addEventListener('click', () => setAppState('app'));
+      btnExitAdmin.addEventListener('click', (e) => {
+        if (e) e.preventDefault();
+        setAppState('app');
+      });
     }
     const btnOpenAdminPortal = document.getElementById('btnOpenAdminPortal');
     if (btnOpenAdminPortal) {
-      btnOpenAdminPortal.addEventListener('click', () => {
+      btnOpenAdminPortal.addEventListener('click', (e) => {
+        if (e) e.preventDefault();
         if (!isUserApprovedAdmin()) {
           showToast('Access Denied: Only whitelisted admin accounts can enter.');
           return;
@@ -13294,6 +14223,17 @@
         setAppState('admin');
       });
     }
+
+    document.querySelectorAll('.header-admin-console-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        if (!isUserApprovedAdmin()) {
+          showToast('Access Denied: Only whitelisted admin accounts can enter.');
+          return;
+        }
+        setAppState('admin');
+      });
+    });
 
     // 10. Save Attendance Adjustment Modal
     const adminSaveAttBtn = document.getElementById('adminSaveAttBtn');
@@ -13589,8 +14529,8 @@
           <span style="font-size:10.5px;color:var(--muted);">Dept of Anatomy</span>
         </td>
         <td>
-          LT-1 Lecture Complex<br/>
-          <span style="font-size:10.5px;color:var(--muted);">Dr. S. K. Roy</span>
+          <span style="font-weight:600;color:var(--text);">Dr. S. K. Roy</span><br/>
+          <span style="font-size:10.5px;color:var(--muted);">Faculty In-Charge</span>
         </td>
         <td>
           <span class="check-badge" style="font-size:10px;padding:2px 7px;background:rgba(52,199,89,0.12);color:#34C759;border:1px solid rgba(52,199,89,0.3);">99.1% Matched</span>
@@ -13609,8 +14549,8 @@
           <span style="font-size:10.5px;color:var(--muted);">Dept of Physiology</span>
         </td>
         <td>
-          Amphibian & Hema Lab<br/>
-          <span style="font-size:10.5px;color:var(--muted);">Dr. A. Verma</span>
+          <span style="font-weight:600;color:var(--text);">Dr. A. Verma</span><br/>
+          <span style="font-size:10.5px;color:var(--muted);">Faculty In-Charge</span>
         </td>
         <td>
           <span class="check-badge" style="font-size:10px;padding:2px 7px;background:rgba(52,199,89,0.12);color:#34C759;border:1px solid rgba(52,199,89,0.3);">98.4% Matched</span>
@@ -13629,8 +14569,8 @@
           <span style="font-size:10.5px;color:var(--muted);">Dept of Biochemistry</span>
         </td>
         <td>
-          LT-2 Lecture Complex<br/>
-          <span style="font-size:10.5px;color:var(--muted);">Dr. R. K. Singh</span>
+          <span style="font-weight:600;color:var(--text);">Dr. R. K. Singh</span><br/>
+          <span style="font-size:10.5px;color:var(--muted);">Faculty In-Charge</span>
         </td>
         <td>
           <span class="check-badge" style="font-size:10px;padding:2px 7px;background:rgba(52,199,89,0.12);color:#34C759;border:1px solid rgba(52,199,89,0.3);">98.9% Matched</span>
@@ -13649,8 +14589,8 @@
           <span style="font-size:10.5px;color:var(--muted);">Dept of CFM</span>
         </td>
         <td>
-          IPD Block 3 / Health Centre<br/>
-          <span style="font-size:10.5px;color:var(--muted);">Dr. N. Sinha</span>
+          <span style="font-weight:600;color:var(--text);">Dr. N. Sinha</span><br/>
+          <span style="font-size:10.5px;color:var(--muted);">Faculty In-Charge</span>
         </td>
         <td>
           <span class="check-badge" style="font-size:10px;padding:2px 7px;background:rgba(52,199,89,0.12);color:#34C759;border:1px solid rgba(52,199,89,0.3);">97.8% Matched</span>
@@ -13669,8 +14609,8 @@
           <span style="font-size:10.5px;color:var(--muted);">Dept of Anatomy</span>
         </td>
         <td>
-          Histology Lab<br/>
-          <span style="font-size:10.5px;color:var(--muted);">Dr. S. K. Roy & Tutors</span>
+          <span style="font-weight:600;color:var(--text);">Dr. S. K. Roy & Tutors</span><br/>
+          <span style="font-size:10.5px;color:var(--muted);">Faculty & Tutors</span>
         </td>
         <td>
           <span class="check-badge" style="font-size:10px;padding:2px 7px;background:rgba(52,199,89,0.12);color:#34C759;border:1px solid rgba(52,199,89,0.3);">99.4% Matched</span>
@@ -13684,21 +14624,21 @@ const scheduleStagingRowsHTML = `
       <tr class="staging-row">
         <td>Monday</td>
         <td>Physiology (Theory)</td>
-        <td>LT-2 • 8:00 AM – 9:00 AM</td>
+        <td>8:00 AM – 9:00 AM</td>
         <td><span style="color:var(--green);font-weight:600;">100% Ready</span></td>
         <td><button type="button" class="chip-btn" style="font-size:10px;">Edit</button></td>
       </tr>
       <tr class="staging-row">
         <td>Tuesday</td>
         <td>Anatomy (Dissection)</td>
-        <td>DH-A • 10:00 AM – 1:00 PM</td>
+        <td>10:00 AM – 1:00 PM</td>
         <td><span style="color:var(--green);font-weight:600;">100% Ready</span></td>
         <td><button type="button" class="chip-btn" style="font-size:10px;">Edit</button></td>
       </tr>
       <tr class="staging-row">
         <td>Wednesday</td>
         <td>Biochemistry (Lab)</td>
-        <td>Lab-3 • 2:00 PM – 4:00 PM</td>
+        <td>2:00 PM – 4:00 PM</td>
         <td><span style="color:var(--green);font-weight:600;">100% Ready</span></td>
         <td><button type="button" class="chip-btn" style="font-size:10px;">Edit</button></td>
       </tr>
@@ -13838,7 +14778,7 @@ const scheduleStagingRowsHTML = `
             <tr>
               <th>Recurring Day • Time</th>
               <th>Department / Subject</th>
-              <th>Venue / Hall</th>
+              <th>Faculty</th>
               <th>Pattern Match</th>
               <th>Chronological Slot</th>
             </tr>
@@ -13975,6 +14915,39 @@ const scheduleStagingRowsHTML = `
     const btnSaveProfileInfo = document.getElementById('btnSaveProfileInfo');
     const avatarFileInput = document.getElementById('avatarFileInput');
 
+    const editProfileRollInput = document.getElementById('editProfileRollInput');
+    const editProfileRollBadge = document.getElementById('editProfileRollBadge');
+    const editProfileAllocationHint = document.getElementById('editProfileAllocationHint');
+    const profileRollMissingAlert = document.getElementById('profileRollMissingAlert');
+
+    if (profileRollMissingAlert) {
+      profileRollMissingAlert.addEventListener('click', () => {
+        if (btnUploadPhoto) btnUploadPhoto.click();
+        if (editProfileRollInput) editProfileRollInput.focus();
+      });
+    }
+
+    if (editProfileRollInput) {
+      editProfileRollInput.addEventListener('input', () => {
+        const val = editProfileRollInput.value.replace(/\D/g, '').slice(0, 5);
+        editProfileRollInput.value = val;
+        if (val.length === 5) {
+          const alloc = resolveDynamicAllocation(val);
+          if (alloc) {
+            if (editProfileRollBadge) editProfileRollBadge.style.display = 'inline-block';
+            if (editProfileAllocationHint) {
+              editProfileAllocationHint.textContent = `${alloc.batch} • ${alloc.practicalGroup} • ${alloc.postingGroup}`;
+            }
+          }
+        } else {
+          if (editProfileRollBadge) editProfileRollBadge.style.display = 'none';
+          if (editProfileAllocationHint) {
+            editProfileAllocationHint.textContent = 'Enter 5-digit roll number to auto-resolve MBBS batch & groups';
+          }
+        }
+      });
+    }
+
     // Open Edit Section
     if (btnUploadPhoto && editProfileSection) {
       btnUploadPhoto.addEventListener('click', () => {
@@ -13982,6 +14955,19 @@ const scheduleStagingRowsHTML = `
         if (editProfileNameInput) {
           editProfileNameInput.value = profileNameDisplay ? profileNameDisplay.textContent.trim() : 'Vipul';
           editProfileNameInput.focus();
+        }
+        if (editProfileRollInput) {
+          let curRoll = '';
+          try {
+            const raw = localStorage.getItem('bunkbuddy_user_session');
+            curRoll = raw ? (JSON.parse(raw).roll || '') : '';
+          } catch (e) {}
+          if (!curRoll && profileRollDisplay) {
+            const txt = profileRollDisplay.textContent.replace('Roll No. ', '').replace('Student (Roll Pending)', '').trim();
+            if (txt && /^\d{5}$/.test(txt)) curRoll = txt;
+          }
+          editProfileRollInput.value = curRoll;
+          editProfileRollInput.dispatchEvent(new Event('input'));
         }
         const editProfileEmailInput = document.getElementById('editProfileEmailInput');
         const profileEmailDisplay = document.getElementById('profileEmailDisplay');
@@ -13995,17 +14981,39 @@ const scheduleStagingRowsHTML = `
       });
     }
 
-    if (btnCloseEditProfile && editProfileSection) {
-    const btnCancelEditProfileBottom = document.getElementById('btnCancelEditProfileBottom');
-    if (btnCancelEditProfileBottom && editProfileSection) {
-      btnCancelEditProfileBottom.addEventListener('click', () => {
-        editProfileSection.classList.add('hidden');
-      });
+    // Cancel Edit Profile and return to normal profile section without changes
+    function cancelEditProfile() {
+      if (!editProfileSection) return;
+      // Revert name input back to saved display name
+      if (editProfileNameInput && profileNameDisplay) {
+        editProfileNameInput.value = profileNameDisplay.textContent.trim();
+      }
+      if (editProfileRollInput) {
+        let curRoll = '';
+        try {
+          const raw = localStorage.getItem('bunkbuddy_user_session');
+          curRoll = raw ? (JSON.parse(raw).roll || '') : '';
+        } catch (e) {}
+        editProfileRollInput.value = curRoll;
+        editProfileRollInput.dispatchEvent(new Event('input'));
+      }
+      // Revert edit preview back to saved profile avatar
+      if (editAvatarImg && profileAvatarImg) {
+        editAvatarImg.src = profileAvatarImg.src;
+      }
+      // Clear any pending staged file
+      if (avatarFileInput) {
+        avatarFileInput.value = '';
+      }
+      editProfileSection.classList.add('hidden');
     }
 
-      btnCloseEditProfile.addEventListener('click', () => {
-        editProfileSection.classList.add('hidden');
-      });
+    const btnCancelEditProfileBottom = document.getElementById('btnCancelEditProfileBottom');
+    if (btnCancelEditProfileBottom) {
+      btnCancelEditProfileBottom.addEventListener('click', cancelEditProfile);
+    }
+    if (btnCloseEditProfile) {
+      btnCloseEditProfile.addEventListener('click', cancelEditProfile);
     }
 
     // Choose photo
@@ -14022,9 +15030,9 @@ const scheduleStagingRowsHTML = `
           const reader = new FileReader();
           reader.onload = (evt) => {
             const dataUrl = evt.target.result;
-            if (profileAvatarImg) profileAvatarImg.src = dataUrl;
+            // Only update preview inside edit modal; wait for Save Changes to commit to profile
             if (editAvatarImg) editAvatarImg.src = dataUrl;
-            showToast('Profile photo selected ✓');
+            showToast('Profile photo staged. Click Save Changes to apply ✓');
           };
           reader.readAsDataURL(file);
         }
@@ -14048,6 +15056,37 @@ const scheduleStagingRowsHTML = `
             profileEmailDisplay.textContent = newEmail;
           }
         }
+
+        // Roll Number validation (Mandatory for Student & Admin)
+        const newRoll = editProfileRollInput ? editProfileRollInput.value.trim() : '';
+        if (!newRoll || newRoll.length !== 5) {
+          showToast('Please enter your 5-digit AIIMS Patna Roll Number.');
+          if (editProfileRollInput) editProfileRollInput.focus();
+          return;
+        }
+
+        const rollInfo = resolveCohortFromRoll(newRoll);
+
+        // Commit avatar photo if changed
+        if (editAvatarImg && profileAvatarImg && editAvatarImg.src) {
+          profileAvatarImg.src = editAvatarImg.src;
+        }
+
+        // Persist to user session in localStorage
+        try {
+          const raw = localStorage.getItem('bunkbuddy_user_session');
+          if (raw) {
+            const current = JSON.parse(raw);
+            current.name = newName;
+            current.roll = newRoll;
+            current.cohort = rollInfo.cohort;
+            current.hasCompletedOnboarding = true;
+            if (editAvatarImg && editAvatarImg.src) current.avatarUrl = editAvatarImg.src;
+            localStorage.setItem('bunkbuddy_user_session', JSON.stringify(current));
+            applyUserProfile(current);
+            fetchStudentAttendanceFromDatabase(newRoll, current.email, current.cohort);
+          }
+        } catch (e) {}
         
         // Update greeting on Home screen if present
         const greetingEl = document.querySelector('.header-greeting, h1, .greeting-text');
@@ -14056,7 +15095,7 @@ const scheduleStagingRowsHTML = `
         }
         
         if (editProfileSection) editProfileSection.classList.add('hidden');
-        showToast('Profile updated successfully ✓');
+        showToast('Profile updated & attendance synced ✓');
       });
     }
 
@@ -14073,27 +15112,36 @@ const scheduleStagingRowsHTML = `
 
     // Initialize Session / Profile & Startup Screen
     try {
+      const isOAuthRedirect = window.location.hash.includes('access_token') ||
+                              window.location.search.includes('code=') ||
+                              window.location.hash.includes('type=recovery');
+
       const savedSessionStr = localStorage.getItem('bunkbuddy_user_session');
       if (savedSessionStr) {
         const saved = JSON.parse(savedSessionStr);
+        const hasValidRoll = Boolean(saved.roll && String(saved.roll).trim().length === 5);
         applyUserProfile(saved);
         if (saved.role === 'SUPER_ADMIN') {
           currentAdminRole = 'Super Admin';
           currentSimUser = 'super_admin';
           updateProfileAdminVisibility();
-          setAppState('admin');
         } else if (saved.role === 'BATCH_ADMIN') {
           currentAdminRole = 'Batch Admin';
           currentBatchAdminAssignedCohort = saved.assignedCohort || '2026';
           currentAdminCohort = saved.assignedCohort || '2026';
           currentSimUser = 'batch_admin_' + currentAdminCohort;
           updateProfileAdminVisibility();
-          setAppState('admin');
         } else {
           currentSimUser = 'student';
           updateProfileAdminVisibility();
-          setAppState(saved.hasCompletedOnboarding ? 'app' : 'onboarding');
         }
+        if (hasValidRoll) {
+          fetchStudentAttendanceFromDatabase(saved.roll, saved.email, saved.cohort);
+        }
+        setAppState((saved.hasCompletedOnboarding && hasValidRoll) ? 'app' : 'onboarding');
+      } else if (isOAuthRedirect) {
+        console.log('[BunkBuddy Auth] Processing Google OAuth redirect tokens...');
+        showToast('Completing Google authentication...');
       } else {
         currentSimUser = 'student';
         updateProfileAdminVisibility();

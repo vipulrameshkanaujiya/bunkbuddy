@@ -123,6 +123,13 @@ html[data-theme="dark"] .tab-glider {
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
 }
 
+.notif-badge-pill:empty,
+.notif-badge-pill.hidden,
+.notif-badge-pill[style*="display: none"],
+.notif-badge-pill[style*="display:none"] {
+  display: none !important;
+}
+
 /* Liquid Glass Cards & Sheets */
 .glass-card {
   background: var(--card);

@@ -27,7 +27,7 @@ CREATE POLICY admin_whitelist_select_anon ON admin_whitelist
 
 -- 2. Populate Whitelist with Specified Administrators
 INSERT INTO admin_whitelist (email, role, assigned_cohort) VALUES
-  ('vipulrameshakanaujiya@gmail.com', 'SUPER_ADMIN', NULL),
+  ('vipulrameshkanaujiya@gmail.com', 'SUPER_ADMIN', NULL),
   ('docprepaiims@gmail.com', 'BATCH_ADMIN', '1st Proff (MBBS 2026)'),
   ('bunkbuddy7@gmail.com', 'BATCH_ADMIN', '2nd Proff (MBBS 2025)'),
   ('kanaujiya.24052@aiimspatna.org', 'BATCH_ADMIN', '3rd Proff (MBBS 2024)'),

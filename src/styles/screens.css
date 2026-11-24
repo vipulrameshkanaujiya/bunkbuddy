@@ -2590,7 +2590,7 @@
       min-width: 18px !important;
       height: 18px !important;
       padding: 0 4px !important;
-      display: inline-flex !important;
+      display: inline-flex;
       align-items: center !important;
       justify-content: center !important;
       line-height: 1 !important;
@@ -2600,6 +2600,13 @@
       pointer-events: none !important;
       letter-spacing: -0.02em !important;
       transition: background-color 0.2s ease, color 0.2s ease !important;
+    }
+
+    .notif-badge-pill:empty,
+    .notif-badge-pill.hidden,
+    .notif-badge-pill[style*="display: none"],
+    .notif-badge-pill[style*="display:none"] {
+      display: none !important;
     }
 
     html[data-theme="dark"] .notif-badge-pill,

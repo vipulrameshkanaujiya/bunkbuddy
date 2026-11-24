@@ -293,10 +293,12 @@ export class AppOrchestrator {
       </svg>
     `;
     const pendingVerifs = attendanceStore.getState().pendingVerifications.filter((v) => v.status === 'pending').length;
-    const notifBadge = document.createElement('span');
-    notifBadge.className = 'notif-badge-pill';
-    notifBadge.textContent = String(pendingVerifs || 4);
-    notifBtn.appendChild(notifBadge);
+    if (pendingVerifs > 0) {
+      const notifBadge = document.createElement('span');
+      notifBadge.className = 'notif-badge-pill';
+      notifBadge.textContent = String(pendingVerifs);
+      notifBtn.appendChild(notifBadge);
+    }
     notifBtn.addEventListener('click', () => {
       HapticsService.light();
       this.switchTab('attendance');
