@@ -5071,7 +5071,7 @@
       align-items: center !important;
       padding: 2px !important;
       box-sizing: border-box !important;
-      transition: background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease !important;
+      transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease !important;
       touch-action: manipulation !important;
       -webkit-tap-highlight-color: transparent !important;
       outline: none !important;
@@ -5109,7 +5109,7 @@
       background: #FFFFFF !important;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15), 0 1px 1px rgba(0, 0, 0, 0.16) !important;
       transform: translateX(0) !important;
-      transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1), width 0.3s cubic-bezier(0.3, 0.7, 0.3, 1) !important;
+      transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1), width 0.2s cubic-bezier(0.3, 0.7, 0.3, 1) !important;
       pointer-events: none !important;
       display: block !important;
     }
@@ -6383,8 +6383,10 @@
         var splash = document.getElementById('splashScreen');
         if (!splash) return;
         var dismissed = false;
-        function dismissSplash() {
-          if (dismissed) return;
+        var minElapsed = false;
+        var appReady = false;
+        function tryDismiss() {
+          if (dismissed || !minElapsed || !appReady) return;
           dismissed = true;
           splash.classList.add('is-leaving');
           splash.setAttribute('aria-hidden', 'true');
@@ -6392,17 +6394,31 @@
             splash.classList.add('is-hidden');
           }, 440);
         }
+        window.markAppStartupReady = function () {
+          appReady = true;
+          tryDismiss();
+        };
         var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var delay = reduced ? 350 : 1450;
-        var timer = setTimeout(dismissSplash, delay);
+        setTimeout(function () {
+          minElapsed = true;
+          tryDismiss();
+        }, delay);
+        setTimeout(function () {
+          minElapsed = true;
+          appReady = true;
+          tryDismiss();
+        }, 6000);
         splash.addEventListener('click', function () {
-          clearTimeout(timer);
-          dismissSplash();
+          if (appReady) {
+            minElapsed = true;
+            tryDismiss();
+          }
         });
       })();
     </script>
 
-    <main class="screen login-screen-layout" id="loginScreen">
+    <main class="screen login-screen-layout hidden" id="loginScreen">
       <div aria-hidden="true"></div>
 
       <div class="splash-center">
@@ -9456,6 +9472,9 @@
 
       if (window.location.hash && (window.location.hash.includes('access_token') || window.location.hash.includes('error'))) {
         window.history.replaceState(null, '', window.location.pathname + window.location.search);
+      }
+      if (typeof window.markAppStartupReady === 'function') {
+        window.markAppStartupReady();
       }
     };
 
@@ -14715,6 +14734,7 @@
 
     let lastStagedOcrEntries = [];
     let lastStagedSourceFile = null;
+    let lastStagedRawFile = null;
 
     function parseIndianOrIsoToIso(val) {
       const s = String(val ?? '').trim();
@@ -14764,15 +14784,18 @@
         showToast(`Scanning ${file.name} with Gemini OCR...`);
 
         try {
-          const sourceDataUrl = await new Promise((resolve) => {
-            const reader = new FileReader();
-            reader.onload = () => resolve(String(reader.result || ''));
-            reader.onerror = () => resolve('');
-            reader.readAsDataURL(file);
-          });
+          lastStagedRawFile = file;
+          const sourceDataUrl = file.size <= 1500000
+            ? await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result || ''));
+                reader.onerror = () => resolve('');
+                reader.readAsDataURL(file);
+              })
+            : '';
           lastStagedSourceFile = sourceDataUrl
             ? { name: file.name, mimeType: file.type || inferredMime, dataUrl: sourceDataUrl }
-            : null;
+            : { name: file.name, mimeType: file.type || inferredMime, dataUrl: '' };
 
           const requestBody = {
             mimeType: inferredMime,
@@ -15605,53 +15628,113 @@ const scheduleStagingRowsHTML = `
       });
     }
 
-    // Initialize Session / Profile & Startup Screen
-    try {
-      const isOAuthRedirect = window.location.hash.includes('access_token') ||
-                              window.location.search.includes('code=') ||
-                              window.location.hash.includes('type=recovery');
+    (async function initStartupSession() {
+      const finishStartup = () => {
+        if (typeof window.markAppStartupReady === 'function') {
+          window.markAppStartupReady();
+        }
+      };
 
-      const savedSessionStr = localStorage.getItem('bunkbuddy_user_session');
-      if (savedSessionStr) {
-        const saved = JSON.parse(savedSessionStr);
-        const hasValidRoll = Boolean(saved.roll && String(saved.roll).trim().length === 5);
-        applyUserProfile(saved);
-        if (saved.role === 'SUPER_ADMIN') {
-          currentAdminRole = 'Super Admin';
-          currentSimUser = 'super_admin';
-          currentAdminCohort = saved.cohort || resolveCohortFromRoll(saved.roll).cohort || '2026';
-          updateProfileAdminVisibility();
-        } else if (saved.role === 'BATCH_ADMIN') {
-          currentAdminRole = 'Batch Admin';
-          currentBatchAdminAssignedCohort = saved.assignedCohort || '2026';
-          currentAdminCohort = saved.assignedCohort || '2026';
-          currentSimUser = 'batch_admin_' + currentAdminCohort;
-          updateProfileAdminVisibility();
+      let saved = null;
+      try {
+        const rawSaved = localStorage.getItem('bunkbuddy_user_session');
+        if (rawSaved) saved = JSON.parse(rawSaved);
+      } catch (e) {}
+
+      try {
+        const isOAuthRedirect = window.location.hash.includes('access_token') ||
+                                window.location.search.includes('code=') ||
+                                window.location.hash.includes('type=recovery');
+
+        if (saved) {
+          const hasValidRoll = Boolean(saved.roll && String(saved.roll).trim().length === 5);
+          try {
+            applyUserProfile(saved);
+          } catch (profileErr) {
+            console.error('[BunkBuddy Startup] applyUserProfile error:', profileErr);
+          }
+          if (saved.role === 'SUPER_ADMIN') {
+            currentAdminRole = 'Super Admin';
+            currentSimUser = 'super_admin';
+            currentAdminCohort = saved.cohort || resolveCohortFromRoll(saved.roll).cohort || '2026';
+            updateProfileAdminVisibility();
+          } else if (saved.role === 'BATCH_ADMIN') {
+            currentAdminRole = 'Batch Admin';
+            currentBatchAdminAssignedCohort = saved.assignedCohort || '2026';
+            currentAdminCohort = saved.assignedCohort || '2026';
+            currentSimUser = 'batch_admin_' + currentAdminCohort;
+            updateProfileAdminVisibility();
+          } else {
+            currentSimUser = 'student';
+            currentAdminCohort = saved.cohort || resolveCohortFromRoll(saved.roll).cohort || '2026';
+            updateProfileAdminVisibility();
+          }
+          if (typeof syncAdminScheduleToStudent === 'function') {
+            try {
+              syncAdminScheduleToStudent(saved.cohort || currentAdminCohort);
+            } catch (schedErr) {
+              console.error('[BunkBuddy Startup] syncAdminScheduleToStudent error:', schedErr);
+            }
+          }
+          if (hasValidRoll) {
+            await Promise.race([
+              fetchStudentAttendanceFromDatabase(saved.roll, saved.email, saved.cohort),
+              new Promise((r) => setTimeout(r, 2500))
+            ]);
+          }
+          setAppState((saved.hasCompletedOnboarding && hasValidRoll) ? 'app' : 'onboarding');
+          finishStartup();
+        } else {
+          if (!window.bunkbuddySupabase) {
+            await new Promise((resolve) => {
+              const onReady = () => {
+                window.removeEventListener('bunkbuddy:supabase-ready', onReady);
+                resolve();
+              };
+              window.addEventListener('bunkbuddy:supabase-ready', onReady);
+              setTimeout(() => {
+                window.removeEventListener('bunkbuddy:supabase-ready', onReady);
+                resolve();
+              }, 3000);
+            });
+          }
+
+          if (window.__pendingSupabaseSession?.user) {
+            await window.handleSupabaseAuthSession(window.__pendingSupabaseSession);
+            finishStartup();
+          } else if (window.bunkbuddySupabase?.supabase) {
+            const { data: { session } } = await window.bunkbuddySupabase.supabase.auth.getSession();
+            if (session?.user) {
+              await window.handleSupabaseAuthSession(session);
+              finishStartup();
+            } else if (isOAuthRedirect) {
+              showToast('Completing Google authentication...');
+              setTimeout(finishStartup, 2000);
+            } else {
+              currentSimUser = 'student';
+              updateProfileAdminVisibility();
+              setAppState('login');
+              finishStartup();
+            }
+          } else {
+            currentSimUser = 'student';
+            updateProfileAdminVisibility();
+            setAppState('login');
+            finishStartup();
+          }
+        }
+      } catch (e) {
+        console.error('[BunkBuddy Startup] Fatal init error:', e);
+        if (saved && saved.hasCompletedOnboarding && saved.roll && String(saved.roll).trim().length === 5) {
+          setAppState('app');
         } else {
           currentSimUser = 'student';
-          currentAdminCohort = saved.cohort || resolveCohortFromRoll(saved.roll).cohort || '2026';
           updateProfileAdminVisibility();
+          setAppState('login');
         }
-        if (typeof syncAdminScheduleToStudent === 'function') {
-          syncAdminScheduleToStudent(saved.cohort || currentAdminCohort);
-        }
-        if (hasValidRoll) {
-          fetchStudentAttendanceFromDatabase(saved.roll, saved.email, saved.cohort);
-        }
-        setAppState((saved.hasCompletedOnboarding && hasValidRoll) ? 'app' : 'onboarding');
-      } else if (isOAuthRedirect) {
-        console.log('[BunkBuddy Auth] Processing Google OAuth redirect tokens...');
-        showToast('Completing Google authentication...');
-      } else {
-        currentSimUser = 'student';
-        updateProfileAdminVisibility();
-        setAppState('login');
+        finishStartup();
       }
-    } catch (e) {
-      currentSimUser = 'student';
-      updateProfileAdminVisibility();
-      setAppState('login');
-    }
+    })();
 
     // =========================================================================
     // Apple Design: Multimodal Tactile & Haptic Engine (Audio-Haptics §13)
@@ -16056,15 +16139,32 @@ const scheduleStagingRowsHTML = `
           const sRaw = localStorage.getItem('bunkbuddy_user_session');
           if (sRaw) adminEmail = JSON.parse(sRaw).email || '';
         } catch (e) {}
-        window.bunkbuddySupabase.publishAttendanceToDatabase(dbEntries, adminEmail).then((res) => {
-          if (res?.success) {
-            const sRaw = localStorage.getItem('bunkbuddy_user_session');
-            if (sRaw) {
-              const s = JSON.parse(sRaw);
-              if (s.roll) fetchStudentAttendanceFromDatabase(s.roll, s.email, s.cohort);
+        const rawFileToUpload = lastStagedRawFile;
+        const firstSubjCode = dbEntries[0]?.subjectCode || 'upload';
+        (async () => {
+          try {
+            let uploadedMeta = null;
+            if (rawFileToUpload && window.bunkbuddySupabase?.uploadAttendanceSourceFile) {
+              uploadedMeta = await window.bunkbuddySupabase.uploadAttendanceSourceFile(rawFileToUpload, cohortKey, firstSubjCode);
             }
-          }
-        }).catch(() => {});
+            if (uploadedMeta && uploadedMeta.url) {
+              dbEntries.forEach((entry) => {
+                entry.sourceFileUrl = uploadedMeta.url;
+                entry.sourceFileName = uploadedMeta.name;
+              });
+              if (!window._cloudSourceFilesBySubject) window._cloudSourceFilesBySubject = {};
+              window._cloudSourceFilesBySubject[String(firstSubjCode).toUpperCase()] = uploadedMeta;
+            }
+            const res = await window.bunkbuddySupabase.publishAttendanceToDatabase(dbEntries, adminEmail);
+            if (res?.success) {
+              const sRaw = localStorage.getItem('bunkbuddy_user_session');
+              if (sRaw) {
+                const s = JSON.parse(sRaw);
+                if (s.roll) fetchStudentAttendanceFromDatabase(s.roll, s.email, s.cohort);
+              }
+            }
+          } catch (e) {}
+        })();
       }
 
       if (typeof syncScheduleAttendanceToUI === 'function') {
@@ -16102,6 +16202,12 @@ const scheduleStagingRowsHTML = `
 
       mergeBucket(cohortPast._cohort);
       if (rollKey) mergeBucket(cohortPast[rollKey]);
+
+      if (window.bunkbuddySupabase?.fetchPublishedSourceFilesFromDatabase) {
+        window.bunkbuddySupabase.fetchPublishedSourceFilesFromDatabase(cohortKey, rollKey).then((map) => {
+          window._cloudSourceFilesBySubject = { ...(window._cloudSourceFilesBySubject || {}), ...map };
+        }).catch(() => {});
+      }
 
       pastAttendanceData = Object.values(mergedMonths);
       renderPastAttendance();
@@ -16144,47 +16250,105 @@ const scheduleStagingRowsHTML = `
           const secondStat = dlBtn.dataset.secondStat || '';
           const sourceKey = dlBtn.dataset.sourceKey || '';
 
-          let sourceFile = null;
+          const cloudMap = window._cloudSourceFilesBySubject || {};
+          let cloudFile = null;
+          let sessionCohort = '2024';
+          let sessionRoll = '';
           try {
-            const filesRaw = localStorage.getItem('bunkbuddy_source_files_v1');
-            if (filesRaw) {
-              const filesStore = JSON.parse(filesRaw);
-              if (sourceKey && filesStore[sourceKey]) {
-                sourceFile = filesStore[sourceKey];
-              } else {
-                const suffix = `::${subj.toLowerCase()}`;
-                const matchedKey = Object.keys(filesStore).find((k) => k.endsWith(suffix));
-                if (matchedKey) sourceFile = filesStore[matchedKey];
-              }
+            const sRaw = localStorage.getItem('bunkbuddy_user_session');
+            if (sRaw) {
+              const sObj = JSON.parse(sRaw);
+              sessionCohort = sObj.cohort || '2024';
+              sessionRoll = sObj.roll || '';
             }
           } catch (err) {}
-
-          if (sourceFile && sourceFile.dataUrl) {
-            const link = document.createElement('a');
-            link.setAttribute('href', sourceFile.dataUrl);
-            link.setAttribute('download', sourceFile.name || `${subj.replace(/[^a-zA-Z0-9]/g, '_')}_${month.replace(/\s+/g, '_')}`);
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            showToast(`Downloaded ${sourceFile.name || subj}`);
+          const cohortData = COHORT_SUBJECTS[sessionCohort] || COHORT_SUBJECTS['2024'];
+          const matchedSubj = matchCohortSubject(subj, [...cohortData.primary, ...cohortData.secondary]);
+          const subjCodeKey = matchedSubj ? String(matchedSubj.code).toUpperCase() : subj.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 10);
+          if (cloudMap[subjCodeKey]) {
+            cloudFile = cloudMap[subjCodeKey];
+          } else if (window.bunkbuddySupabase?.fetchPublishedSourceFilesFromDatabase) {
+            window.bunkbuddySupabase.fetchPublishedSourceFilesFromDatabase(sessionCohort, sessionRoll).then((freshMap) => {
+              window._cloudSourceFilesBySubject = { ...(window._cloudSourceFilesBySubject || {}), ...freshMap };
+              const found = freshMap[subjCodeKey];
+              if (found && found.url) {
+                triggerCloudFileDownload(found.url, found.name || subj);
+              } else {
+                triggerLocalOrFallbackDownload();
+              }
+            }).catch(() => triggerLocalOrFallbackDownload());
             return;
           }
 
-          let csvContent = "data:text/csv;charset=utf-8," +
-            "Subject,Category,Component,Attendance,Month,Status\n" +
-            `${subj},${category},Theory,${theory},${month},Eligible\n`;
-          if (secondLabel && secondStat && secondStat !== 'N/A') {
-            csvContent += `${subj},${category},${secondLabel},${secondStat},${month},Eligible\n`;
+          if (cloudFile && cloudFile.url) {
+            triggerCloudFileDownload(cloudFile.url, cloudFile.name || subj);
+            return;
           }
 
-          const encodedUri = encodeURI(csvContent);
-          const link = document.createElement("a");
-          link.setAttribute("href", encodedUri);
-          link.setAttribute("download", `${subj.replace(/[^a-zA-Z0-9]/g, '_')}_Attendance_${month.replace(/\s+/g, '_')}_AIIMS_Patna.csv`);
-          document.body.appendChild(link);
-          link.click();
-          document.body.removeChild(link);
-          showToast(`Exported ${subj} (${month}) records`);
+          triggerLocalOrFallbackDownload();
+
+          function triggerCloudFileDownload(url, fileName) {
+            fetch(url)
+              .then((res) => res.blob())
+              .then((blob) => {
+                const blobUrl = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', blobUrl);
+                link.setAttribute('download', fileName);
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+                showToast(`Downloaded ${fileName}`);
+              })
+              .catch(() => {
+                window.open(url, '_blank', 'noopener');
+              });
+          }
+
+          function triggerLocalOrFallbackDownload() {
+            let sourceFile = null;
+            try {
+              const filesRaw = localStorage.getItem('bunkbuddy_source_files_v1');
+              if (filesRaw) {
+                const filesStore = JSON.parse(filesRaw);
+                if (sourceKey && filesStore[sourceKey]) {
+                  sourceFile = filesStore[sourceKey];
+                } else {
+                  const suffix = `::${subj.toLowerCase()}`;
+                  const matchedKey = Object.keys(filesStore).find((k) => k.endsWith(suffix));
+                  if (matchedKey) sourceFile = filesStore[matchedKey];
+                }
+              }
+            } catch (err) {}
+
+            if (sourceFile && sourceFile.dataUrl) {
+              const link = document.createElement('a');
+              link.setAttribute('href', sourceFile.dataUrl);
+              link.setAttribute('download', sourceFile.name || `${subj.replace(/[^a-zA-Z0-9]/g, '_')}_${month.replace(/\s+/g, '_')}`);
+              document.body.appendChild(link);
+              link.click();
+              document.body.removeChild(link);
+              showToast(`Downloaded ${sourceFile.name || subj}`);
+              return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8," +
+              "Subject,Category,Component,Attendance,Month,Status\n" +
+              `${subj},${category},Theory,${theory},${month},Eligible\n`;
+            if (secondLabel && secondStat && secondStat !== 'N/A') {
+              csvContent += `${subj},${category},${secondLabel},${secondStat},${month},Eligible\n`;
+            }
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `${subj.replace(/[^a-zA-Z0-9]/g, '_')}_Attendance_${month.replace(/\s+/g, '_')}_AIIMS_Patna.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast(`Exported ${subj} (${month}) records`);
+          }
         }
       });
     }

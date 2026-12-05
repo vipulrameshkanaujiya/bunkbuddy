@@ -48,12 +48,68 @@ jobs:
 
       - name: Build Web Bundle
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_URL || 'https://mfhsrnznhcvnrgdajhtk.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY != '' && secrets.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1maHNybnpuaGN2bnJnZGFqaHRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0Mzc1MTgsImV4cCI6MjExMTAxMzUxOH0.n1xWLSwxcFYbLA_N3bHshb3IsR2sMf_MR-0VD5Bj4ZM' }}
         run: npm run build
 
       - name: Synchronize Capacitor Android Assets
         run: npx cap sync android
+
+      - name: Generate Android Launcher Icons from BunkBuddy Logo
+        run: |
+          python3 -m pip install --quiet pillow
+          python3 - << 'EOF'
+          import os
+          from PIL import Image, ImageDraw
+
+          src = Image.open("public/brand/logo-mark.png").convert("RGBA")
+          res_dir = "android/app/src/main/res"
+
+          fg_sizes = {
+            "mipmap-mdpi": 108,
+            "mipmap-hdpi": 162,
+            "mipmap-xhdpi": 216,
+            "mipmap-xxhdpi": 324,
+            "mipmap-xxxhdpi": 432,
+          }
+          legacy_sizes = {
+            "mipmap-mdpi": 48,
+            "mipmap-hdpi": 72,
+            "mipmap-xhdpi": 96,
+            "mipmap-xxhdpi": 144,
+            "mipmap-xxxhdpi": 192,
+          }
+
+          for folder, size in fg_sizes.items():
+            out_dir = os.path.join(res_dir, folder)
+            os.makedirs(out_dir, exist_ok=True)
+            canvas = Image.new("RGBA", (size, size), (255, 255, 255, 0))
+            logo_size = int(size * 0.56)
+            resized = src.resize((logo_size, logo_size), Image.Resampling.LANCZOS)
+            offset = (size - logo_size) // 2
+            canvas.paste(resized, (offset, offset), resized)
+            canvas.save(os.path.join(out_dir, "ic_launcher_foreground.png"))
+
+          for folder, size in legacy_sizes.items():
+            out_dir = os.path.join(res_dir, folder)
+            os.makedirs(out_dir, exist_ok=True)
+            logo_size = int(size * 0.68)
+            resized = src.resize((logo_size, logo_size), Image.Resampling.LANCZOS)
+            offset = (size - logo_size) // 2
+
+            sq = Image.new("RGBA", (size, size), (255, 255, 255, 255))
+            sq.paste(resized, (offset, offset), resized)
+            sq.save(os.path.join(out_dir, "ic_launcher.png"))
+
+            rnd = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+            mask = Image.new("L", (size, size), 0)
+            draw = ImageDraw.Draw(mask)
+            draw.ellipse((0, 0, size - 1, size - 1), fill=255)
+            rnd_bg = Image.new("RGBA", (size, size), (255, 255, 255, 255))
+            rnd_bg.paste(resized, (offset, offset), resized)
+            rnd.paste(rnd_bg, (0, 0), mask)
+            rnd.save(os.path.join(out_dir, "ic_launcher_round.png"))
+          EOF
 
       - name: Grant Execute Permission to Gradle Wrapper
         run: chmod +x android/gradlew

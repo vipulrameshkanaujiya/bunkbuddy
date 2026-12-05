@@ -1,5 +1,6 @@
 
 
+import { App as CapacitorApp } from '@capacitor/app';
 import {
   supabase,
   resolveUserAccessFromDatabase,
@@ -7,6 +8,8 @@ import {
   fetchUserProfileFromDatabase,
   upsertUserOnboardingToDatabase,
   publishAttendanceToDatabase,
+  uploadAttendanceSourceFile,
+  fetchPublishedSourceFilesFromDatabase,
   fetchCohortStudentsFromDatabase,
   updateStudentProfileByAdmin,
   signInWithGoogle,
@@ -31,6 +34,8 @@ function dispatchAuthSession(session: any) {
   fetchUserProfileFromDatabase,
   upsertUserOnboardingToDatabase,
   publishAttendanceToDatabase,
+  uploadAttendanceSourceFile,
+  fetchPublishedSourceFilesFromDatabase,
   fetchCohortStudentsFromDatabase,
   updateStudentProfileByAdmin,
   signInWithGoogle,
@@ -38,6 +43,7 @@ function dispatchAuthSession(session: any) {
   isConfigured: isSupabaseConfigured,
   dispatchAuthSession,
 };
+window.dispatchEvent(new CustomEvent('bunkbuddy:supabase-ready'));
 
 if (supabase) {
   (window as any).supabase = supabase;
@@ -56,6 +62,28 @@ if (supabase) {
       dispatchAuthSession(session);
     }
   });
+
+  if ((window as any).Capacitor?.isNativePlatform?.()) {
+    CapacitorApp.addListener('appUrlOpen', async ({ url }) => {
+      if (!url || !url.includes('login-callback')) return;
+      try {
+        const parsed = new URL(url);
+        const hashParams = new URLSearchParams(parsed.hash ? parsed.hash.replace(/^#/, '') : '');
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        const code = parsed.searchParams.get('code');
+        if (accessToken && refreshToken) {
+          const { data } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+          if (data?.session) dispatchAuthSession(data.session);
+        } else if (code) {
+          const { data } = await supabase.auth.exchangeCodeForSession(code);
+          if (data?.session) dispatchAuthSession(data.session);
+        }
+      } catch (err) {
+        console.warn('[Capacitor Auth] Failed handling callback URL:', err);
+      }
+    });
+  }
 } else {
   console.info('[Supabase] Running with database schema layer. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to connect to live Supabase.');
 }

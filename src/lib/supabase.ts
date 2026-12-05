@@ -249,10 +249,16 @@ export async function signInWithGoogle(): Promise<{ success: boolean; error: str
     };
   }
 
-  const { error } = await supabase.auth.signInWithOAuth({
+  const isNative = typeof window !== 'undefined' && Boolean((window as any).Capacitor?.isNativePlatform?.());
+  const redirectTo = isNative
+    ? 'in.aiims.bunkbuddy://login-callback'
+    : (typeof window !== 'undefined' ? window.location.origin : undefined);
+
+  const { data, error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
     options: {
-      redirectTo: typeof window !== 'undefined' ? window.location.origin : undefined,
+      redirectTo,
+      skipBrowserRedirect: isNative,
       queryParams: {
         access_type: 'offline',
         prompt: 'select_account',
@@ -262,6 +268,10 @@ export async function signInWithGoogle(): Promise<{ success: boolean; error: str
 
   if (error) {
     return { success: false, error: error.message };
+  }
+
+  if (isNative && data?.url) {
+    window.open(data.url, '_system');
   }
 
   return { success: true, error: null };
@@ -421,6 +431,75 @@ export interface PublishedAttendanceEntry {
   practicalTotal: number;
   postingAttended?: number;
   postingTotal?: number;
+  sourceFileUrl?: string;
+  sourceFileName?: string;
+}
+
+export async function uploadAttendanceSourceFile(
+  file: File,
+  cohort: string,
+  subjectCode?: string
+): Promise<{ url: string; name: string } | null> {
+  if (!supabase || !file) return null;
+  try {
+    const safeName = (file.name || 'attendance').replace(/[^a-zA-Z0-9._-]+/g, '_');
+    const safeCohort = String(cohort || 'general').replace(/[^a-zA-Z0-9_-]+/g, '');
+    const safeSubj = String(subjectCode || 'upload').replace(/[^a-zA-Z0-9_-]+/g, '');
+    const path = `${safeCohort}/${safeSubj}/${Date.now()}_${safeName}`;
+    const { error: uploadError } = await supabase.storage
+      .from('attendance-files')
+      .upload(path, file, {
+        cacheControl: '3600',
+        upsert: true,
+        contentType: file.type || undefined,
+      });
+
+    if (uploadError) {
+      console.warn('[Supabase Storage] Upload failed:', uploadError.message);
+      return null;
+    }
+
+    const { data: pubData } = supabase.storage
+      .from('attendance-files')
+      .getPublicUrl(path);
+
+    if (!pubData?.publicUrl) return null;
+    return { url: pubData.publicUrl, name: file.name || safeName };
+  } catch (err) {
+    console.warn('[Supabase Storage] Upload exception:', err);
+    return null;
+  }
+}
+
+export async function fetchPublishedSourceFilesFromDatabase(
+  cohort: string,
+  rollNumber?: string
+): Promise<Record<string, { url: string; name: string }>> {
+  const result: Record<string, { url: string; name: string }> = {};
+  if (!supabase || !cohort) return result;
+  try {
+    const cleanRoll = (rollNumber || '').trim();
+    const rollFilters = cleanRoll ? [cleanRoll, '_cohort'] : ['_cohort'];
+    const { data, error } = await supabase
+      .from('published_attendance')
+      .select('subject_code, source_file_url, source_file_name')
+      .eq('cohort', String(cohort).trim())
+      .in('roll_number', rollFilters)
+      .not('source_file_url', 'is', null);
+
+    if (error || !data) return result;
+    for (const row of data) {
+      if (row.source_file_url) {
+        result[String(row.subject_code).toUpperCase()] = {
+          url: row.source_file_url,
+          name: row.source_file_name || `${row.subject_code}_Attendance`,
+        };
+      }
+    }
+  } catch (err) {
+    console.warn('[Supabase] Failed to fetch source files:', err);
+  }
+  return result;
 }
 
 export async function publishAttendanceToDatabase(
@@ -443,6 +522,8 @@ export async function publishAttendanceToDatabase(
       practical_total: Math.max(0, Math.round(e.practicalTotal || 0)),
       posting_attended: Math.max(0, Math.round(e.postingAttended || 0)),
       posting_total: Math.max(0, Math.round(e.postingTotal || 0)),
+      source_file_url: e.sourceFileUrl || null,
+      source_file_name: e.sourceFileName || null,
       updated_by: updatedBy || null,
       updated_at: nowIso,
     }));

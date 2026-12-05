@@ -32,6 +32,13 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
 
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="in.aiims.bunkbuddy" android:host="login-callback" />
+            </intent-filter>
+
             <!-- Deep Linking for AIIMS Attendance Sync -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
