@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Importer Modal Component (Multimodal OCR Staging Grid)
- * 
- * Features:
- * - 3-mode segmented control: Attendance OCR, Schedule OCR, Schedule Cloner
- * - File picker & drop zone for clinical attendance sheets
- * - Interactive staging review grid
- * - DOMPurify.sanitize() applied to all dynamic OCR text and tables (Security Checkpoint 2)
- * - Safe teardown
- */
+
 
 import DOMPurify from 'dompurify';
 import { HapticsService } from '../../services/haptics';
@@ -63,7 +54,6 @@ export class ImporterModal {
     dialog.style.flexDirection = 'column';
     dialog.style.gap = '14px';
 
-    // Header
     const head = document.createElement('div');
     head.style.display = 'flex';
     head.style.justifyContent = 'space-between';
@@ -89,7 +79,6 @@ export class ImporterModal {
     head.appendChild(closeBtn);
     dialog.appendChild(head);
 
-    // Segmented Mode Selector
     const seg = document.createElement('div');
     seg.className = 'glass-segmented';
     seg.style.display = 'grid';
@@ -220,11 +209,9 @@ export class ImporterModal {
       </table>
     `;
 
-    // Strictly sanitized HTML insertion per Security Checkpoint 2
     tableWrap.innerHTML = DOMPurify.sanitize(tableHtml);
     dialog.appendChild(tableWrap);
 
-    // Action buttons
     const btnRow = document.createElement('div');
     btnRow.style.display = 'grid';
     btnRow.style.gridTemplateColumns = '1fr 1fr';

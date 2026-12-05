@@ -1,15 +1,4 @@
-/**
- * BunkBuddy 2.0 — Common Modals & Global Toast View
- * 
- * 100% Faithful Duplication of Reference Modals (home-preview.html)
- * - Notification Center sheet/modal (#notifModal)
- * - Help & Documentation modal (#helpModal)
- * - Birthday Broadcast congratulations modal (#bdayModal)
- * - Attendance baseline verify centered popup (#verifyModal)
- * - Eligibility 76% concept explanatory modal (#eligiConceptModal)
- * - DPDP Act 2023 Account & Data Erasure modal (#deleteModal)
- * - Undo Toast notification system (#undoToast)
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
@@ -106,7 +95,7 @@ export class CommonModalsView {
 <!-- Modal: notifModal -->
 <div class="modal-backdrop hidden" id="notifModal" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
         <div class="modal-card ruixen-notif-container" id="notifContainerCard">
-          
+
           <!-- Clean Minimalist Header (No decorative avatar box) -->
           <div class="notif-header-bar">
             <div>
@@ -134,7 +123,7 @@ export class CommonModalsView {
 
           <!-- Notifications Cards List Container -->
           <div id="notifListContainer" class="notif-cards-scroll">
-            
+
             <!-- Item 1: Admin Reschedule (Unread) - Clean minimal card, no icon box -->
             <div class="notif-item unread ruixen-notif-card" data-notif-type="admin">
               <div style="width:100%;">
@@ -354,7 +343,7 @@ export class CommonModalsView {
   }
 
   private bindEvents(): void {
-    // 1. Notification Modal
+
     const notifModal = document.getElementById('notifModal');
     const notifClose = document.getElementById('notifClose');
     const notifMarkAll = document.getElementById('notifMarkAll');
@@ -363,7 +352,6 @@ export class CommonModalsView {
       if (notifModal) notifModal.classList.remove('hidden');
     };
 
-    // Attach to all header notification buttons
     ['notifBtn', 'schedNotifBtn', 'attNotifBtn', 'simNotifBtn', 'profNotifBtn'].forEach((id) => {
       document.getElementById(id)?.addEventListener('click', openNotifModal);
     });
@@ -386,7 +374,6 @@ export class CommonModalsView {
       });
     }
 
-    // 2. Birthday Modal
     const bdayModal = document.getElementById('bdayModal');
     const bdayClose = document.getElementById('bdayClose');
     if (bdayClose && bdayModal) {
@@ -395,7 +382,6 @@ export class CommonModalsView {
       });
     }
 
-    // 3. Help Modal
     const helpModal = document.getElementById('helpModal');
     const helpClose = document.getElementById('helpClose');
     if (helpClose && helpModal) {
@@ -404,7 +390,6 @@ export class CommonModalsView {
       });
     }
 
-    // 4. Verify Modal
     const verifyModal = document.getElementById('verifyModal');
     const verifyClose = document.getElementById('verifyClose');
     const verifyConfirm = document.getElementById('verifyConfirm');
@@ -433,7 +418,6 @@ export class CommonModalsView {
       });
     }
 
-    // 5. Eligibility Concept Modal
     const eligiConceptModal = document.getElementById('eligiConceptModal');
     const eligiConceptModalClose = document.getElementById('eligiConceptModalClose');
     const btnEligiConceptOk = document.getElementById('btnEligiConceptOk');
@@ -444,7 +428,6 @@ export class CommonModalsView {
     if (eligiConceptModalClose) eligiConceptModalClose.addEventListener('click', closeEligiModal);
     if (btnEligiConceptOk) btnEligiConceptOk.addEventListener('click', closeEligiModal);
 
-    // 6. Delete Account Modal
     const deleteModal = document.getElementById('deleteModal');
     const deleteModalClose = document.getElementById('deleteModalClose');
     const deleteCancelBtn = document.getElementById('deleteCancelBtn');
@@ -471,7 +454,6 @@ export class CommonModalsView {
       });
     }
 
-    // Global escape key handler to dismiss modals
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         [notifModal, bdayModal, helpModal, verifyModal, eligiConceptModal, deleteModal].forEach((m) => {

@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-/**
- * CI Check: Apple Monochrome HIG Compliance Lint (Security Checkpoint 2)
- * Ensures 0 occurrences of banned colored tokens (#007AFF, var(--orange), red badges) in src/
- */
 
 const fs = require('fs');
 const path = require('path');

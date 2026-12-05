@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Schedule Screen View
- * 
- * 100% Faithful Duplication of Reference Schedule Screen (home-preview.html)
- * - Companion header with speech reactions & light/dark quick toggle
- * - Search bar with real-time topic/faculty filtering and clear button
- * - Calendar with Week & Month segmented toggle, month navigation (< November 2026 >)
- * - Auto-centering swipable 30-day week strip with SVG attendance rings
- * - Interactive class cards with Present/Absent buttons, colored tags, and haptic feedback
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { StorageService } from '../../services/storage';
@@ -26,7 +17,7 @@ export interface ScheduleClassItem {
 export class ScheduleScreenView {
   private container: HTMLElement;
   private calYear: number = 2026;
-  private calMonth: number = 10; // 0-based: 10 is November
+  private calMonth: number = 10;
   private selectedDay: number = 12;
   private calMode: 'week' | 'month' = 'week';
   private searchQuery: string = '';
@@ -163,7 +154,7 @@ export class ScheduleScreenView {
   }
 
   private bindEvents(): void {
-    // Companion click toggle
+
     const compWrap = this.container.querySelector('#schedCompanionWrap');
     if (compWrap) {
       compWrap.addEventListener('click', () => {
@@ -178,7 +169,6 @@ export class ScheduleScreenView {
       });
     }
 
-    // Quick theme toggle
     const themeBtn = this.container.querySelector('#schedQuickThemeBtn');
     if (themeBtn) {
       themeBtn.addEventListener('click', () => {
@@ -189,7 +179,6 @@ export class ScheduleScreenView {
       });
     }
 
-    // Segmented Control (Week vs Month)
     this.container.querySelectorAll('.seg-btn[data-calmode]').forEach((b) => {
       b.addEventListener('click', () => {
         HapticsService.light();
@@ -199,7 +188,6 @@ export class ScheduleScreenView {
       });
     });
 
-    // Month Navigation
     const prevBtn = this.container.querySelector('#calPrev');
     const nextBtn = this.container.querySelector('#calNext');
     if (prevBtn) {
@@ -227,7 +215,6 @@ export class ScheduleScreenView {
       });
     }
 
-    // Search bar
     if (this.searchInput && this.searchClear) {
       this.searchInput.addEventListener('input', () => {
         this.searchQuery = this.searchInput!.value;

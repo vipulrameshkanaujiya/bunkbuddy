@@ -1,9 +1,4 @@
-/**
- * BunkBuddy 2.0 — Liquid Meniscus Tab Glider
- * 
- * Provides smooth, spring-interpolated sliding indicator under active tabs
- * adhering to Guglielmo Giannattasio Liquid Glass physics and Apple HIG.
- */
+
 
 export class TabGlider {
   private container: HTMLElement;
@@ -17,7 +12,7 @@ export class TabGlider {
   }
 
   private init(): void {
-    // Check if glider element already exists
+
     let glider = this.container.querySelector<HTMLElement>('.tab-glider');
     if (!glider) {
       glider = document.createElement('div');
@@ -27,7 +22,6 @@ export class TabGlider {
     }
     this.gliderElement = glider;
 
-    // Attach resize listener with debounce
     let rafId: number | null = null;
     this.resizeListener = () => {
       if (rafId) cancelAnimationFrame(rafId);

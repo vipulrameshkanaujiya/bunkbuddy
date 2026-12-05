@@ -1,22 +1,11 @@
-/**
- * BunkBuddy 2.0 — Phase 5: Swipeable Calendar Geometry & Interaction Tests
- * 
- * Verifies:
- * - Auto-centering calculation: scrollPos = targetPill.offsetLeft - (wrapWidth / 2) + (targetPill.offsetWidth / 2)
- * - 30-day swipeable track flex-wrap invariant (never wraps into multi-row grid in Week mode)
- * - Swipe gesture threshold calculation (40px delta triggering day navigation)
- */
+
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { SwipableWeekStrip } from '../../src/components/schedule/SwipableWeekStrip';
 
 describe('Phase 5.1: Swipeable Calendar Auto-Centering Geometry', () => {
   it('accurately calculates auto-centering scroll position for centered date pill', () => {
-    // Viewport width: 360px (wrapWidth)
-    // Target pill: offsetLeft = 300px, offsetWidth = 52px
-    // Center of viewport = 180px
-    // Center of pill = 300 + 26 = 326px
-    // Expected scroll offset = 326 - 180 = 146px
+
     const targetPill = { offsetLeft: 300, offsetWidth: 52 };
     const wrapWidth = 360;
 
@@ -25,24 +14,24 @@ describe('Phase 5.1: Swipeable Calendar Auto-Centering Geometry', () => {
   });
 
   it('correctly handles edge-case when target pill is already visually centered', () => {
-    const wrapWidth = 400; // Center is at 200px
-    const targetPill = { offsetLeft: 174, offsetWidth: 52 }; // Center is at 174 + 26 = 200px
+    const wrapWidth = 400;
+    const targetPill = { offsetLeft: 174, offsetWidth: 52 };
 
     const scrollPos = SwipableWeekStrip.calculateAutoCenterOffset(targetPill, wrapWidth);
     expect(scrollPos).toBe(0);
   });
 
   it('calculates negative scroll offset when target pill is to the left of optical center', () => {
-    const wrapWidth = 390; // iPhone 13/14 viewport width (center = 195px)
-    const targetPill = { offsetLeft: 50, offsetWidth: 60 }; // Center = 80px
+    const wrapWidth = 390;
+    const targetPill = { offsetLeft: 50, offsetWidth: 60 };
 
     const scrollPos = SwipableWeekStrip.calculateAutoCenterOffset(targetPill, wrapWidth);
-    // 50 - 195 + 30 = -115
+
     expect(scrollPos).toBe(-115);
   });
 
   it('calculates symmetrical scroll offsets across multiple standard mobile viewports', () => {
-    const viewports = [360, 390, 412, 768]; // Android small, iOS standard, Android large, Tablet
+    const viewports = [360, 390, 412, 768];
     const pillWidth = 52;
 
     for (const vp of viewports) {
@@ -53,7 +42,6 @@ describe('Phase 5.1: Swipeable Calendar Auto-Centering Geometry', () => {
   });
 });
 
-// Lightweight DOM Mock for Node.js test environment
 class MockElement {
   public tagName: string;
   public className: string = '';
@@ -130,7 +118,6 @@ describe('Phase 5.1: Calendar Track Layout & No-Wrap Invariant', () => {
     wrap.style.display = 'flex';
     wrap.style.flexWrap = 'nowrap';
 
-    // Append 30 sequential day pills
     for (let day = 1; day <= 30; day++) {
       const btn = new MockElement('button');
       btn.type = 'button';
@@ -143,7 +130,6 @@ describe('Phase 5.1: Calendar Track Layout & No-Wrap Invariant', () => {
 
     container.appendChild(wrap);
 
-    // Invariant check: flexWrap is strictly 'nowrap', and all 30 buttons are siblings in 1 row
     expect(wrap.style.flexWrap).toBe('nowrap');
     expect(wrap.children.length).toBe(30);
 

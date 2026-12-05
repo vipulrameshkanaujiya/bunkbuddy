@@ -1,12 +1,4 @@
-/**
- * BunkBuddy 2.0 — Companion Avatar Component
- * 
- * Renders the AIIMS Patna academic owl companion with:
- * - Dynamic speech bubble (strict textContent sanitization)
- * - Three visual states: idle, success, alert
- * - Spring pop physics on tap with tactile haptic feedback
- * - Memory-leak safe event listener management
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
@@ -44,16 +36,14 @@ export class CompanionAvatar {
     wrap.className = 'companion-wrap';
     this.wrapElement = wrap;
 
-    // Bubble
     const bubble = document.createElement('div');
     bubble.className = 'companion-bubble show';
     bubble.setAttribute('role', 'status');
     bubble.setAttribute('aria-live', 'polite');
-    bubble.textContent = this.currentMessage; // Safe DOM text node
+    bubble.textContent = this.currentMessage;
     this.bubbleElement = bubble;
     wrap.appendChild(bubble);
 
-    // Image
     const img = document.createElement('img');
     img.className = 'companion-img';
     img.alt = 'BunkBuddy Owl Companion';
@@ -69,7 +59,6 @@ export class CompanionAvatar {
     this.imgElement = img;
     wrap.appendChild(img);
 
-    // Tap interaction with pop physics & haptics
     this.clickHandler = () => {
       this.pop();
       HapticsService.light();
@@ -85,9 +74,9 @@ export class CompanionAvatar {
   public setMessage(msg: string): void {
     this.currentMessage = msg;
     if (this.bubbleElement) {
-      this.bubbleElement.textContent = msg; // Strict text node creation (zero innerHTML)
+      this.bubbleElement.textContent = msg;
       this.bubbleElement.classList.remove('show');
-      // trigger reflow for smooth re-animation
+
       void this.bubbleElement.offsetWidth;
       this.bubbleElement.classList.add('show');
     }

@@ -1,9 +1,5 @@
-/* ==========================================================================
-   BunkBuddy 2.0 — Home Screen & Component Styles (home.css)
-   Apple HIG Monochrome Design Language (Checkpoint 2 Compliant)
-   ========================================================================== */
 
-/* Header & Companion Avatar */
+
 .header {
   display: flex;
   align-items: center;
@@ -76,7 +72,6 @@ html[data-theme="dark"] .theme-quick-btn .icon-moon {
   display: block;
 }
 
-/* Companion Avatar */
 .companion-wrap {
   display: inline-flex;
   align-items: center;
@@ -145,7 +140,6 @@ html[data-theme="dark"] .theme-quick-btn .icon-moon {
   transform: scale(1.12);
 }
 
-/* Attendance Streak Matrix Widget */
 .streak-card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -255,7 +249,6 @@ html[data-theme="dark"] .theme-quick-btn .icon-moon {
   flex-shrink: 0;
 }
 
-/* Auto-Present Toggle */
 .toggle-row {
   display: flex;
   align-items: center;
@@ -319,7 +312,6 @@ html[data-theme="dark"] .theme-quick-btn .icon-moon {
   background: var(--card);
 }
 
-/* Section Head */
 .section-head {
   display: flex;
   align-items: center;
@@ -348,7 +340,6 @@ html[data-theme="dark"] .theme-quick-btn .icon-moon {
   font-family: var(--font-sans);
 }
 
-/* Primary Subjects Accordion */
 .accordion {
   border: 1px solid var(--border);
   border-radius: var(--radius);
@@ -478,7 +469,6 @@ html[data-theme="dark"] .theme-quick-btn .icon-moon {
   color: var(--muted);
 }
 
-/* Supported By Footer */
 .footer-support {
   display: flex;
   align-items: center;

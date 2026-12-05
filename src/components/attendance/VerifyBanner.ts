@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Verify Banner & Popup Component
- * 
- * Features:
- * - Alert banner for newly uploaded attendance baselines requiring student audit
- * - Centered confirmation or dispute modal
- * - Dispute reason form with strict character length clamping & DOMPurify sanitization
- * - Connects to attendanceStore.confirmBaseline & raiseDispute
- * - Memory leak safe event cleanup
- */
+
 
 import DOMPurify from 'dompurify';
 import { HapticsService } from '../../services/haptics';
@@ -39,7 +30,7 @@ export class VerifyBanner {
     const pendingItem = store.pendingVerifications.find((v) => v.status === 'pending');
 
     if (!pendingItem) {
-      return; // No pending item to verify
+      return;
     }
 
     const card = document.createElement('section');

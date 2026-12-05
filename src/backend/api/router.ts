@@ -1,12 +1,4 @@
-/**
- * BunkBuddy 2.0 — RESTful Backend API Router (RFC 7807 & Decision D23/D27)
- * 
- * Enforces:
- * - Strictly versioned /api/v1/ route hierarchy using RESTful nouns (Zero action verbs)
- * - RFC 7807 Problem Details compliant error responses
- * - Zod schema verification on all request payloads
- * - Token-based authentication guard
- */
+
 
 import { authService, UserSessionPayload } from '../auth';
 import { ocrService } from '../ocr';
@@ -22,7 +14,7 @@ import {
 
 export interface HttpRequest {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE' | 'PATCH';
-  url: string; // e.g. "/api/v1/attendance"
+  url: string;
   headers: Record<string, string>;
   body?: any;
 }
@@ -47,12 +39,10 @@ export class ApiRouter {
     const urlObj = new URL(req.url, 'https://bunkbuddy.aiims.edu');
     const pathname = urlObj.pathname;
 
-    // Strict Rule: All routes must start with /api/v1/
     if (!pathname.startsWith('/api/v1/')) {
       return this.formatErrorResponse(404, 'Route Not Found', 'Requested resource path must be prefixed with /api/v1/', pathname);
     }
 
-    // Rate Limiting Defense (IP & Client level token-bucket checks)
     const clientIdentifier = req.headers['x-forwarded-for'] || req.headers['x-real-ip'] || req.headers['client-id'] || 'default-client';
     const isAuthLogin = pathname === '/api/v1/auth/tokens';
     const ratePolicy = isAuthLogin ? RATE_LIMIT_POLICIES.AUTH_LOGIN : RATE_LIMIT_POLICIES.PUBLIC_READ;

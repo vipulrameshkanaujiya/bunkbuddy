@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Streak Matrix Component
- * 
- * Features:
- * - 4-day upward attendance strip (Sun–Wed)
- * - Flame heading with streak count
- * - Chess.com style celebratory modal popup with haptic feedback
- * - Strict DOM text node construction (zero unsanitized dynamic innerHTML)
- * - Clean teardown lifecycle
- */
+
 
 import { HapticsService } from '../../services/haptics';
 

@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Next Class Card Component
- * 
- * Features:
- * - Next scheduled lecture/clinical posting preview
- * - 44x44px Present / Absent tactile action buttons
- * - Connects to attendanceStore optimistic state & 5000ms cooldown guard
- * - Pop physics on mark action
- * - Safe DOM text node construction
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { attendanceStore } from '../../store/attendanceStore';
@@ -63,7 +54,6 @@ export class NextClassCard {
     const section = document.createElement('section');
     this.rootElement = section;
 
-    // Header row
     const head = document.createElement('div');
     head.className = 'section-head';
     head.style.display = 'flex';
@@ -98,12 +88,10 @@ export class NextClassCard {
     head.appendChild(scheduleLink);
     section.appendChild(head);
 
-    // Card
     const card = document.createElement('div');
     card.className = 'glass-card class-card';
     card.id = 'homeNextCard';
 
-    // Row 1: Subject badge + Type pill + Time
     const row1 = document.createElement('div');
     row1.style.display = 'flex';
     row1.style.alignItems = 'center';
@@ -140,7 +128,6 @@ export class NextClassCard {
     row1.appendChild(timeSpan);
     card.appendChild(row1);
 
-    // Topic
     const topicTitle = document.createElement('h2');
     topicTitle.className = 'class-topic';
     topicTitle.style.fontSize = '15px';
@@ -150,7 +137,6 @@ export class NextClassCard {
     topicTitle.textContent = this.classData.topic;
     card.appendChild(topicTitle);
 
-    // Faculty & Room
     const meta = document.createElement('p');
     meta.className = 'class-meta';
     meta.style.fontSize = '12px';

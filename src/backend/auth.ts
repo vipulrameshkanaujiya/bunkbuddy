@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Institutional OAuth 2.0 & JWT Authentication Engine
- * 
- * Enforces:
- * - Strict institutional domain lock: ONLY @aiims.edu email addresses allowed (Decision D03, D11)
- * - Cryptographically signed JWT tokens (15-minute access token expiry)
- * - Rotating Refresh Token flow
- * - RFC 7807 Problem Details compliant error formatting
- * - Role-Based Access Control (RBAC): STUDENT, BATCH_ADMIN, SUPER_ADMIN
- */
+
 
 import { StudentIdentitySchema } from './schemas';
 
@@ -29,18 +20,18 @@ export interface GoogleTokenPayload {
   name: string;
   sub: string;
   picture?: string;
-  hd?: string; // Hosted G-Suite domain
+  hd?: string;
 }
 
 export interface AuthTokens {
   accessToken: string;
   refreshToken: string;
-  expiresIn: number; // in seconds (e.g. 900 for 15 min)
+  expiresIn: number;
 }
 
 const DEFAULT_JWT_SECRET = 'bunkbuddy-aiims-jwt-secret-key-2026-production-sign';
-const ACCESS_TOKEN_TTL_SECONDS = 15 * 60; // 15 minutes
-const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60; // 30 days
+const ACCESS_TOKEN_TTL_SECONDS = 15 * 60;
+const REFRESH_TOKEN_TTL_SECONDS = 30 * 24 * 60 * 60;
 
 export class InstitutionalAuthService {
   private jwtSecret: string;
@@ -50,9 +41,6 @@ export class InstitutionalAuthService {
     this.jwtSecret = jwtSecret;
   }
 
-  /**
-   * Validates Google OAuth Identity & enforces AIIMS Institutional Domain Lock.
-   */
   public verifyInstitutionalIdentity(payload: GoogleTokenPayload): {
     email: string;
     name: string;
@@ -75,9 +63,6 @@ export class InstitutionalAuthService {
     };
   }
 
-  /**
-   * Generates a signed JWT access token and rotating refresh token.
-   */
   public async issueTokens(
     user: {
       id: string;
@@ -88,7 +73,7 @@ export class InstitutionalAuthService {
       role: UserRole;
     }
   ): Promise<AuthTokens> {
-    // Validate student identity data using Zod
+
     StudentIdentitySchema.parse({
       email: user.email,
       name: user.name,
@@ -123,9 +108,6 @@ export class InstitutionalAuthService {
     };
   }
 
-  /**
-   * Verifies and decodes a signed JWT access token.
-   */
   public async verifyAccessToken(token: string): Promise<UserSessionPayload> {
     try {
       const [headerB64, payloadB64, signature] = token.split('.');

@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-/**
- * CI Check: Migration Lint (D27)
- * Rejects any SQL migration that uses backslash escapes (\) instead of clean $$ delimiters.
- */
 
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +16,6 @@ function scanMigrations(dir) {
       const fullPath = path.join(dir, file);
       const content = fs.readFileSync(fullPath, 'utf8');
 
-      // Check for backslash escaped quotes or functions instead of $$ delimiters
       if (content.match(/\\['"]/g) || content.match(/\\[a-zA-Z]/g)) {
         console.error(`[MIGRATION LINT ERROR] Found backslash escape in migration: ${file}`);
         console.error(` -> Invariant violation: Use clean $$ delimiters in PostgreSQL functions and triggers.`);

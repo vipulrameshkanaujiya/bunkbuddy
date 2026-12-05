@@ -1,15 +1,4 @@
-/**
- * BunkBuddy 2.0 — Attendance Screen View
- * 
- * 100% Faithful Duplication of Reference Attendance Screen (home-preview.html)
- * - Companion header with speech bubble & theme quick toggle
- * - Pending verification attention banner with Confirm & Dispute workflow
- * - NMC Eligibility Line (76% target buffer) with interactive popover & target indicator
- * - Primary subjects (Anatomy, Physiology, Biochemistry) theory/practical rings & skip stats
- * - Supplementary subjects (CFM, AETCOM)
- * - Historical monthly attendance breakdown (October, September, August)
- * - Download Attendance CSV report with animated progress bar
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
@@ -400,13 +389,13 @@ export class AttendanceScreenView {
           <span class="accordion-chevron">▾</span>
         </button>
         <div class="past-list hidden" id="attPastList">
-          
+
           <!-- Month 1: October 2026 (Latest - Expanded) -->
           <div class="month-acc-card">
             <button type="button" class="month-acc-trigger" data-month-target="monthOct2026" aria-expanded="true">
               <div class="month-title-wrap">
                 <span class="month-name">October 2026</span>
-                
+
               </div>
               <div class="month-right">
 <span class="month-chevron">▾</span>
@@ -472,7 +461,7 @@ export class AttendanceScreenView {
             <button type="button" class="month-acc-trigger" data-month-target="monthSep2026" aria-expanded="false">
               <div class="month-title-wrap">
                 <span class="month-name">September 2026</span>
-                
+
               </div>
               <div class="month-right">
 <span class="month-chevron">▾</span>
@@ -538,7 +527,7 @@ export class AttendanceScreenView {
             <button type="button" class="month-acc-trigger" data-month-target="monthAug2026" aria-expanded="false">
               <div class="month-title-wrap">
                 <span class="month-name">August 2026</span>
-                
+
               </div>
               <div class="month-right">
 <span class="month-chevron">▾</span>
@@ -604,7 +593,7 @@ export class AttendanceScreenView {
   }
 
   private bindEvents(): void {
-    // Companion click toggle
+
     const compWrap = this.container.querySelector('.companion-wrap');
     const compBubble = this.container.querySelector('#attCompanionBubble');
     const compImg = this.container.querySelector('#attCompanionImg');
@@ -619,7 +608,6 @@ export class AttendanceScreenView {
       });
     }
 
-    // Quick theme toggle
     const themeBtn = this.container.querySelector('#attQuickThemeBtn');
     if (themeBtn) {
       themeBtn.addEventListener('click', () => {
@@ -630,7 +618,6 @@ export class AttendanceScreenView {
       });
     }
 
-    // Pending verify card
     const pendingCard = this.container.querySelector('#pendingVerifyCard') as HTMLElement;
     const confirmBtn = this.container.querySelector('#cardVerifyConfirm');
     const disputeBtn = this.container.querySelector('#cardVerifyDisputeBtn');
@@ -643,7 +630,6 @@ export class AttendanceScreenView {
         pendingCard.classList.add('hidden');
         if (attBadge) attBadge.classList.add('hidden');
 
-        // GlassyUI Glass Skeleton shimmer pulse
         const skel = this.container.querySelector('#attVerifySkeleton') as HTMLElement;
         if (skel) {
           skel.classList.remove('hidden');
@@ -673,7 +659,6 @@ export class AttendanceScreenView {
       });
     }
 
-    // Eligibility Popover
     const btnEligiInfo = this.container.querySelector('#btnEligiInfo');
     const eligiPopover = this.container.querySelector('#eligiPopover');
     const btnClosePopover = this.container.querySelector('#btnCloseEligiPopover');
@@ -691,12 +676,10 @@ export class AttendanceScreenView {
       });
     }
 
-    // Primary & Supp & Past Accordions
     this.wireAccordion('attPrimaryTrigger', 'attPrimaryList');
     this.wireAccordion('attSuppTrigger', 'attSuppList');
     this.wireAccordion('attPastTrigger', 'attPastList');
 
-    // Monthly historical cards accordion
     const pastList = this.container.querySelector('#attPastList');
     if (pastList) {
       pastList.querySelectorAll('.month-card-header').forEach((head) => {
@@ -713,7 +696,6 @@ export class AttendanceScreenView {
       });
     }
 
-    // CSV Download
     const btnDl = this.container.querySelector('#btnDownloadAttendance');
     if (btnDl) {
       btnDl.addEventListener('click', () => {

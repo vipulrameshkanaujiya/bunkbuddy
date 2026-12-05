@@ -1,6 +1,4 @@
-/**
- * BunkBuddy 2.0 — Unit Tests: Multimodal Gemini OCR Document Parsing
- */
+
 
 import { describe, it, expect } from 'vitest';
 import { GeminiOcrService } from '../../src/backend/ocr';
@@ -17,7 +15,7 @@ describe('Multimodal Gemini Flash OCR Service (Section 3.3)', () => {
     const validRequest = {
       fileBase64: 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEASABIAAD...',
       mimeType: 'image/jpeg' as const,
-      fileSizeBytes: 1024 * 1024, // 1MB
+      fileSizeBytes: 1024 * 1024,
       mode: 'attendance' as const,
       batchLabel: 'MBBS 2023 (2nd Prof)',
     };
@@ -41,7 +39,7 @@ describe('Multimodal Gemini Flash OCR Service (Section 3.3)', () => {
     const oversizedRequest = {
       fileBase64: 'too_large_payload...',
       mimeType: 'application/pdf' as const,
-      fileSizeBytes: MAX_FILE_SIZE_BYTES + 1024, // 10MB + 1KB
+      fileSizeBytes: MAX_FILE_SIZE_BYTES + 1024,
       mode: 'attendance' as const,
       batchLabel: 'MBBS 2023',
     };

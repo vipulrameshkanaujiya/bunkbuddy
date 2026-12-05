@@ -1,16 +1,9 @@
-/**
- * BunkBuddy 2.0 — Native Haptics Service
- * 
- * Provides zero-latency tactile feedback on physical mobile devices.
- * Uses @capacitor/haptics when available, falling back to navigator.vibrate.
- */
+
 
 import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 
 export class HapticsService {
-  /**
-   * Light impact on standard button tap or tab switch
-   */
+
   static async light(): Promise<void> {
     try {
       await Haptics.impact({ style: ImpactStyle.Light });
@@ -21,9 +14,6 @@ export class HapticsService {
     }
   }
 
-  /**
-   * Medium impact on toggle flip or stepper change
-   */
   static async medium(): Promise<void> {
     try {
       await Haptics.impact({ style: ImpactStyle.Medium });
@@ -34,9 +24,6 @@ export class HapticsService {
     }
   }
 
-  /**
-   * Success notification on attendance marked or streak milestone
-   */
   static async success(): Promise<void> {
     try {
       await Haptics.notification({ type: NotificationType.Success });
@@ -47,9 +34,6 @@ export class HapticsService {
     }
   }
 
-  /**
-   * Warning notification when entering debarment danger zone
-   */
   static async warning(): Promise<void> {
     try {
       await Haptics.notification({ type: NotificationType.Warning });

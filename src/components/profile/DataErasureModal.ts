@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Data Erasure Modal Component (DPDP Act 2023 Section 12)
- * 
- * Features:
- * - Implements statutory right to erasure of personal data
- * - Two-step security confirmation requiring explicit "DELETE" typed verification
- * - Immediate local cache and preferences purge
- * - Revokes user session and triggers redirect to login
- * - Safe DOM text node construction
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { StorageService } from '../../services/storage';
@@ -82,7 +73,6 @@ export class DataErasureModal {
       'Under the Digital Personal Data Protection (DPDP) Act 2023, you have the right to request erasure of your personal attendance and academic identifiers. Submitting will purge local records immediately and queue cloud records for permanent deletion within 30 days.';
     dialog.appendChild(desc);
 
-    // Explicit typed confirmation prompt
     const promptLabel = document.createElement('label');
     promptLabel.style.fontSize = '12px';
     promptLabel.style.fontWeight = '600';

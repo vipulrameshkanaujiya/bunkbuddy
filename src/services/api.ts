@@ -1,11 +1,4 @@
-/**
- * BunkBuddy 2.0 — Typed REST API Client
- * 
- * Invariants:
- * - Prefix all public endpoints with /api/v1/ (Decision D23, D27)
- * - Nouns, not verbs
- * - Structured RFC 7807 error format: { error: { code, message, details } }
- */
+
 
 import { Network } from '@capacitor/network';
 import { OfflineAttendanceQueue } from './storage';
@@ -21,9 +14,6 @@ export interface ApiErrorResponse {
 export class ApiService {
   private static BASE_URL = '/api/v1';
 
-  /**
-   * Universal fetch wrapper with timeout and network status inspection
-   */
   static async request<T>(endpoint: string, options: RequestInit = {}): Promise<T> {
     const status = await Network.getStatus();
     if (!status.connected) {

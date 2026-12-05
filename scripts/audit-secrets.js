@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * BunkBuddy 2.0 — Static Secret & Credential Leak Audit (Security Checkpoint 4)
- * 
- * Scans repository source files and git commits for:
- * - Leaked private keys (RSA/EC/OpenSSH)
- * - Hardcoded production API tokens (Google AI, AWS, GitHub, Slack)
- * - Hardcoded plaintext credentials and passwords
- * - Supabase service role secrets
- */
 
 const fs = require('fs');
 const path = require('path');
@@ -43,13 +34,12 @@ function scanDir(dir) {
     } else {
       if (IGNORED_FILES.includes(relPath)) continue;
 
-      // Scan file contents
       try {
         const content = fs.readFileSync(fullPath, 'utf8');
         for (const { name, regex } of SECRET_PATTERNS) {
           const match = content.match(regex);
           if (match) {
-            // Verify if it's just a variable name or comment
+
             console.error(`[SECRET AUDIT ERROR] Potential secret detected (${name}) in ${relPath}: "${match[0].substring(0, 20)}..."`);
             hasError = true;
           }

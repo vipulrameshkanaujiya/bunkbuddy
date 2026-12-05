@@ -1,15 +1,4 @@
-/**
- * BunkBuddy 2.0 — Simulator Screen View
- * 
- * 100% Faithful Duplication of Reference Simulator Screen (home-preview.html)
- * - Companion header with speech bubble & theme quick toggle
- * - Mode segmented control: Vacation Planner vs Quick Bunk
- * - Vacation Planner: saved plans (Diwali, Midterm, Combined), start/end date inputs, preset chips
- * - Quick Bunk: Skip next 2 days button, per-subject theory/practical +/- steppers
- * - Verdict card (SAFE / TIGHT / UNSAFE) with projected attendance, missed classes/hours, buffer
- * - Per-subject projected rings accordion (Anatomy, Physiology, Biochemistry, CFM)
- * - Official timetable statutory disclaimer
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
@@ -77,7 +66,6 @@ export class SimulatorScreenView {
       <!-- 2A. Vacation Planner Card -->
       <section class="sim-card" id="vacationSection">
 
-
         <div class="date-grid">
           <div class="date-field">
             <label for="simStartDate">Start Date</label>
@@ -88,8 +76,6 @@ export class SimulatorScreenView {
             <input type="date" class="date-input" id="simEndDate" value="2026-11-25" />
           </div>
         </div>
-
-
 
         <button type="button" class="btn-sim-action" id="btnRunSim">
           <span>Simulate Leave Impact</span>
@@ -176,8 +162,6 @@ export class SimulatorScreenView {
           </button>
         </div>
       </section>
-
-      
 
       <!-- 4. Per-Subject Projected Rings (Pie Chart Form) -->
       <section class="accordion">
@@ -324,14 +308,12 @@ export class SimulatorScreenView {
         </ul>
       </section>
 
-
-
       <!-- 6. Official Timetable Disclaimer -->`;
     this.bindEvents();
   }
 
   private bindEvents(): void {
-    // Companion click toggle
+
     const compWrap = this.container.querySelector('.companion-wrap');
     const compBubble = this.container.querySelector('#simCompanionBubble');
     const compImg = this.container.querySelector('#simCompanionImg');
@@ -346,7 +328,6 @@ export class SimulatorScreenView {
       });
     }
 
-    // Quick theme toggle
     const themeBtn = this.container.querySelector('#simQuickThemeBtn');
     if (themeBtn) {
       themeBtn.addEventListener('click', () => {
@@ -357,7 +338,6 @@ export class SimulatorScreenView {
       });
     }
 
-    // Top Mode Segmented Control: Vacation vs Quick Bunk
     const modeVacationBtn = this.container.querySelector('#modeVacationBtn');
     const modeQuickBtn = this.container.querySelector('#modeQuickBtn');
     const vacationSection = this.container.querySelector('#vacationSection');
@@ -385,7 +365,6 @@ export class SimulatorScreenView {
       });
     }
 
-    // Vacation Planner Inputs & Saved Plans
     const plan1Btn = this.container.querySelector('#plan1Btn');
     const plan2Btn = this.container.querySelector('#plan2Btn');
     const planCombinedBtn = this.container.querySelector('#planCombinedBtn');
@@ -415,7 +394,6 @@ export class SimulatorScreenView {
     if (plan2Btn) plan2Btn.addEventListener('click', () => setActivePlan('plan2'));
     if (planCombinedBtn) planCombinedBtn.addEventListener('click', () => setActivePlan('combined'));
 
-    // Preset chips
     this.container.querySelectorAll('.chip-btn[data-preset]').forEach((btn) => {
       btn.addEventListener('click', () => {
         HapticsService.light();
@@ -436,7 +414,6 @@ export class SimulatorScreenView {
       });
     });
 
-    // Run Vacation Sim Button
     const btnRunSim = this.container.querySelector('#btnRunSim');
     if (btnRunSim) {
       btnRunSim.addEventListener('click', () => {
@@ -445,7 +422,6 @@ export class SimulatorScreenView {
       });
     }
 
-    // Quick Bunk: Skip Next 2 Days button
     const btnBunk2Days = this.container.querySelector('#btnBunk2Days');
     if (btnBunk2Days) {
       btnBunk2Days.addEventListener('click', () => {

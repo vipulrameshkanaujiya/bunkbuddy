@@ -1,12 +1,4 @@
-/**
- * BunkBuddy 2.0 — Attendance State Store (Zustand)
- * 
- * Preserves the 1.0 Optimistic Attendance Guard:
- * - Local state updates instantly on tap
- * - lastLocalChangeRef guard ignores prop sync within 5000ms
- * - Deferred background refresh of 3000ms
- * - Temporal cutoff partitioning (Decision D45)
- */
+
 
 import { createStore } from 'zustand/vanilla';
 
@@ -40,7 +32,6 @@ interface AttendanceState {
   autoPresentEnabled: boolean;
   selectedAttendanceTab: 'all' | 'primary' | 'supplementary';
 
-  // Actions
   setRecord: (subjectId: string, record: SubjectAttendanceRecord) => void;
   recordLocalChange: () => void;
   setAutoPresent: (enabled: boolean) => void;
@@ -51,7 +42,6 @@ interface AttendanceState {
   markAttendance: (classId: string, dateStr: string, status: 'present' | 'absent') => boolean;
 }
 
-// Canonical Preclinical Initial Roster (1st Prof AIIMS Patna)
 export const INITIAL_ATTENDANCE_RECORDS: Record<string, SubjectAttendanceRecord> = {
   ANAT: {
     subjectId: 'sub_anat_01',
@@ -83,7 +73,7 @@ export const INITIAL_ATTENDANCE_RECORDS: Record<string, SubjectAttendanceRecord>
     subjectName: 'Biochemistry',
     tier: 'PRIMARY',
     theoryAttended: 18,
-    theoryTotal: 25, // 72.0% (Below NMC line)
+    theoryTotal: 25,
     practicalAttended: 17,
     practicalTotal: 22,
     canSkipTheory: 0,
@@ -126,7 +116,7 @@ export const attendanceStore = createStore<AttendanceState>((set, get) => ({
       status: 'pending',
     },
   ],
-  pendingVerificationsCount: 1, // October Baseline ready to verify
+  pendingVerificationsCount: 1,
   lastLocalChangeTimestamp: 0,
   autoPresentEnabled: true,
   selectedAttendanceTab: 'all',

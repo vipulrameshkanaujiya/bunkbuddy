@@ -1,16 +1,4 @@
-/**
- * BunkBuddy 2.0 — Profile & Settings Screen View
- * 
- * 100% Faithful Duplication of Reference Profile Screen (home-preview.html)
- * - Companion header with speech bubble & theme quick toggle
- * - Student profile identity card (Vipul, Roll 24082, 1st Proff, fixed Gmail ID)
- * - Interactive edit profile drawer (Name, Photo upload, Cancel, Save)
- * - Preferences: Notifications Apple switch (51x31px), Appearance (System/Light/Dark),
- *   Clock format (12h/24h), Birthday broadcast Apple switch (51x31px), Auto-present Apple switch
- * - Support: Help center link, Community donation card (UPI vipul@oksbi), Student feedback form
- * - Admin Access Portal link to Staff Admin Console
- * - Local offline cache purge & DPDP Act 2023 Account & Data Erasure modal
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { StorageService } from '../../services/storage';
@@ -98,7 +86,7 @@ export class ProfileScreenView {
             <span>Edit Profile</span>
             <!-- Redundant top Cancel removed in favor of bottom action row Cancel -->
           </div>
-          
+
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
             <div style="position:relative;">
               <div class="profile-avatar" id="editAvatarPreview" style="width:52px;height:52px;border-radius:999px;overflow:hidden;border:2px solid var(--border);cursor:pointer;" title="Tap to choose photo">
@@ -318,7 +306,7 @@ export class ProfileScreenView {
   }
 
   private bindEvents(): void {
-    // Companion click toggle
+
     const compWrap = this.container.querySelector('.companion-wrap');
     const compBubble = this.container.querySelector('#profileCompanionBubble');
     const compImg = this.container.querySelector('#profileCompanionImg');
@@ -333,7 +321,6 @@ export class ProfileScreenView {
       });
     }
 
-    // Quick theme toggle
     const themeBtn = this.container.querySelector('#profQuickThemeBtn');
     if (themeBtn) {
       themeBtn.addEventListener('click', () => {
@@ -344,7 +331,6 @@ export class ProfileScreenView {
       });
     }
 
-    // Edit Profile Drawer Toggle
     const btnEditProfile = this.container.querySelector('#btnUploadPhoto');
     const editSection = this.container.querySelector('#editProfileSection');
     const btnCancelEdit = this.container.querySelector('#btnCancelEditProfileBottom');
@@ -373,7 +359,6 @@ export class ProfileScreenView {
       });
     }
 
-    // Photo file input
     const avatarInput = this.container.querySelector('#avatarFileInput') as HTMLInputElement;
     const btnChoosePhoto = this.container.querySelector('#btnChoosePhotoFromEdit');
     const editAvatarPreview = this.container.querySelector('#editAvatarPreview');
@@ -404,7 +389,6 @@ export class ProfileScreenView {
       });
     }
 
-    // 1. Preferences: Notifications Apple Switch
     const notifSwitch = this.container.querySelector('#profNotifToggleSwitch');
     if (notifSwitch) {
       notifSwitch.addEventListener('click', () => {
@@ -416,7 +400,6 @@ export class ProfileScreenView {
       });
     }
 
-    // 2. Preferences: Appearance Theme Segmented Control
     const themeBtns = this.container.querySelectorAll('#themeGroup .theme-opt-btn');
     themeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -433,7 +416,6 @@ export class ProfileScreenView {
       });
     });
 
-    // 3. Preferences: Time Format Segmented Control
     const timeBtns = this.container.querySelectorAll('#timeFormatGroup .theme-opt-btn');
     timeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -449,7 +431,6 @@ export class ProfileScreenView {
       });
     });
 
-    // 4. Preferences: Birthday Broadcast Apple Switch
     const bdaySwitch = this.container.querySelector('#profBdayBroadcastSwitch');
     const bdayModal = document.getElementById('bdayModal');
     if (bdaySwitch) {
@@ -464,7 +445,6 @@ export class ProfileScreenView {
       });
     }
 
-    // 5. Preferences: Auto-Present Apple Switch
     const autoSwitch = this.container.querySelector('#profAutoPresentSwitch');
     if (autoSwitch) {
       autoSwitch.addEventListener('click', () => {
@@ -475,7 +455,6 @@ export class ProfileScreenView {
       });
     }
 
-    // Support: Help modal trigger
     const linkHelp = this.container.querySelector('#linkOpenHelpModal');
     const helpModal = document.getElementById('helpModal');
     if (linkHelp && helpModal) {
@@ -485,7 +464,6 @@ export class ProfileScreenView {
       });
     }
 
-    // Support: Admin Access Portal trigger
     const adminLink = this.container.querySelector('#adminConsoleLink') ||
       this.container.querySelector('#linkOpenAdminConsole') ||
       this.container.querySelector('.admin-portal-card');
@@ -498,7 +476,6 @@ export class ProfileScreenView {
       });
     }
 
-    // Support: Student Feedback Form
     const feedbackForm = this.container.querySelector('#feedbackForm');
     if (feedbackForm) {
       feedbackForm.addEventListener('submit', (e) => {
@@ -516,7 +493,6 @@ export class ProfileScreenView {
       });
     }
 
-    // Destructive: Purge Local Cache Button
     const btnPurgeCache = this.container.querySelector('#btnPurgeLocalCache');
     if (btnPurgeCache) {
       btnPurgeCache.addEventListener('click', async () => {
@@ -529,7 +505,6 @@ export class ProfileScreenView {
       });
     }
 
-    // Destructive: Delete Account Modal Trigger
     const btnOpenDelete = this.container.querySelector('#btnOpenDeleteModal');
     const deleteModal = document.getElementById('deleteModal');
     if (btnOpenDelete && deleteModal) {

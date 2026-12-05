@@ -1,12 +1,4 @@
-/**
- * BunkBuddy 2.0 — Theme Picker Component
- * 
- * Features:
- * - Segmented selection: System, Light, Dark
- * - Native View Transitions API circular ripple transition
- * - Persists theme preference via StorageService
- * - Clean event listener management
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { StorageService } from '../../services/storage';
@@ -62,7 +54,6 @@ export class ThemePicker {
     head.appendChild(title);
     card.appendChild(head);
 
-    // Segmented theme control
     const seg = document.createElement('div');
     seg.className = 'glass-segmented';
     seg.style.display = 'grid';

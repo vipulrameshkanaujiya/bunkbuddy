@@ -1,11 +1,4 @@
-/**
- * BunkBuddy 2.0 — Immutable Administrative Audit Logger
- * 
- * Enforces Security Checkpoint 3:
- * - Immutable audit trail for all attendance adjustments, dispute resolutions, and batch transfers
- * - Adheres to National Medical Commission (NMC) 5-year retention requirements
- * - Tamper-evident cryptographic log chaining
- */
+
 
 export interface AuditLogEntry {
   id: string;
@@ -26,9 +19,6 @@ export class AuditLogger {
   private logStore: AuditLogEntry[] = [];
   private lastHash: string = 'GENESIS_BLOCK_NMC_AIIMS_2026';
 
-  /**
-   * Appends an immutable audit log entry with tamper-evident SHA-256 chaining.
-   */
   public async logAction(entry: {
     adminId: string;
     action: AuditLogEntry['action'];

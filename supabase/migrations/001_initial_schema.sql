@@ -1,9 +1,5 @@
--- ============================================================================
--- BunkBuddy 2.0 — Migration 001: Foundation Tenancy, Identity & Governance
--- Compliant with: DPDP Act 2023, Postgres 16, Decisions D11, D16, D20, D25
--- ============================================================================
 
--- 1. Institutions
+
 CREATE TABLE IF NOT EXISTS institutions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   slug TEXT UNIQUE NOT NULL,
@@ -13,7 +9,6 @@ CREATE TABLE IF NOT EXISTS institutions (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- 2. Batches (Cohorts)
 CREATE TABLE IF NOT EXISTS batches (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   institution_id UUID NOT NULL REFERENCES institutions(id) ON DELETE CASCADE,
@@ -28,7 +23,6 @@ CREATE TABLE IF NOT EXISTS batches (
   UNIQUE (institution_id, label)
 );
 
--- 3. Practical Groups
 CREATE TABLE IF NOT EXISTS practical_groups (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   batch_id UUID NOT NULL REFERENCES batches(id) ON DELETE CASCADE,
@@ -40,7 +34,6 @@ CREATE TABLE IF NOT EXISTS practical_groups (
   CHECK (roll_from <= roll_to)
 );
 
--- 4. Users Profile
 CREATE TABLE IF NOT EXISTS users (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   auth_uid UUID UNIQUE NOT NULL,
@@ -59,7 +52,6 @@ CREATE TABLE IF NOT EXISTS users (
   CHECK (roll_number IS NULL OR roll_number ~ '^[0-9]{5}$')
 );
 
--- 5. User Consents (DPDP Act 2023 Section 6)
 CREATE TABLE IF NOT EXISTS user_consents (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -70,7 +62,6 @@ CREATE TABLE IF NOT EXISTS user_consents (
   UNIQUE (user_id, policy_version, purpose)
 );
 
--- 6. Deletion Requests (DPDP Act 2023 Section 12 Right to Erasure)
 CREATE TABLE IF NOT EXISTS deletion_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,

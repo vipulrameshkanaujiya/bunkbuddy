@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Verdict Card Component
- * 
- * Features:
- * - Displays simulation verdict: SAFE, TIGHT, or UNSAFE
- * - Explicit blocker subject naming (e.g., Forensic Medicine Practical drops below 80%)
- * - Strictly Apple Monochrome HIG compliant (no unformatted colored badges)
- * - Safe DOM construction (zero unsanitized dynamic innerHTML)
- * - Memory leak free teardown
- */
+
 
 export type VerdictStatus = 'SAFE' | 'TIGHT' | 'UNSAFE';
 

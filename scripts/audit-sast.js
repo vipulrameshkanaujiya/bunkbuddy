@@ -1,15 +1,4 @@
 #!/usr/bin/env node
-/**
- * BunkBuddy 2.0 — Static Application Security Testing (SAST) Scanner
- * 
- * Scans application source code (src/ and lib/) for:
- * - OWASP Top 10 vulnerabilities
- * - Dangerous dynamic evaluation (eval, Function constructor)
- * - Insecure DOM sinks (document.write, unsanitized outerHTML)
- * - Prototype pollution vectors (__proto__)
- * - Raw token storage in localStorage (Insecure Client Storage)
- * - Unparameterized SQL concatenations
- */
 
 const fs = require('fs');
 const path = require('path');

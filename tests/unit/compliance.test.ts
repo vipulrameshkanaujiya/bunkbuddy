@@ -10,7 +10,7 @@ describe('NMC Compliance Engine', () => {
   });
 
   it('should mark student eligible when Theory >= 75% and Practical >= 80%', () => {
-    // Theory: 76.0%, Practical: 80.0%
+
     const result = evaluateNMCEligibility(
       { attended: 76, total: 100 },
       { attended: 80, total: 100 }
@@ -35,7 +35,7 @@ describe('NMC Compliance Engine', () => {
   it('should debar student if Practical drops below 80% even if Theory is 90%', () => {
     const result = evaluateNMCEligibility(
       { attended: 90, total: 100 },
-      { attended: 15, total: 20 } // 75% in practical (< 80%)
+      { attended: 15, total: 20 }
     );
     expect(result.overallEligible).toBe(false);
     expect(result.theoryEligible).toBe(true);

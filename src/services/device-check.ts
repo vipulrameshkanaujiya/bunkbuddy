@@ -1,12 +1,4 @@
-/**
- * BunkBuddy 2.0 — Device Integrity & Anti-Tamper Security Service (Phase 4.3)
- * 
- * Hardware & Runtime Defensive Checks:
- * - Root / Jailbreak path & signature detection
- * - Dynamic instrumentation & Frida hook detection
- * - Debugger attachment timing detection
- * - Ephemeral in-memory secure token management with zeroization (Memory Hygiene)
- */
+
 
 export interface IntegrityCheckResult {
   isCompromised: boolean;
@@ -18,7 +10,6 @@ export interface IntegrityCheckResult {
   timestamp: number;
 }
 
-// Known Root / Jailbreak marker artifacts
 const ROOT_INDICATORS = [
   '/system/app/Superuser.apk',
   '/sbin/su',
@@ -36,7 +27,6 @@ const ROOT_INDICATORS = [
   '/etc/apt',
 ];
 
-// In-Memory Ephemeral Token Store with Zeroization capability
 export class SecureTokenVault {
   private static instance: SecureTokenVault | null = null;
   private tokenBuffer: string | null = null;
@@ -51,19 +41,12 @@ export class SecureTokenVault {
     return SecureTokenVault.instance;
   }
 
-  /**
-   * Stores an access token strictly in process memory.
-   * Never persisted to LocalStorage, SessionStorage, or IndexedDB.
-   */
   public setAccessToken(token: string, expiresInMs: number = 15 * 60 * 1000): void {
     this.wipe();
     this.tokenBuffer = token;
     this.expiresAt = Date.now() + expiresInMs;
   }
 
-  /**
-   * Retrieves active access token if not expired.
-   */
   public getAccessToken(): string | null {
     if (!this.tokenBuffer) return null;
     if (Date.now() > this.expiresAt) {
@@ -73,15 +56,12 @@ export class SecureTokenVault {
     return this.tokenBuffer;
   }
 
-  /**
-   * Memory Hygiene: Zeroes out in-memory token buffer and cleans references.
-   */
   public wipe(): void {
     if (this.tokenBuffer) {
-      // Overwrite token characters with zero mask before releasing reference
+
       const len = this.tokenBuffer.length;
       const mask = '\x00'.repeat(len);
-      // Masking attempt in JS runtime
+
       this.tokenBuffer = mask;
       this.tokenBuffer = null;
     }
@@ -90,22 +70,18 @@ export class SecureTokenVault {
 }
 
 export class DeviceIntegrityService {
-  /**
-   * Checks whether the runtime environment shows indicators of root/jailbreak.
-   */
+
   public static checkRootIndicators(): { detected: boolean; indicators: string[] } {
     const indicators: string[] = [];
 
-    // Environment inspection (Node / Native Bridge / Global object)
     if (typeof navigator !== 'undefined') {
       const userAgent = navigator.userAgent || '';
-      // Build tag indicators
+
       if (userAgent.includes('test-keys') || userAgent.includes('eng-build')) {
         indicators.push('Custom/Eng build tags detected in userAgent');
       }
     }
 
-    // Process or filesystem inspection if exposed in hybrid/bridge environments
     if (typeof process !== 'undefined' && process.env) {
       const pathEnv = process.env.PATH || '';
       for (const indicator of ROOT_INDICATORS) {

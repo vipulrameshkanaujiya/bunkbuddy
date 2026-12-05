@@ -1,9 +1,18 @@
-/**
- * BunkBuddy 2.0 — Supabase Client Initializer
- * Automatically connects to Supabase if environment variables are provided.
- */
 
-import { supabase, resolveUserAccessFromDatabase, fetchStudentAttendanceFromDatabase, signInWithGoogle, signOutUser, isSupabaseConfigured } from './lib/supabase';
+
+import {
+  supabase,
+  resolveUserAccessFromDatabase,
+  fetchStudentAttendanceFromDatabase,
+  fetchUserProfileFromDatabase,
+  upsertUserOnboardingToDatabase,
+  publishAttendanceToDatabase,
+  fetchCohortStudentsFromDatabase,
+  updateStudentProfileByAdmin,
+  signInWithGoogle,
+  signOutUser,
+  isSupabaseConfigured,
+} from './lib/supabase';
 
 function dispatchAuthSession(session: any) {
   if (!session?.user) return;
@@ -15,11 +24,15 @@ function dispatchAuthSession(session: any) {
   }
 }
 
-// Expose onto window for browser runtime and index.html integration
 (window as any).bunkbuddySupabase = {
   supabase,
   resolveUserAccessFromDatabase,
   fetchStudentAttendanceFromDatabase,
+  fetchUserProfileFromDatabase,
+  upsertUserOnboardingToDatabase,
+  publishAttendanceToDatabase,
+  fetchCohortStudentsFromDatabase,
+  updateStudentProfileByAdmin,
   signInWithGoogle,
   signOutUser,
   isConfigured: isSupabaseConfigured,
@@ -30,7 +43,6 @@ if (supabase) {
   (window as any).supabase = supabase;
   console.log('[Supabase] Initialized successfully with client.');
 
-  // Immediately check existing session from local storage or URL tokens
   supabase.auth.getSession().then(({ data: { session } }) => {
     if (session?.user) {
       console.log('[Supabase Existing Session]:', session.user.email);
@@ -38,7 +50,6 @@ if (supabase) {
     }
   });
 
-  // Listen for OAuth redirect callbacks
   supabase.auth.onAuthStateChange(async (event, session) => {
     console.log('[Supabase Auth Event]:', event, session?.user?.email);
     if (session?.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')) {

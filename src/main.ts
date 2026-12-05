@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Main Mobile Application Orchestrator
- * 
- * Features:
- * - Bootstraps Apple HIG Monochrome styling and Liquid Glass physics
- * - Orchestrates 5 dynamic tabs (Home, Schedule, Attendance, Simulator, Profile) + Admin Console
- * - Mounts modular components with strict lifecycle management
- * - Reactive Zustand store bindings (authStore, attendanceStore, scheduleStore)
- * - Safe DOM manipulation (zero unsanitized dynamic innerHTML)
- */
+
 
 import './styles/variables.css';
 import './styles/liquid-glass.css';
@@ -57,7 +48,6 @@ export class AppOrchestrator {
   private currentTab: TabKey | 'admin' = 'home';
   private navbar: LiquidGlassNavbar | null = null;
 
-  // Component instances for lifecycle management
   private homeCompanion: CompanionAvatar | null = null;
   private homeStreak: StreakMatrix | null = null;
   private homeAutoPresent: AutoPresentToggle | null = null;
@@ -84,14 +74,12 @@ export class AppOrchestrator {
   private adminCloner: ScheduleCloner | null = null;
   private adminExchanger: BatchExchanger | null = null;
 
-  // Dedicated 100% Faithful Screen Views & Modals
   private scheduleView: ScheduleScreenView | null = null;
   private attendanceView: AttendanceScreenView | null = null;
   private simulatorView: SimulatorScreenView | null = null;
   private profileView: ProfileScreenView | null = null;
   private commonModals: CommonModalsView | null = null;
 
-  // Screen containers
   private screenContainers: Map<string, HTMLElement> = new Map();
 
   constructor(appRoot: HTMLElement) {
@@ -99,7 +87,7 @@ export class AppOrchestrator {
   }
 
   public async init(): Promise<void> {
-    // 1. Initialize persistent theme
+
     const savedTheme = await StorageService.getPreference<'system' | 'light' | 'dark'>('theme');
     if (savedTheme) {
       if (savedTheme === 'system') {
@@ -110,10 +98,8 @@ export class AppOrchestrator {
       }
     }
 
-    // 2. Build DOM shell
     this.buildShell();
 
-    // 3. Mount navbar
     const navContainer = document.getElementById('navDock');
     if (navContainer) {
       this.navbar = new LiquidGlassNavbar(navContainer, (tab) => {
@@ -123,7 +109,6 @@ export class AppOrchestrator {
       this.navbar.render(pendingCount);
     }
 
-    // 4. Subscribe to state updates
     attendanceStore.subscribe((state) => {
       const pending = state.pendingVerifications.filter((v) => v.status === 'pending').length;
       if (this.navbar) {
@@ -131,7 +116,6 @@ export class AppOrchestrator {
       }
     });
 
-    // 5. Initial screen render
     this.switchTab('home');
   }
 
@@ -141,9 +125,8 @@ export class AppOrchestrator {
     const phone = document.createElement('div');
     phone.className = 'phone';
     phone.style.position = 'relative';
-    phone.style.paddingBottom = '88px'; // Bottom floating dock spacing
+    phone.style.paddingBottom = '88px';
 
-    // Screen containers
     const tabs: (TabKey | 'admin')[] = ['home', 'schedule', 'attendance', 'simulator', 'profile', 'admin'];
     for (const tab of tabs) {
       const screen = document.createElement('main');

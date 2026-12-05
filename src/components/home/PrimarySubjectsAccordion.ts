@@ -1,18 +1,9 @@
-/**
- * BunkBuddy 2.0 — Primary Subjects Accordion Component
- * 
- * Features:
- * - Collapsible accordion on Home tab displaying Preclinical Primary Subjects
- * - Displays Theory & Practical attendance rings for Anatomy, Physiology, Biochemistry
- * - Connects to attendanceStore.records
- * - Apple HIG Monochrome circular progress geometry
- * - Clean lifecycle teardown
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { attendanceStore, SubjectAttendanceRecord } from '../../store/attendanceStore';
 
-const RING_CIRCUMFERENCE = 122.52; // 2 * Math.PI * 19.5
+const RING_CIRCUMFERENCE = 122.52;
 
 export class PrimarySubjectsAccordion {
   private container: HTMLElement;
@@ -35,7 +26,6 @@ export class PrimarySubjectsAccordion {
     section.className = 'accordion';
     this.rootElement = section;
 
-    // Trigger button
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'accordion-trigger';
@@ -52,7 +42,6 @@ export class PrimarySubjectsAccordion {
     trigger.appendChild(chevron);
     section.appendChild(trigger);
 
-    // List
     const list = document.createElement('ul');
     list.className = `subject-list ${this.isExpanded ? '' : 'hidden'}`;
     this.listElement = list;

@@ -1,9 +1,4 @@
 #!/usr/bin/env node
-/**
- * CI Check: Import Boundary Lint (D27)
- * Blocks lib/attendance/engine.ts from being imported into any file under components/
- * Enforces server-only calculation invariants.
- */
 
 const fs = require('fs');
 const path = require('path');

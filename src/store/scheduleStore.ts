@@ -1,8 +1,4 @@
-/**
- * BunkBuddy 2.0 — Schedule State Store (Zustand)
- * 
- * Manages daily classes, week auto-centering, and calendar navigation.
- */
+
 
 import { createStore } from 'zustand/vanilla';
 
@@ -12,8 +8,8 @@ export interface ClassSession {
   subjectName: string;
   topic: string;
   classType: 'Lecture' | 'SDL' | 'Integration' | 'Tutorial' | 'Practical' | 'Clinical Posting';
-  startTime: string; // 12-hour format e.g. "8:00 AM"
-  endTime: string;   // e.g. "9:00 AM"
+  startTime: string;
+  endTime: string;
   room: string;
   faculty: string;
   status: 'SCHEDULED' | 'CANCELLED' | 'PREDICTED';
@@ -21,12 +17,11 @@ export interface ClassSession {
 }
 
 interface ScheduleState {
-  selectedDate: string; // ISO date string "YYYY-MM-DD"
+  selectedDate: string;
   calendarMode: 'week' | 'month';
   searchQuery: string;
   classes: ClassSession[];
 
-  // Actions
   setSelectedDate: (date: string) => void;
   setCalendarMode: (mode: 'week' | 'month') => void;
   setSearchQuery: (query: string) => void;

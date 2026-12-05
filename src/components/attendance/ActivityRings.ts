@@ -1,15 +1,4 @@
-/**
- * BunkBuddy 2.0 — Activity Rings Component
- * 
- * Features:
- * - Concentric dual SVG activity rings:
- *   - Outer ring: Theory attendance track (NMC statutory: 75%, target: ATTENDANCE_TARGET)
- *   - Inner ring: Practical & Clinical Posting track (NMC statutory: 80%)
- * - Settled baseline and post-cutoff attendance counts
- * - Tabular numbers with zero unsanitized innerHTML
- * - Interactive eligibility popover
- * - Full memory cleanup on destroy
- */
+
 
 import { ATTENDANCE_TARGET, NMC_THEORY_STATUTORY, NMC_PRACTICAL_STATUTORY } from '../../../lib/attendance/config';
 import { HapticsService } from '../../services/haptics';
@@ -52,7 +41,6 @@ export class ActivityRings {
     card.style.gap = '14px';
     this.rootElement = card;
 
-    // Head
     const head = document.createElement('div');
     head.style.display = 'flex';
     head.style.alignItems = 'center';

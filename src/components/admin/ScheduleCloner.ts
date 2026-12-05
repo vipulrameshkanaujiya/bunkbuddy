@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Schedule Cloner Component
- * 
- * Features:
- * - Replicates timetable schedules across academic calendar weeks
- * - Source and Destination week pickers
- * - Timetable collision & conflict detection
- * - Apple HIG Monochrome confirmation dialogue
- * - Safe lifecycle teardown
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
@@ -52,7 +43,6 @@ export class ScheduleCloner {
     dialog.style.flexDirection = 'column';
     dialog.style.gap = '14px';
 
-    // Header
     const head = document.createElement('div');
     head.style.display = 'flex';
     head.style.justifyContent = 'space-between';
@@ -87,7 +77,6 @@ export class ScheduleCloner {
       'Duplicate an entire recurring weekly timetable structure to target future weeks with collision detection.';
     dialog.appendChild(desc);
 
-    // Source Week Selector
     const sourceWrap = document.createElement('div');
     sourceWrap.style.display = 'flex';
     sourceWrap.style.flexDirection = 'column';

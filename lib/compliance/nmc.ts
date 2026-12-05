@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — National Medical Commission (NMC) Compliance Engine
- * 
- * Statutory Baselines:
- * - NMC Guidelines 2023 (Competency-Based Medical Education - CBME)
- * - Theory Minimum: 75%
- * - Practical / Clinical Postings Minimum: 80%
- * - Separate evaluation: Deficit in either track triggers university exam debarment.
- * - Audit retention: 5 years minimum for institutional verification.
- */
+
 
 import { NMC_THEORY_STATUTORY, NMC_PRACTICAL_STATUTORY, ATTENDANCE_TARGET } from '../attendance/config';
 
@@ -24,22 +15,16 @@ export interface NMCEligibilityResult {
   overallEligible: boolean;
   theoryPercentage: number;
   practicalPercentage: number;
-  theoryTargetMet: boolean;   // Evaluated against ATTENDANCE_TARGET (0.76)
-  practicalTargetMet: boolean;// Evaluated against NMC_PRACTICAL_STATUTORY (0.80)
+  theoryTargetMet: boolean;
+  practicalTargetMet: boolean;
   verdict: 'ELIGIBLE' | 'DEBARRED_THEORY' | 'DEBARRED_PRACTICAL' | 'DEBARRED_BOTH';
 }
 
-/**
- * Calculates percentage rounded to 1 decimal place with zero-total guard.
- */
 export function calculateTrackPercentage(track: TrackAttendance): number {
   if (!track || track.total <= 0) return 100.0;
   return Math.round((track.attended / track.total) * 1000) / 10;
 }
 
-/**
- * Evaluates a student's subject track records against NMC 2023 regulations.
- */
 export function evaluateNMCEligibility(
   theory: TrackAttendance,
   practical: TrackAttendance

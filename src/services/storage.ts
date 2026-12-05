@@ -1,10 +1,4 @@
-/**
- * BunkBuddy 2.0 — Storage Service & Offline Attendance Queue (Decision D28)
- * 
- * Uses @capacitor/preferences for non-sensitive device preferences.
- * Uses IndexedDB exclusively for the pending attendance tap queue.
- * Invariant Rule: No user PII, tokens, or raw attendance percentages stored here.
- */
+
 
 import { Preferences } from '@capacitor/preferences';
 
@@ -18,9 +12,7 @@ export interface PendingAttendanceMutation {
 const PREF_PREFIX = 'bb_pref_';
 
 export class StorageService {
-  /**
-   * Retrieves a non-sensitive device preference string.
-   */
+
   static async get(key: string): Promise<string | null> {
     try {
       const { value } = await Preferences.get({ key: `${PREF_PREFIX}${key}` });

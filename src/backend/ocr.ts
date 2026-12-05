@@ -1,12 +1,4 @@
-/**
- * BunkBuddy 2.0 — Multimodal Gemini Flash OCR Microservice
- * 
- * Compliant with:
- * - Section 3.3 Multimodal Gemini Flash OCR Microservice
- * - Strict schema validation with Zod (OcrResultPayloadSchema)
- * - 10MB payload size restriction (Security Checkpoint 3)
- * - Graceful fallback parser for offline/test environments
- */
+
 
 import { GoogleGenAI } from '@google/genai';
 import {
@@ -41,12 +33,9 @@ export class GeminiOcrService {
     if (key) {
       this.client = new GoogleGenAI({ apiKey: key });
     }
-    this.modelName = options?.modelName || 'gemini-2.0-flash';
+    this.modelName = options?.modelName || 'gemini-3.5-flash-lite';
   }
 
-  /**
-   * Processes an uploaded attendance document (PDF/Image) using Gemini Flash Vision.
-   */
   public async parseAttendanceDocument(request: {
     fileBase64: string;
     mimeType: (typeof ALLOWED_OCR_MIME_TYPES)[number];
@@ -54,7 +43,7 @@ export class GeminiOcrService {
     mode: 'attendance' | 'schedule';
     batchLabel: string;
   }) {
-    // 1. Strict Request Validation
+
     const validated = OcrUploadRequestSchema.parse(request);
 
     if (validated.fileSizeBytes > MAX_FILE_SIZE_BYTES) {
@@ -63,7 +52,6 @@ export class GeminiOcrService {
       throw err;
     }
 
-    // 2. If Gemini Client is configured, call official Google Gen AI SDK
     if (this.client) {
       try {
         const response = await this.client.models.generateContent({
@@ -85,18 +73,16 @@ export class GeminiOcrService {
         });
 
         const textOutput = response.text || '';
-        // Clean markdown backticks if returned
+
         const cleanedJson = textOutput.replace(/```json/g, '').replace(/```/g, '').trim();
         const parsed = JSON.parse(cleanedJson);
 
-        // Validate LLM output against Zod schema
         return OcrResultPayloadSchema.parse(parsed);
       } catch (e: any) {
         console.warn('Gemini OCR API call error, falling back to deterministic baseline:', e.message);
       }
     }
 
-    // 3. Deterministic Staging Baseline (for tests, dev & offline mock environments)
     return this.generateDeterministicResult(validated.batchLabel);
   }
 

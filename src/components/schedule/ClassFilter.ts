@@ -1,11 +1,4 @@
-/**
- * BunkBuddy 2.0 — Class Filter Component
- * 
- * Features:
- * - Search input for topic, faculty, subject code with length clamping & sanitization
- * - Segmented filter control: All, Lectures, Practicals, Seminars
- * - Clean event listener management
- */
+
 
 import DOMPurify from 'dompurify';
 import { HapticsService } from '../../services/haptics';
@@ -46,7 +39,6 @@ export class ClassFilter {
     root.style.marginBottom = '14px';
     this.rootElement = root;
 
-    // Search Input Field
     const inputWrap = document.createElement('div');
     inputWrap.style.position = 'relative';
     inputWrap.style.display = 'flex';
@@ -55,7 +47,7 @@ export class ClassFilter {
     const input = document.createElement('input');
     input.type = 'text';
     input.placeholder = 'Search topic or faculty...';
-    input.maxLength = 50; // Strict length clamping
+    input.maxLength = 50;
     input.className = 'filter-input';
     input.style.width = '100%';
     input.style.minHeight = '44px';
@@ -81,7 +73,6 @@ export class ClassFilter {
     inputWrap.appendChild(input);
     root.appendChild(inputWrap);
 
-    // Segmented Type Filter Control
     const segGroup = document.createElement('div');
     segGroup.className = 'glass-segmented';
     segGroup.style.display = 'flex';

@@ -1,32 +1,26 @@
-/* ==========================================================================
-   BunkBuddy 2.0 — Apple Monochrome Design Tokens (variables.css)
-   Enforces HIG standards, Zero Blue, Zero Orange badges, Zero Red badges
-   ========================================================================== */
+
 
 :root {
-  /* Surface & Background */
-  --bg: #F5F5F7;                          /* Apple --sk-fill-tertiary */
-  --bg-secondary: #FAFAFC;                /* Secondary surface */
-  --card: #FFFFFF;                        /* Inset card surface */
+
+  --bg: #F5F5F7;
+  --bg-secondary: #FAFAFC;
+  --card: #FFFFFF;
   --card-glass: rgba(255, 255, 255, 0.80);
   --chrome-glass: rgba(250, 250, 252, 0.85);
   --surface-subtle: rgba(0, 0, 0, 0.04);
   --bg-hover: rgba(0, 0, 0, 0.03);
 
-  /* Typography & Neutral Content */
-  --text: #1D1D1F;                        /* Apple primary text */
+  --text: #1D1D1F;
   --text-secondary: rgba(0, 0, 0, 0.72);
   --muted: rgba(0, 0, 0, 0.56);
   --muted-glyph: #86868B;
   --border: rgba(0, 0, 0, 0.08);
   --border-strong: rgba(0, 0, 0, 0.16);
 
-  /* Tab Bar & Navigation (D108: Monochrome Accordance) */
-  --tab-active-color: #000000;            /* Pure black active state in light mode */
+  --tab-active-color: #000000;
   --notif-badge-bg: #000000;
   --notif-badge-fg: #FFFFFF;
 
-  /* Semantic Health & Status */
   --green: #008009;
   --green-fill: #03A10E;
   --green-fg: #FFFFFF;
@@ -35,12 +29,10 @@
   --ring-track: rgba(0, 0, 0, 0.08);
   --backdrop: rgba(0, 0, 0, 0.48);
 
-  /* Calendar Active Capsule */
   --cal-selected-bg: #FFFFFF;
   --cal-selected-border: rgba(0, 0, 0, 0.14);
   --cal-selected-shadow: 0 4px 14px rgba(0, 0, 0, 0.12), 0 1px 3px rgba(0, 0, 0, 0.08);
 
-  /* Corner Radii */
   --radius-xs: 8px;
   --radius-sm: 11px;
   --radius: 14px;
@@ -49,7 +41,6 @@
   --radius-pill: 980px;
   --radius-full: 9999px;
 
-  /* Motion & Physical Springs */
   --duration-fast: 0.1s;
   --duration-snappy: 0.24s;
   --duration-normal: 0.32s;
@@ -57,13 +48,12 @@
   --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-spring-bounce: cubic-bezier(0.34, 1.25, 0.64, 1);
 
-  /* Font Stacks */
   --font-sans: "SF Pro Text", "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
 }
 
 html[data-theme="dark"] {
-  --bg: #000000;                          /* OLED true black */
+  --bg: #000000;
   --bg-secondary: #161617;
   --card: #1D1D1F;
   --card-glass: rgba(29, 29, 31, 0.85);
@@ -78,7 +68,7 @@ html[data-theme="dark"] {
   --border: rgba(255, 255, 255, 0.12);
   --border-strong: rgba(255, 255, 255, 0.22);
 
-  --tab-active-color: #FFFFFF;            /* Pure white active state in dark mode */
+  --tab-active-color: #FFFFFF;
   --notif-badge-bg: #FFFFFF;
   --notif-badge-fg: #000000;
 

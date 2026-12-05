@@ -1,8 +1,4 @@
-/**
- * BunkBuddy 2.0 — Auth & Identity State Store (Zustand)
- * 
- * Manages active student profile, institutional role, and session hydration.
- */
+
 
 import { createStore } from 'zustand/vanilla';
 import { UserRole } from '../../lib/auth/guards';
@@ -29,7 +25,6 @@ interface AuthState {
   timeFormat: '12h' | '24h';
   birthdayBroadcastOptIn: boolean;
 
-  // Actions
   setUser: (user: StudentProfile | null) => void;
   setTheme: (theme: 'system' | 'light' | 'dark') => void;
   setTimeFormat: (format: '12h' | '24h') => void;
@@ -37,7 +32,6 @@ interface AuthState {
   logout: () => void;
 }
 
-// Canonical Demo Identity: Vipul (24082 • 1st Prof)
 export const DEFAULT_STUDENT_VIPUL: StudentProfile = {
   id: 'usr_vipul_24082',
   name: 'Vipul',

@@ -1,26 +1,17 @@
-/**
- * BunkBuddy 2.0 — Month Calendar Component
- * 
- * Features:
- * - 7-column full-month grid with day headers
- * - Month & Year navigation (min 44x44px touch targets)
- * - Safe DOM text node construction
- * - Date selection bound to scheduleStore
- * - Clean event listener management
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { scheduleStore } from '../../store/scheduleStore';
 
 export interface MonthCalendarOptions {
-  initialDate?: string; // YYYY-MM-DD
+  initialDate?: string;
   onSelectDate?: (dateStr: string) => void;
 }
 
 export class MonthCalendar {
   private container: HTMLElement;
   private currentYear: number;
-  private currentMonth: number; // 0-11
+  private currentMonth: number;
   private selectedDateStr: string;
   private rootElement: HTMLElement | null = null;
   private onSelectDate?: (dateStr: string) => void;
@@ -51,7 +42,6 @@ export class MonthCalendar {
     root.style.gap = '12px';
     this.rootElement = root;
 
-    // Month Navigation Header
     const navHeader = document.createElement('div');
     navHeader.style.display = 'flex';
     navHeader.style.alignItems = 'center';
@@ -96,7 +86,6 @@ export class MonthCalendar {
     navHeader.appendChild(btnGroup);
     root.appendChild(navHeader);
 
-    // Day of Week Header row (Sun - Sat)
     const dowGrid = document.createElement('div');
     dowGrid.style.display = 'grid';
     dowGrid.style.gridTemplateColumns = 'repeat(7, 1fr)';
@@ -114,7 +103,6 @@ export class MonthCalendar {
     }
     root.appendChild(dowGrid);
 
-    // Days Grid
     const daysGrid = document.createElement('div');
     daysGrid.style.display = 'grid';
     daysGrid.style.gridTemplateColumns = 'repeat(7, 1fr)';
@@ -124,14 +112,12 @@ export class MonthCalendar {
     const daysInMonth = new Date(this.currentYear, this.currentMonth + 1, 0).getDate();
     const todayStr = new Date().toISOString().split('T')[0];
 
-    // Padding empty cells
     for (let i = 0; i < firstDayIndex; i++) {
       const empty = document.createElement('div');
       empty.style.height = '40px';
       daysGrid.appendChild(empty);
     }
 
-    // Month days
     for (let day = 1; day <= daysInMonth; day++) {
       const dateStr = `${this.currentYear}-${String(this.currentMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
       const isSelected = dateStr === this.selectedDateStr;

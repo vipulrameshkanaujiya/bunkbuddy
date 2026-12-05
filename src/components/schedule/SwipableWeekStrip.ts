@@ -1,21 +1,12 @@
-/**
- * BunkBuddy 2.0 — Swipable Week Strip Component
- * 
- * Features:
- * - 5-day edge-to-edge auto-centering calendar strip (2 days left, active center, 2 days right)
- * - Circular attendance status rings around dates
- * - Touch swipe gestures (left/right) with touchstart/touchmove/touchend
- * - Connects to scheduleStore.setSelectedDate
- * - Full memory cleanup on destroy
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { scheduleStore } from '../../store/scheduleStore';
 
 export interface WeekDayItem {
-  dateStr: string; // YYYY-MM-DD
-  dayName: string; // Mon, Tue, etc.
-  dayNum: number;  // 1-31
+  dateStr: string;
+  dayName: string;
+  dayNum: number;
   isToday: boolean;
   status: 'attended' | 'missed' | 'mixed' | 'none';
 }

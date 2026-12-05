@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-/**
- * CI Check: Route Lint (D23, D27)
- * Ensures all public API routes are prefixed with /api/v1/ and use nouns (never verbs).
- */
 
 const fs = require('fs');
 const path = require('path');
@@ -20,7 +16,6 @@ function scanRoutes(dir) {
     const fullPath = path.join(dir, entry.name);
     const relFromApi = path.relative(API_ROOT, fullPath);
 
-    // Rule 1: Every route must be under v1/
     const topSegment = relFromApi.split(path.sep)[0];
     if (topSegment && !topSegment.startsWith('v1')) {
       console.error(`[ROUTE LINT ERROR] API route must be prefixed with v1/: ${relFromApi}`);

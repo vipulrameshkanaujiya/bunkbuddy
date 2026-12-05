@@ -20,12 +20,11 @@ describe('Authentication Guards', () => {
 
   it('should enforce age gate for users under 13 (COPPA)', () => {
     const currentYear = new Date().getFullYear();
-    // User age 12
+
     const underAge = validateAgeGate(currentYear - 12);
     expect(underAge.valid).toBe(false);
     expect(underAge.reason).toContain('13');
 
-    // User age 19
     const legalAge = validateAgeGate(currentYear - 19);
     expect(legalAge.valid).toBe(true);
   });
@@ -39,10 +38,8 @@ describe('Authentication Guards', () => {
       isOnboarded: true,
     };
 
-    // Allowed for own batch
     expect(() => assertBatchScope(adminSession, 'batch_2024')).not.toThrow();
 
-    // Blocked for other batch
     expect(() => assertBatchScope(adminSession, 'batch_2025')).toThrow(
       'Cross-batch administrative access is prohibited.'
     );

@@ -1,17 +1,9 @@
-/**
- * BunkBuddy 2.0 — Past Attendance Accordion Component
- * 
- * Features:
- * - Collapsible monthly historical records in reverse chronological order
- * - Displays Theory & Practical breakdown for audit compliance (NMC 5-year retention)
- * - Safe CSV and report export triggers
- * - Memory leak free event management
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
 export interface MonthlyAttendanceRecord {
-  monthName: string; // e.g. "October 2026"
+  monthName: string;
   theoryAttended: number;
   theoryTotal: number;
   practicalAttended: number;
@@ -65,7 +57,6 @@ export class PastAccordion {
     section.className = 'glass-card accordion-card';
     this.rootElement = section;
 
-    // Trigger Header
     const trigger = document.createElement('button');
     trigger.type = 'button';
     trigger.className = 'accordion-trigger';
@@ -108,7 +99,6 @@ export class PastAccordion {
     trigger.addEventListener('click', this.triggerHandler);
     section.appendChild(trigger);
 
-    // Collapsible Content
     if (this.isExpanded) {
       const content = document.createElement('div');
       content.style.marginTop = '14px';

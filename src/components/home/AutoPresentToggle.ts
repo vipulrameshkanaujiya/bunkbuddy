@@ -1,12 +1,4 @@
-/**
- * BunkBuddy 2.0 — Auto-Present Toggle Component
- * 
- * Features:
- * - Quick toggle for auto-present marking on the Home tab
- * - Connects to attendanceStore.autoPresentEnabled & StorageService
- * - iOS-style tactile switch with haptic feedback
- * - Safe DOM text nodes & clean teardown
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { StorageService } from '../../services/storage';
@@ -70,7 +62,6 @@ export class AutoPresentToggle {
     };
     btn.addEventListener('click', this.clickHandler);
 
-    // Sync with attendanceStore
     this.unsubscribe = attendanceStore.subscribe((state) => {
       this.updateState(state.autoPresentEnabled);
     });

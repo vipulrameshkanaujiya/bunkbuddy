@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Quick Bunk Stepper Component
- * 
- * Features:
- * - Stepper controls for simulating misses (min 0, max 30 clamping)
- * - "Skip Next 2 Days" preset chip
- * - Tactile haptic feedback on stepper changes
- * - Dispatches simulation delta without modifying stored baseline
- * - Memory cleanup on destroy
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
@@ -20,7 +11,7 @@ export class QuickBunkStepper {
   private container: HTMLElement;
   private count: number = 0;
   private minCount: number = 0;
-  private maxCount: number = 30; // Mathematical input clamping constraint
+  private maxCount: number = 30;
   private rootElement: HTMLElement | null = null;
   private countDisplay: HTMLElement | null = null;
   private minusBtnHandler: (() => void) | null = null;
@@ -46,7 +37,6 @@ export class QuickBunkStepper {
     card.style.gap = '14px';
     this.rootElement = card;
 
-    // Header with Preset Chip
     const head = document.createElement('div');
     head.style.display = 'flex';
     head.style.alignItems = 'center';
@@ -67,14 +57,13 @@ export class QuickBunkStepper {
     presetBtn.style.fontSize = '11px';
     presetBtn.textContent = 'Skip Next 2 Days';
     this.presetBtnHandler = () => {
-      this.setCount(6); // 2 days ≈ 6 classes
+      this.setCount(6);
       HapticsService.medium();
     };
     presetBtn.addEventListener('click', this.presetBtnHandler);
     head.appendChild(presetBtn);
     card.appendChild(head);
 
-    // Stepper Row
     const stepperRow = document.createElement('div');
     stepperRow.style.display = 'flex';
     stepperRow.style.alignItems = 'center';
@@ -82,7 +71,6 @@ export class QuickBunkStepper {
     stepperRow.style.gap = '20px';
     stepperRow.style.padding = '12px 0';
 
-    // Minus Button (min 44x44px touch target)
     const minusBtn = document.createElement('button');
     minusBtn.type = 'button';
     minusBtn.className = 'btn-secondary';
@@ -102,7 +90,6 @@ export class QuickBunkStepper {
     minusBtn.addEventListener('click', this.minusBtnHandler);
     stepperRow.appendChild(minusBtn);
 
-    // Number readout
     const readoutWrap = document.createElement('div');
     readoutWrap.style.display = 'flex';
     readoutWrap.style.flexDirection = 'column';
@@ -124,7 +111,6 @@ export class QuickBunkStepper {
     readoutWrap.appendChild(countSub);
     stepperRow.appendChild(readoutWrap);
 
-    // Plus Button (min 44x44px touch target)
     const plusBtn = document.createElement('button');
     plusBtn.type = 'button';
     plusBtn.className = 'btn-secondary';

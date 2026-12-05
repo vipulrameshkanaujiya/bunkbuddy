@@ -1,6 +1,4 @@
-/**
- * BunkBuddy 2.0 — Unit Tests: REST API Router, Rate Limiter & Immutable Audit Logger
- */
+
 
 import { describe, it, expect } from 'vitest';
 import { apiRouter } from '../../src/backend/api/router';

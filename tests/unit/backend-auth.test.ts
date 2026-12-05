@@ -1,6 +1,4 @@
-/**
- * BunkBuddy 2.0 — Unit Tests: Institutional Authentication & JWT Security
- */
+
 
 import { describe, it, expect, beforeEach } from 'vitest';
 import { InstitutionalAuthService } from '../../src/backend/auth';
@@ -56,7 +54,7 @@ describe('Institutional Authentication & Domain Lock (Decision D03, D11)', () =>
     const tokens = await auth.issueTokens(user);
     expect(tokens.accessToken).toBeDefined();
     expect(tokens.refreshToken).toBeDefined();
-    expect(tokens.expiresIn).toBe(900); // 15 minutes
+    expect(tokens.expiresIn).toBe(900);
 
     const decoded = await auth.verifyAccessToken(tokens.accessToken);
     expect(decoded.userId).toBe(user.id);

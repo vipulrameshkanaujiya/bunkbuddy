@@ -1,14 +1,4 @@
 #!/usr/bin/env node
-/**
- * BunkBuddy 2.0 — Release Build Automation & Verification Engine (Phase 6)
- * 
- * Orchestrates:
- * 1. Environment validation (Java 21 LTS runtime, Keystore presence)
- * 2. Web production bundle compilation (npm run build)
- * 3. Capacitor native platform synchronization (npx cap sync android)
- * 4. Android native security audit (cleartextTraffic, allowBackup, ProGuard rules)
- * 5. Gradle Release Compilation (assembleRelease APK & bundleRelease AAB) when SDK is available
- */
 
 const fs = require('fs');
 const path = require('path');
@@ -26,7 +16,6 @@ const MANIFEST_PATH = path.join(APP_DIR, 'src', 'main', 'AndroidManifest.xml');
 const PROGUARD_PATH = path.join(APP_DIR, 'proguard-rules.pro');
 const BUILD_GRADLE_PATH = path.join(APP_DIR, 'build.gradle');
 
-// 1. Validate Release Keystore
 console.log('\n[1/5] Validating Release Signing Keystore...');
 if (!fs.existsSync(KEYSTORE_PATH)) {
   console.error('✗ ERROR: Release keystore missing at android/app/bunkbuddy-release.keystore');

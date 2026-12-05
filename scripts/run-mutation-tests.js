@@ -1,13 +1,4 @@
 #!/usr/bin/env node
-/**
- * BunkBuddy 2.0 — Mutation Verification Runner (Phase 5.2 & Constraints #15)
- * 
- * Verifies test suite efficacy against lib/attendance/engine.ts.
- * Introduces deliberate AST/operator mutations and asserts that the unit test
- * suite catches the corrupted logic (Mutant Killed).
- * 
- * Strict Invariant: Minimum 85% mutation score required.
- */
 
 const fs = require('fs');
 const path = require('path');

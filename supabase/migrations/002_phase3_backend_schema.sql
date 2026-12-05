@@ -1,9 +1,5 @@
--- ============================================================================
--- BunkBuddy 2.0 — Migration 002: Attendance, Schedules, Disputes, Audits & RLS
--- Compliant with: NMC 5-Year Retention, DPDP Act 2023, Postgres 16
--- ============================================================================
 
--- 1. Attendance Records Table
+
 CREATE TABLE IF NOT EXISTS attendance_records (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -20,7 +16,6 @@ CREATE TABLE IF NOT EXISTS attendance_records (
   CHECK (practical_attended >= 0 AND practical_attended <= practical_total)
 );
 
--- 2. Master Routine & Timetables
 CREATE TABLE IF NOT EXISTS schedules (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   batch_id UUID NOT NULL REFERENCES batches(id) ON DELETE CASCADE,
@@ -37,7 +32,6 @@ CREATE TABLE IF NOT EXISTS schedules (
   CHECK (start_time < end_time)
 );
 
--- 3. Batch Exchange Requests (Year-Back Governance)
 CREATE TABLE IF NOT EXISTS batch_exchange_requests (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -51,7 +45,6 @@ CREATE TABLE IF NOT EXISTS batch_exchange_requests (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- 4. Student Attendance Disputes
 CREATE TABLE IF NOT EXISTS disputes (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   student_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -64,7 +57,6 @@ CREATE TABLE IF NOT EXISTS disputes (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- 5. Immutable Administrative Audit Logs (NMC 5-Year Requirement)
 CREATE TABLE IF NOT EXISTS admin_audit_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   admin_id UUID REFERENCES users(id) ON DELETE SET NULL,
@@ -78,14 +70,12 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
   created_at TIMESTAMPTZ DEFAULT now()
 );
 
--- 6. Enable Row-Level Security (RLS) on all tables
 ALTER TABLE attendance_records ENABLE ROW LEVEL SECURITY;
 ALTER TABLE schedules ENABLE ROW LEVEL SECURITY;
 ALTER TABLE batch_exchange_requests ENABLE ROW LEVEL SECURITY;
 ALTER TABLE disputes ENABLE ROW LEVEL SECURITY;
 ALTER TABLE admin_audit_logs ENABLE ROW LEVEL SECURITY;
 
--- 7. RLS Policies: Students can access only their own records
 CREATE POLICY student_attendance_select ON attendance_records
   FOR SELECT USING (auth.uid() = user_id);
 
@@ -95,7 +85,6 @@ CREATE POLICY student_disputes_manage ON disputes
 CREATE POLICY student_batch_exchange_manage ON batch_exchange_requests
   FOR SELECT USING (auth.uid() = student_id);
 
--- Schedules are viewable by any enrolled student in that batch
 CREATE POLICY schedule_batch_view ON schedules
   FOR SELECT USING (
     EXISTS (
@@ -104,7 +93,6 @@ CREATE POLICY schedule_batch_view ON schedules
     )
   );
 
--- Batch Admins can view and update records for their cohort
 CREATE POLICY batch_admin_attendance_manage ON attendance_records
   FOR ALL USING (
     EXISTS (
@@ -116,7 +104,6 @@ CREATE POLICY batch_admin_attendance_manage ON attendance_records
     )
   );
 
--- Audit logs are strictly append-only for admins and readable by super_admin
 CREATE POLICY admin_audit_insert ON admin_audit_logs
   FOR INSERT WITH CHECK (
     EXISTS (

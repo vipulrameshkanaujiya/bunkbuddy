@@ -1,13 +1,4 @@
-/**
- * BunkBuddy 2.0 — Batch Exchanger Component
- * 
- * Features:
- * - 3-tier governance modal for Year-Back student batch transfers
- * - Clinical posting group reassignment (Groups A/B/C/D)
- * - Retains audit trail adhering to NMC 5-year retention guidelines
- * - Apple Monochrome HIG compliant
- * - Safe memory teardown
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
@@ -69,7 +60,6 @@ export class BatchExchanger {
     dialog.style.flexDirection = 'column';
     dialog.style.gap = '14px';
 
-    // Header
     const head = document.createElement('div');
     head.style.display = 'flex';
     head.style.justifyContent = 'space-between';
@@ -117,7 +107,6 @@ export class BatchExchanger {
       'Transfer detained or supplemental examination students into current cohorts and realign their clinical posting groups.';
     dialog.appendChild(desc);
 
-    // Active Requests Section
     const activeHeader = document.createElement('div');
     activeHeader.style.display = 'flex';
     activeHeader.style.justifyContent = 'space-between';

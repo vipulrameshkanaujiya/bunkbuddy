@@ -1,12 +1,4 @@
-/**
- * BunkBuddy 2.0 — Vacation Planner Component
- * 
- * Features:
- * - Date range selection with mathematical date bounds clamping
- * - Saved vacation plan presets (Plan 1: Pre-exam, Plan 2: Post-exam, Combined)
- * - Safe input handling & validation
- * - Memory leak free event management
- */
+
 
 import { HapticsService } from '../../services/haptics';
 
@@ -68,13 +60,11 @@ export class VacationPlanner {
     head.appendChild(title);
     card.appendChild(head);
 
-    // Date Grid
     const dateGrid = document.createElement('div');
     dateGrid.style.display = 'grid';
     dateGrid.style.gridTemplateColumns = '1fr 1fr';
     dateGrid.style.gap = '10px';
 
-    // Start Date Field
     const startWrap = document.createElement('div');
     startWrap.style.display = 'flex';
     startWrap.style.flexDirection = 'column';
@@ -101,7 +91,6 @@ export class VacationPlanner {
     startWrap.appendChild(startInput);
     dateGrid.appendChild(startWrap);
 
-    // End Date Field
     const endWrap = document.createElement('div');
     endWrap.style.display = 'flex';
     endWrap.style.flexDirection = 'column';
@@ -130,7 +119,6 @@ export class VacationPlanner {
 
     card.appendChild(dateGrid);
 
-    // Date change listeners
     this.startInputHandler = () => {
       if (startInput.value > endInput.value) {
         endInput.value = startInput.value;
@@ -151,7 +139,6 @@ export class VacationPlanner {
     };
     endInput.addEventListener('change', this.endInputHandler);
 
-    // Presets Row
     const presetsWrap = document.createElement('div');
     presetsWrap.style.display = 'flex';
     presetsWrap.style.flexDirection = 'column';

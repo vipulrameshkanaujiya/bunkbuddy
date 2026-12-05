@@ -1,14 +1,4 @@
-/**
- * BunkBuddy 2.0 — Preferences Card Component
- * 
- * Features:
- * - 12-Hour vs 24-Hour clock format toggle
- * - Birthday broadcast privacy switch (DPDP compliance)
- * - Auto-present past classes switch
- * - Clear local cache button
- * - Tactile haptic feedback on toggle
- * - Safe event listener teardown
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { StorageService } from '../../services/storage';
@@ -75,7 +65,6 @@ export class PreferencesCard {
     title.textContent = 'App Preferences';
     card.appendChild(title);
 
-    // Row 1: Time Format (12h vs 24h)
     const timeRow = document.createElement('div');
     timeRow.style.display = 'flex';
     timeRow.style.justifyContent = 'space-between';

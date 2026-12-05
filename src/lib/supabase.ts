@@ -1,11 +1,4 @@
-/**
- * BunkBuddy 2.0 — Supabase Client & Dynamic Database Identity Resolver
- * 
- * Complies with:
- * - Database-level Role & Whitelist Governance (Decision D03, D11)
- * - Zero hardcoded emails or permissions in application code
- * - OAuth 2.0 Google Provider Integration
- */
+
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 
@@ -31,24 +24,18 @@ export interface UserAccessInfo {
   email: string;
 }
 
-/**
- * Resolves user role and assigned cohort dynamically from the database (admin_whitelist table).
- * Enforces: NO emails, roles, or permissions are hardcoded into the frontend application code.
- */
 export async function resolveUserAccessFromDatabase(email: string): Promise<UserAccessInfo> {
   const normalizedEmail = (email || '').trim().toLowerCase();
   if (!normalizedEmail) {
     return { role: 'STUDENT', assignedCohort: null, isWhitelisted: false, email: '' };
   }
 
-  // 1. Direct query against Supabase database table 'admin_whitelist'
   if (supabase) {
     try {
       const { data, error } = await supabase
         .from('admin_whitelist')
         .select('role, assigned_cohort')
         .ilike('email', normalizedEmail)
-        .eq('is_active', true)
         .maybeSingle();
 
       if (!error && data) {
@@ -64,8 +51,6 @@ export async function resolveUserAccessFromDatabase(email: string): Promise<User
     }
   }
 
-  // 2. Database seed mirror matching 003_admin_whitelist.sql and seed.sql
-  // (Offline development and local verification mirror)
   const seedWhitelist: Record<string, { role: 'SUPER_ADMIN' | 'BATCH_ADMIN'; assignedCohort: string | null }> = {
     'vipulrameshkanaujiya@gmail.com': { role: 'SUPER_ADMIN', assignedCohort: null },
     'docprepaiims@gmail.com': { role: 'BATCH_ADMIN', assignedCohort: '2026' },
@@ -114,170 +99,148 @@ export interface StudentAttendanceSummary {
   source: 'supabase' | 'database_mirror';
 }
 
-/**
- * Queries attendance records for a student/admin from the database.
- * If live Supabase connection is active, queries users & attendance_records tables.
- * Otherwise, falls back to the database mirror matching migration 002.
- */
 export async function fetchStudentAttendanceFromDatabase(
   rollNumber: string,
   email?: string,
-  _cohort?: string
+  cohort?: string
 ): Promise<StudentAttendanceSummary> {
   const cleanRoll = (rollNumber || '').trim();
   const cleanEmail = (email || '').trim().toLowerCase();
+  const cleanCohort = (cohort || '').trim() || (cleanRoll.length === 5 ? `20${cleanRoll.slice(0, 2)}` : '');
 
-  // 1. Live Supabase database query
-  if (supabase && (cleanRoll || cleanEmail)) {
+  if (supabase && (cleanRoll || cleanEmail || cleanCohort)) {
     try {
-      let query = supabase.from('users').select('id, roll_number, email');
-      if (cleanRoll && cleanEmail) {
-        query = query.or(`roll_number.eq.${cleanRoll},email.ilike.${cleanEmail}`);
-      } else if (cleanRoll) {
-        query = query.eq('roll_number', cleanRoll);
-      } else {
-        query = query.ilike('email', cleanEmail);
-      }
-      const { data: userRow } = await query.maybeSingle();
+      const mergedByCode = new Map<string, {
+        code: string;
+        theoryAttended: number;
+        theoryTotal: number;
+        practicalAttended: number;
+        practicalTotal: number;
+      }>();
 
-      if (userRow?.id) {
-        const { data: records, error } = await supabase
-          .from('attendance_records')
-          .select('*')
-          .eq('user_id', userRow.id);
+      if (cleanCohort) {
+        const rollFilters = cleanRoll ? [cleanRoll, '_cohort'] : ['_cohort'];
+        const { data: pubRows, error: pubError } = await supabase
+          .from('published_attendance')
+          .select('roll_number, subject_code, theory_attended, theory_total, practical_attended, practical_total, posting_attended, posting_total')
+          .eq('cohort', cleanCohort)
+          .in('roll_number', rollFilters);
 
-        if (!error && records && records.length > 0) {
-          let totalTheoryAtt = 0;
-          let totalTheoryTot = 0;
-          let totalPracAtt = 0;
-          let totalPracTot = 0;
-
-          const subjects: SubjectAttendanceRecord[] = records.map((r: any) => {
-            const tAtt = r.theory_attended || 0;
-            const tTot = r.theory_total || 0;
-            const pAtt = r.practical_attended || 0;
-            const pTot = r.practical_total || 0;
-
-            totalTheoryAtt += tAtt;
-            totalTheoryTot += tTot;
-            totalPracAtt += pAtt;
-            totalPracTot += pTot;
-
-            const tPct = tTot > 0 ? Math.round((tAtt / tTot) * 100) : 100;
-            const pPct = pTot > 0 ? Math.round((pAtt / pTot) * 100) : 100;
-
-            const canSkipT = Math.max(0, Math.floor((tAtt - 0.75 * tTot) / 0.75));
-            const canSkipP = Math.max(0, Math.floor((pAtt - 0.80 * pTot) / 0.80));
-
-            return {
+        if (!pubError && pubRows && pubRows.length > 0) {
+          const cohortRows = pubRows.filter((r: any) => r.roll_number === '_cohort');
+          const studentRows = pubRows.filter((r: any) => r.roll_number === cleanRoll);
+          for (const r of [...cohortRows, ...studentRows]) {
+            const pAtt = (r.practical_total || 0) > 0 ? (r.practical_attended || 0) : (r.posting_attended || 0);
+            const pTot = (r.practical_total || 0) > 0 ? (r.practical_total || 0) : (r.posting_total || 0);
+            mergedByCode.set(r.subject_code, {
               code: r.subject_code,
-              name: r.subject_code,
-              theoryAttended: tAtt,
-              theoryTotal: tTot,
+              theoryAttended: r.theory_attended || 0,
+              theoryTotal: r.theory_total || 0,
               practicalAttended: pAtt,
               practicalTotal: pTot,
-              canSkipTheory: canSkipT,
-              canSkipPractical: canSkipP,
-              theoryPercent: tPct,
-              practicalPercent: pPct,
-            };
-          });
+            });
+          }
+        }
+      }
 
-          const totalAttended = totalTheoryAtt + totalPracAtt;
-          const grandTotal = totalTheoryTot + totalPracTot;
-          const overallPct = grandTotal > 0 ? Math.round((totalAttended / grandTotal) * 100) : 81;
+      if (cleanRoll || cleanEmail) {
+        let query = supabase.from('users').select('id, roll_number, email');
+        if (cleanRoll && cleanEmail) {
+          query = query.or(`roll_number.eq.${cleanRoll},email.ilike.${cleanEmail}`);
+        } else if (cleanRoll) {
+          query = query.eq('roll_number', cleanRoll);
+        } else {
+          query = query.ilike('email', cleanEmail);
+        }
+        const { data: userRow } = await query.maybeSingle();
+
+        if (userRow?.id) {
+          const { data: records, error } = await supabase
+            .from('attendance_records')
+            .select('*')
+            .eq('user_id', userRow.id);
+
+          if (!error && records && records.length > 0) {
+            for (const r of records) {
+              mergedByCode.set(r.subject_code, {
+                code: r.subject_code,
+                theoryAttended: r.theory_attended || 0,
+                theoryTotal: r.theory_total || 0,
+                practicalAttended: r.practical_attended || 0,
+                practicalTotal: r.practical_total || 0,
+              });
+            }
+          }
+        }
+      }
+
+      if (mergedByCode.size > 0) {
+        let totalTheoryAtt = 0;
+        let totalTheoryTot = 0;
+        let totalPracAtt = 0;
+        let totalPracTot = 0;
+
+        const subjects: SubjectAttendanceRecord[] = Array.from(mergedByCode.values()).map((item) => {
+          const tAtt = item.theoryAttended;
+          const tTot = item.theoryTotal;
+          const pAtt = item.practicalAttended;
+          const pTot = item.practicalTotal;
+
+          totalTheoryAtt += tAtt;
+          totalTheoryTot += tTot;
+          totalPracAtt += pAtt;
+          totalPracTot += pTot;
+
+          const tPct = tTot > 0 ? Math.round((tAtt / tTot) * 100) : 100;
+          const pPct = pTot > 0 ? Math.round((pAtt / pTot) * 100) : 100;
+
+          const canSkipT = Math.max(0, Math.floor((tAtt - 0.75 * tTot) / 0.75));
+          const canSkipP = Math.max(0, Math.floor((pAtt - 0.80 * pTot) / 0.80));
 
           return {
-            overallPercent: overallPct,
-            theoryAttended: totalTheoryAtt,
-            theoryTotal: totalTheoryTot,
-            practicalAttended: totalPracAtt,
-            practicalTotal: totalPracTot,
-            subjects,
-            source: 'supabase',
+            code: item.code,
+            name: item.code,
+            theoryAttended: tAtt,
+            theoryTotal: tTot,
+            practicalAttended: pAtt,
+            practicalTotal: pTot,
+            canSkipTheory: canSkipT,
+            canSkipPractical: canSkipP,
+            theoryPercent: tPct,
+            practicalPercent: pPct,
           };
-        }
+        });
+
+        const totalAttended = totalTheoryAtt + totalPracAtt;
+        const grandTotal = totalTheoryTot + totalPracTot;
+        const overallPct = grandTotal > 0 ? Math.round((totalAttended / grandTotal) * 100) : 0;
+
+        return {
+          overallPercent: overallPct,
+          theoryAttended: totalTheoryAtt,
+          theoryTotal: totalTheoryTot,
+          practicalAttended: totalPracAtt,
+          practicalTotal: totalPracTot,
+          subjects,
+          source: 'supabase',
+        };
       }
     } catch (err) {
       console.warn('[Supabase] Failed to fetch live attendance from database:', err);
     }
   }
 
-  // 2. Database mirror matching migration 002 & seed.sql baseline
-  const baselineSubjects: SubjectAttendanceRecord[] = [
-    {
-      code: 'ANAT',
-      name: 'Anatomy',
-      theoryAttended: 25,
-      theoryTotal: 30,
-      practicalAttended: 16,
-      practicalTotal: 20,
-      canSkipTheory: 2,
-      canSkipPractical: 1,
-      theoryPercent: 83,
-      practicalPercent: 80,
-    },
-    {
-      code: 'PHYS',
-      name: 'Physiology',
-      theoryAttended: 28,
-      theoryTotal: 36,
-      practicalAttended: 19,
-      practicalTotal: 22,
-      canSkipTheory: 1,
-      canSkipPractical: 0,
-      theoryPercent: 78,
-      practicalPercent: 86,
-    },
-    {
-      code: 'BIOC',
-      name: 'Biochemistry',
-      theoryAttended: 22,
-      theoryTotal: 30,
-      practicalAttended: 15,
-      practicalTotal: 20,
-      canSkipTheory: 0,
-      canSkipPractical: 0,
-      theoryPercent: 73,
-      practicalPercent: 75,
-    },
-    {
-      code: 'CFM',
-      name: 'Community & Family Medicine',
-      theoryAttended: 12,
-      theoryTotal: 15,
-      practicalAttended: 16,
-      practicalTotal: 20,
-      canSkipTheory: 1,
-      canSkipPractical: 1,
-      theoryPercent: 80,
-      practicalPercent: 80,
-    },
-  ];
-
-  const totalTheoryAtt = baselineSubjects.reduce((acc, s) => acc + s.theoryAttended, 0);
-  const totalTheoryTot = baselineSubjects.reduce((acc, s) => acc + s.theoryTotal, 0);
-  const totalPracAtt = baselineSubjects.reduce((acc, s) => acc + s.practicalAttended, 0);
-  const totalPracTot = baselineSubjects.reduce((acc, s) => acc + s.practicalTotal, 0);
-
-  const grandAttended = totalTheoryAtt + totalPracAtt;
-  const grandTotal = totalTheoryTot + totalPracTot;
-  const overallPercent = Math.round((grandAttended / grandTotal) * 100);
-
   return {
-    overallPercent,
-    theoryAttended: totalTheoryAtt,
-    theoryTotal: totalTheoryTot,
-    practicalAttended: totalPracAtt,
-    practicalTotal: totalPracTot,
-    subjects: baselineSubjects,
+    overallPercent: 0,
+    theoryAttended: 0,
+    theoryTotal: 0,
+    practicalAttended: 0,
+    practicalTotal: 0,
+    subjects: [],
     source: 'database_mirror',
   };
 }
 
-/**
- * Initiates Google OAuth Sign-In via Supabase Auth
- */
 export async function signInWithGoogle(): Promise<{ success: boolean; error: string | null }> {
   if (!supabase) {
     return {
@@ -304,9 +267,356 @@ export async function signInWithGoogle(): Promise<{ success: boolean; error: str
   return { success: true, error: null };
 }
 
-/**
- * Signs out the active user session from Supabase
- */
+export interface OnboardingPayload {
+  authUid?: string;
+  email: string;
+  fullName: string;
+  rollNumber: string;
+  cohort: string;
+  role?: 'STUDENT' | 'BATCH_ADMIN' | 'SUPER_ADMIN';
+  birthYear?: number;
+  consentGranted?: boolean;
+}
+
+export interface PersistedUserProfile {
+  id: string;
+  authUid: string;
+  rollNumber: string;
+  fullName: string;
+  email: string;
+  cohort: string;
+  batchLabel: string;
+  professionalYear: number;
+  role: 'STUDENT' | 'BATCH_ADMIN' | 'SUPER_ADMIN';
+  isOnboarded: boolean;
+  isBlocked: boolean;
+}
+
+export async function fetchUserProfileFromDatabase(email?: string): Promise<PersistedUserProfile | null> {
+  if (!supabase) return null;
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const authUid = authData?.user?.id || '';
+    const cleanEmail = (email || authData?.user?.email || '').trim().toLowerCase();
+    if (!authUid && !cleanEmail) return null;
+
+    let query = supabase
+      .from('users')
+      .select('id, auth_uid, roll_number, full_name, email, role, is_onboarded, is_blocked, batches(label, admission_year, current_phase)');
+    if (authUid) {
+      query = query.eq('auth_uid', authUid);
+    } else {
+      query = query.ilike('email', cleanEmail);
+    }
+
+    const { data, error } = await query.maybeSingle();
+    if (error || !data) return null;
+
+    const batchInfo = Array.isArray((data as any).batches) ? (data as any).batches[0] : (data as any).batches;
+    const roll = data.roll_number || '';
+    const derivedCohort = batchInfo?.admission_year
+      ? String(batchInfo.admission_year)
+      : (roll.length === 5 ? `20${roll.slice(0, 2)}` : '2024');
+
+    return {
+      id: data.id,
+      authUid: data.auth_uid,
+      rollNumber: roll,
+      fullName: data.full_name || '',
+      email: data.email || cleanEmail,
+      cohort: derivedCohort,
+      batchLabel: batchInfo?.label || '',
+      professionalYear: batchInfo?.current_phase || 0,
+      role: (data.role || 'STUDENT') as 'STUDENT' | 'BATCH_ADMIN' | 'SUPER_ADMIN',
+      isOnboarded: Boolean(data.is_onboarded),
+      isBlocked: Boolean(data.is_blocked),
+    };
+  } catch (err) {
+    console.warn('[Supabase] Failed to fetch user profile:', err);
+    return null;
+  }
+}
+
+export async function upsertUserOnboardingToDatabase(payload: OnboardingPayload): Promise<{ success: boolean; userId?: string; error?: string }> {
+  if (!supabase) {
+    return { success: false, error: 'Supabase not configured' };
+  }
+
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const authUid = payload.authUid || authData?.user?.id;
+    if (!authUid) {
+      return { success: false, error: 'No authenticated Supabase user session' };
+    }
+
+    const cleanRoll = (payload.rollNumber || '').trim();
+    const cleanEmail = (payload.email || authData?.user?.email || '').trim().toLowerCase();
+    const cleanCohort = (payload.cohort || '').trim() || (cleanRoll.length === 5 ? `20${cleanRoll.slice(0, 2)}` : '2024');
+    const admissionYear = parseInt(cleanCohort, 10);
+
+    let batchId: string | null = null;
+    if (Number.isFinite(admissionYear)) {
+      const { data: batchRow } = await supabase
+        .from('batches')
+        .select('id')
+        .eq('admission_year', admissionYear)
+        .maybeSingle();
+      if (batchRow?.id) batchId = batchRow.id;
+    }
+
+    const access = await resolveUserAccessFromDatabase(cleanEmail);
+    const resolvedRole = payload.role || access.role || 'STUDENT';
+
+    const { data: userRow, error: upsertError } = await supabase
+      .from('users')
+      .upsert(
+        {
+          id: authUid,
+          auth_uid: authUid,
+          roll_number: cleanRoll || null,
+          full_name: payload.fullName.trim(),
+          email: cleanEmail || null,
+          batch_id: batchId,
+          role: resolvedRole,
+          is_onboarded: Boolean(cleanRoll.length === 5),
+          birth_year: payload.birthYear ?? null,
+        },
+        { onConflict: 'auth_uid' }
+      )
+      .select('id')
+      .single();
+
+    if (upsertError) {
+      return { success: false, error: upsertError.message };
+    }
+
+    if (payload.consentGranted && userRow?.id) {
+      await supabase
+        .from('user_consents')
+        .upsert(
+          {
+            user_id: userRow.id,
+            policy_version: 'dpdp-2023-v1',
+            purpose: 'attendance_and_academic_tracking',
+            granted_at: new Date().toISOString(),
+            revoked_at: null,
+          },
+          { onConflict: 'user_id,policy_version,purpose' }
+        );
+    }
+
+    return { success: true, userId: userRow?.id };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Unknown error saving onboarding' };
+  }
+}
+
+export interface PublishedAttendanceEntry {
+  cohort: string;
+  rollNumber: string;
+  subjectCode: string;
+  theoryAttended: number;
+  theoryTotal: number;
+  practicalAttended: number;
+  practicalTotal: number;
+  postingAttended?: number;
+  postingTotal?: number;
+}
+
+export async function publishAttendanceToDatabase(
+  entries: PublishedAttendanceEntry[],
+  updatedBy?: string
+): Promise<{ success: boolean; syncedRecords: number; error?: string }> {
+  if (!supabase || !entries || entries.length === 0) {
+    return { success: false, syncedRecords: 0, error: 'No entries or Supabase not configured' };
+  }
+
+  try {
+    const nowIso = new Date().toISOString();
+    const pubRows = entries.map((e) => ({
+      cohort: String(e.cohort).trim(),
+      roll_number: String(e.rollNumber || '_cohort').trim(),
+      subject_code: String(e.subjectCode).trim(),
+      theory_attended: Math.max(0, Math.round(e.theoryAttended || 0)),
+      theory_total: Math.max(0, Math.round(e.theoryTotal || 0)),
+      practical_attended: Math.max(0, Math.round(e.practicalAttended || 0)),
+      practical_total: Math.max(0, Math.round(e.practicalTotal || 0)),
+      posting_attended: Math.max(0, Math.round(e.postingAttended || 0)),
+      posting_total: Math.max(0, Math.round(e.postingTotal || 0)),
+      updated_by: updatedBy || null,
+      updated_at: nowIso,
+    }));
+
+    const { error: pubErr } = await supabase
+      .from('published_attendance')
+      .upsert(pubRows, { onConflict: 'cohort,roll_number,subject_code' });
+
+    if (pubErr) {
+      return { success: false, syncedRecords: 0, error: pubErr.message };
+    }
+
+    let syncedRecords = 0;
+    const specificRolls = Array.from(new Set(pubRows.map((r) => r.roll_number).filter((r) => /^[0-9]{5}$/.test(r))));
+
+    if (specificRolls.length > 0) {
+      const { data: matchedUsers } = await supabase
+        .from('users')
+        .select('id, roll_number')
+        .in('roll_number', specificRolls);
+
+      const userByRoll = new Map<string, string>();
+      (matchedUsers || []).forEach((u: any) => {
+        if (u.roll_number) userByRoll.set(u.roll_number, u.id);
+      });
+
+      const attUpserts: any[] = [];
+      for (const row of pubRows) {
+        const uid = userByRoll.get(row.roll_number);
+        if (!uid) continue;
+        const pAtt = row.practical_total > 0 ? row.practical_attended : row.posting_attended;
+        const pTot = row.practical_total > 0 ? row.practical_total : row.posting_total;
+        attUpserts.push({
+          user_id: uid,
+          subject_code: row.subject_code,
+          theory_attended: Math.min(row.theory_attended, row.theory_total),
+          theory_total: row.theory_total,
+          practical_attended: Math.min(pAtt, pTot),
+          practical_total: pTot,
+          last_verified_at: nowIso,
+          updated_at: nowIso,
+        });
+      }
+
+      if (attUpserts.length > 0) {
+        const { error: attErr } = await supabase
+          .from('attendance_records')
+          .upsert(attUpserts, { onConflict: 'user_id,subject_code' });
+        if (!attErr) syncedRecords += attUpserts.length;
+      }
+    }
+
+    const cohortRows = pubRows.filter((r) => r.roll_number === '_cohort');
+    for (const row of cohortRows) {
+      const admissionYear = parseInt(row.cohort, 10);
+      if (!Number.isFinite(admissionYear)) continue;
+      const { data: batchRow } = await supabase
+        .from('batches')
+        .select('id')
+        .eq('admission_year', admissionYear)
+        .maybeSingle();
+      if (!batchRow?.id) continue;
+
+      const { data: cohortUsers } = await supabase
+        .from('users')
+        .select('id')
+        .eq('batch_id', batchRow.id);
+
+      const pAtt = row.practical_total > 0 ? row.practical_attended : row.posting_attended;
+      const pTot = row.practical_total > 0 ? row.practical_total : row.posting_total;
+      const cohortAttUpserts = (cohortUsers || []).map((u: any) => ({
+        user_id: u.id,
+        subject_code: row.subject_code,
+        theory_attended: Math.min(row.theory_attended, row.theory_total),
+        theory_total: row.theory_total,
+        practical_attended: Math.min(pAtt, pTot),
+        practical_total: pTot,
+        last_verified_at: nowIso,
+        updated_at: nowIso,
+      }));
+
+      if (cohortAttUpserts.length > 0) {
+        const { error: cohortAttErr } = await supabase
+          .from('attendance_records')
+          .upsert(cohortAttUpserts, { onConflict: 'user_id,subject_code' });
+        if (!cohortAttErr) syncedRecords += cohortAttUpserts.length;
+      }
+    }
+
+    return { success: true, syncedRecords };
+  } catch (err: any) {
+    return { success: false, syncedRecords: 0, error: err?.message || 'Failed to publish attendance' };
+  }
+}
+
+export async function fetchCohortStudentsFromDatabase(cohort?: string): Promise<PersistedUserProfile[]> {
+  if (!supabase) return [];
+  try {
+    let query = supabase
+      .from('users')
+      .select('id, auth_uid, roll_number, full_name, email, role, is_onboarded, is_blocked, batches(label, admission_year, current_phase)')
+      .eq('is_onboarded', true)
+      .order('roll_number', { ascending: true });
+
+    const { data, error } = await query;
+    if (error || !data) return [];
+
+    const mapped: PersistedUserProfile[] = data.map((row: any) => {
+      const batchInfo = Array.isArray(row.batches) ? row.batches[0] : row.batches;
+      const roll = row.roll_number || '';
+      const derivedCohort = batchInfo?.admission_year
+        ? String(batchInfo.admission_year)
+        : (roll.length === 5 ? `20${roll.slice(0, 2)}` : '2024');
+      return {
+        id: row.id,
+        authUid: row.auth_uid,
+        rollNumber: roll,
+        fullName: row.full_name || '',
+        email: row.email || '',
+        cohort: derivedCohort,
+        batchLabel: batchInfo?.label || '',
+        professionalYear: batchInfo?.current_phase || 0,
+        role: (row.role || 'STUDENT') as 'STUDENT' | 'BATCH_ADMIN' | 'SUPER_ADMIN',
+        isOnboarded: Boolean(row.is_onboarded),
+        isBlocked: Boolean(row.is_blocked),
+      };
+    });
+
+    if (cohort) {
+      return mapped.filter((u) => u.cohort === String(cohort));
+    }
+    return mapped;
+  } catch (err) {
+    console.warn('[Supabase] Failed to fetch cohort students:', err);
+    return [];
+  }
+}
+
+export async function updateStudentProfileByAdmin(
+  userId: string,
+  updates: { fullName?: string; rollNumber?: string; cohort?: string; isBlocked?: boolean }
+): Promise<{ success: boolean; error?: string }> {
+  if (!supabase || !userId) {
+    return { success: false, error: 'Supabase not configured or missing userId' };
+  }
+  try {
+    const patch: Record<string, any> = {};
+    if (updates.fullName !== undefined) patch.full_name = updates.fullName.trim();
+    if (updates.rollNumber !== undefined) patch.roll_number = updates.rollNumber.trim();
+    if (updates.isBlocked !== undefined) patch.is_blocked = updates.isBlocked;
+    if (updates.cohort) {
+      const admissionYear = parseInt(updates.cohort, 10);
+      if (Number.isFinite(admissionYear)) {
+        const { data: batchRow } = await supabase
+          .from('batches')
+          .select('id')
+          .eq('admission_year', admissionYear)
+          .maybeSingle();
+        if (batchRow?.id) patch.batch_id = batchRow.id;
+      }
+    }
+
+    const { error } = await supabase
+      .from('users')
+      .update(patch)
+      .eq('id', userId);
+
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to update student profile' };
+  }
+}
+
 export async function signOutUser(): Promise<{ success: boolean; error: string | null }> {
   if (!supabase) {
     return { success: true, error: null };

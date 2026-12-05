@@ -1,9 +1,5 @@
-/* ==========================================================================
-   BunkBuddy 2.0 — Liquid Glass & Surface Utilities (liquid-glass.css)
-   Guglielmo Giannattasio Liquid Glass Floating Island & Apple HIG Surfaces
-   ========================================================================== */
 
-/* Mobile Shell reference canvas (390 x 844px) */
+
 .phone {
   width: 100%;
   max-width: 430px;
@@ -17,7 +13,6 @@
   box-sizing: border-box;
 }
 
-/* Floating Liquid Glass Island Navigation Dock (Decision D77, D94, D106) */
 .tab-bar {
   position: fixed;
   bottom: 14px;
@@ -39,7 +34,6 @@
   padding: 0 4px;
 }
 
-/* Liquid Meniscus Glider */
 .tab-glider {
   position: absolute;
   top: 5px;
@@ -59,7 +53,6 @@ html[data-theme="dark"] .tab-glider {
               inset 0 -1px 1px rgba(0, 0, 0, 0.4) !important;
 }
 
-/* Tab Item Touch Target */
 .tab-item {
   display: flex;
   flex-direction: column;
@@ -102,7 +95,6 @@ html[data-theme="dark"] .tab-glider {
   stroke: var(--tab-active-color);
 }
 
-/* Notification Badge Pill (Monochrome Theme Accordance - Decision D105, D108) */
 .notif-badge-pill {
   position: absolute;
   top: -4px;
@@ -130,7 +122,6 @@ html[data-theme="dark"] .tab-glider {
   display: none !important;
 }
 
-/* Liquid Glass Cards & Sheets */
 .glass-card {
   background: var(--card);
   border: 1px solid var(--border);
@@ -144,7 +135,6 @@ html[data-theme="dark"] .tab-glider {
   transform: scale(0.99);
 }
 
-/* Inset Dialog Modal Backdrops */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -180,7 +170,6 @@ html[data-theme="dark"] .tab-glider {
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
-/* Primary Action Button (Apple HIG Monochrome) */
 .btn-primary {
   display: flex;
   align-items: center;
@@ -203,7 +192,6 @@ html[data-theme="dark"] .tab-glider {
   opacity: 0.9;
 }
 
-/* Secondary Frosted Glass Button */
 .btn-secondary {
   display: flex;
   align-items: center;

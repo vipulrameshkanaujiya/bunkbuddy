@@ -1,86 +1,81 @@
 
-    /* ==========================================================================
-       Apple Official Design Tokens (Measured from https://www.apple.com/)
-       ========================================================================== */
+
     :root {
-      /* Apple Measured Color Palette */
-      --bg: #F5F5F7;                          /* Apple --sk-fill-tertiary rgb(245, 245, 247) */
-      --bg-secondary: #FAFAFC;                /* Apple --r-globalnav-background-opened / --sk-fill-secondary */
-      --card: #FFFFFF;                        /* Apple --sk-fill rgb(255, 255, 255) */
-      --card-glass: rgba(255, 255, 255, 0.80);/* Apple surface rgba(255, 255, 255, 0.8) */
+
+      --bg: #F5F5F7;
+      --bg-secondary: #FAFAFC;
+      --card: #FFFFFF;
+      --card-glass: rgba(255, 255, 255, 0.80);
       --chrome-glass: rgba(250, 250, 252, 0.85);
-      --surface-subtle: rgba(0, 0, 0, 0.04);  /* Apple border/fill rgba(0, 0, 0, 0.04) */
+      --surface-subtle: rgba(0, 0, 0, 0.04);
       --bg-hover: rgba(0, 0, 0, 0.03);
-      --text: #1D1D1F;                        /* Apple --sk-body-text-color / --sk-glyph-gray rgb(29, 29, 31) */
-      --text-secondary: rgba(0, 0, 0, 0.72);  /* Apple --sk-glyph-gray-secondary-alt-alpha */
-      --muted: rgba(0, 0, 0, 0.56);           /* Apple secondary text rgba(0, 0, 0, 0.56) */
-      --muted-glyph: #86868B;                 /* Apple --sk-fill-gray-secondary rgb(134, 134, 139) */
-      --border: rgba(0, 0, 0, 0.08);          /* Apple subtle border */
-      --border-strong: rgba(0, 0, 0, 0.16);   /* Apple --sk-fill-gray-tertiary-alpha rgba(0, 0, 0, 0.16) */
-      --apple-blue: #0071E3;                  /* Apple --sk-focus-color rgb(0, 113, 227) */
-      --apple-link: #0066CC;                  /* Apple --sk-body-link-color rgb(0, 102, 204) */
-      --tab-active-color: #000000;            /* Apple active focus blue */
-      --orange: #F56300;                      /* Apple --sk-fill-orange rgb(245, 99, 0) */
-      --orange-glyph: #B64400;                /* Apple --sk-glyph-orange rgb(182, 68, 0) */
-      --orange-secondary: #FFF9F4;            /* Apple --sk-fill-orange-secondary rgb(255, 249, 244) */
+      --text: #1D1D1F;
+      --text-secondary: rgba(0, 0, 0, 0.72);
+      --muted: rgba(0, 0, 0, 0.56);
+      --muted-glyph: #86868B;
+      --border: rgba(0, 0, 0, 0.08);
+      --border-strong: rgba(0, 0, 0, 0.16);
+      --apple-blue: #0071E3;
+      --apple-link: #0066CC;
+      --tab-active-color: #000000;
+      --orange: #F56300;
+      --orange-glyph: #B64400;
+      --orange-secondary: #FFF9F4;
       --orange-text: #1D1D1F;
-      --green: #008009;                       /* Apple --sk-glyph-green rgb(0, 128, 9) */
-      --green-fill: #03A10E;                  /* Apple --sk-fill-green rgb(3, 161, 14) */
+      --green: #008009;
+      --green-fill: #03A10E;
       --green-fg: #FFFFFF;
-      --red: var(--red);                         /* Apple --sk-fill-red rgb(227, 0, 0) */
-      --product-red: #AF1E2D;                 /* Apple --sk-productred rgb(175, 30, 45) */
+      --red: var(--red);
+      --product-red: #AF1E2D;
       --red-fg: #FFFFFF;
       --ring-track: rgba(0, 0, 0, 0.08);
-      --backdrop: rgba(0, 0, 0, 0.48);        /* Apple surface rgba(0, 0, 0, 0.48) */
+      --backdrop: rgba(0, 0, 0, 0.48);
       --cal-selected-bg: #FFFFFF;
       --cal-selected-border: rgba(0, 0, 0, 0.12);
       --cal-selected-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 
-      /* Apple Measured Corner Radii */
-      --radius-xs: 8px;                       /* Apple button radius (observed 4 times) */
-      --radius-sm: 11px;                      /* Apple select/input radius (observed 4 times) */
+      --radius-xs: 8px;
+      --radius-sm: 11px;
       --radius: 14px;
       --radius-lg: 18px;
       --radius-xl: 22px;
-      --radius-pill: 980px;                   /* Apple pill radius (observed 64 times) */
+      --radius-pill: 980px;
       --radius-full: 9999px;
 
-      /* Apple Measured Motion & Springs */
       --duration-fast: 0.1s;
       --duration-snappy: 0.24s;
-      --duration-normal: 0.32s;               /* Apple measured transition duration (observed 15 times) */
-      --ease-apple: cubic-bezier(0.4, 0, 0.6, 1); /* Apple measured bezier (observed 17 times) */
+      --duration-normal: 0.32s;
+      --ease-apple: cubic-bezier(0.4, 0, 0.6, 1);
       --ease-spring: cubic-bezier(0.32, 0.72, 0, 1);
       --ease-spring-bounce: cubic-bezier(0.34, 1.25, 0.64, 1);
 
-      /* Apple Measured Typography */
       --font-sans: "SF Pro Text", "SF Pro Display", "SF Pro Icons", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Helvetica, Arial, sans-serif;
       --font-mono: "SF Mono", ui-monospace, Menlo, monospace;
     }
 
     html[data-theme="dark"] {
-      --bg: #000000;                          /* Apple True Black surface */
+      --bg: #000000;
       --bg-secondary: #161617;
-      --card: #1D1D1F;                        /* Apple --sk-glyph-gray surface rgb(29, 29, 31) */
+      --card: #1D1D1F;
       --card-glass: rgba(29, 29, 31, 0.85);
       --chrome-glass: rgba(20, 20, 22, 0.85);
-      --text: #F5F5F7;                        /* Apple light text on dark rgb(245, 245, 247) */
+      --text: #F5F5F7;
       --text-secondary: rgba(255, 255, 255, 0.72);
-      --muted: #86868B;                       /* Apple --sk-fill-gray-secondary rgb(134, 134, 139) */
+      --muted: #86868B;
       --muted-glyph: #86868B;
       --border: rgba(255, 255, 255, 0.12);
       --border-strong: rgba(255, 255, 255, 0.22);
-      --apple-blue: #2997FF;                  /* Apple dark mode blue rgb(41, 151, 255) */
+      --apple-blue: #2997FF;
       --apple-link: #2997FF;
-      --tab-active-color: #FFFFFF;            /* Apple active tab blue */
+      --tab-active-color: #FFFFFF;
       --orange: #F56300;
       --orange-glyph: #F56300;
       --orange-secondary: rgba(245, 99, 0, 0.12);
       --orange-text: #FFFFFF;
-      --green: #30D158;                       /* Apple iOS dark green */
+      --green: #30D158;
       --green-fill: #30D158;
       --green-fg: #000000;
-      --red: #FF453A;                         /* Apple iOS dark red */
+      --red: #FF453A;
       --product-red: #FF453A;
       --red-fg: #000000;
       --ring-track: rgba(255, 255, 255, 0.12);
@@ -90,9 +85,6 @@
       --cal-selected-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
     }
 
-    /* ==========================================================================
-       Apple Design: Response, Latency & Active Feedback (§1)
-       ========================================================================== */
     * {
       -webkit-tap-highlight-color: transparent;
       touch-action: manipulation;
@@ -117,7 +109,6 @@
       transition: transform 100ms cubic-bezier(0.32, 0.72, 0, 1) !important;
     }
 
-    /* Apple Measured Optical Typography (Apple.com Spec) */
     .greeting, .modal-title, .verdict-title {
       letter-spacing: -0.374px;
       line-height: 1.15;
@@ -140,7 +131,6 @@
     p, span, div {
       letter-spacing: -0.224px;
     }
-
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -189,8 +179,6 @@
       font-weight: 600;
     }
 
-    
-    /* ==================== ADMIN DASHBOARD STYLES (D53) ==================== */
     .admin-header {
       display: flex;
       flex-direction: column;
@@ -252,7 +240,6 @@
       background: var(--border);
     }
 
-    /* Cohort Navigation Segmented Pills */
     .admin-cohort-nav {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -284,7 +271,6 @@
       border: 1px solid var(--border);
     }
 
-    /* Sub-Navigation Tabs */
     .admin-subnav-scroll {
       display: flex;
       gap: 6px;
@@ -311,7 +297,6 @@
       border-color: var(--text);
     }
 
-    /* Admin Sub-Panels */
     .admin-subpanel {
       display: flex;
       flex-direction: column;
@@ -325,7 +310,6 @@
       display: none !important;
     }
 
-    /* Student & Attendance Cards */
     .admin-search-wrap {
       position: relative;
     }
@@ -342,8 +326,7 @@
       outline: none;
       border-color: var(--text);
     }
-    
-    /* Decision D103: Compact Apple Student List Row & Batch Exchanger */
+
     .student-list-row {
       display: flex;
       align-items: center;
@@ -516,7 +499,6 @@
       border-color: var(--red);
     }
 
-    /* Group Divider Cards (Inspired by Reference Image) */
     .group-config-header {
       background: var(--card);
       border: 1px solid var(--border);
@@ -618,7 +600,6 @@
     }
     .btn-update-range:hover { opacity: 0.92; }
 
-    /* Feedback Resolver Styles */
     .feedback-filter-bar {
       display: flex;
       gap: 6px;
@@ -714,7 +695,7 @@
       padding-top: 8px;
       border-top: 1px dashed var(--border);
     }
-    /* Apple Segmented Status Pills in Feedback */
+
     .fb-status-opt-btn {
       font-family: var(--font-sans) !important;
       font-size: 11px !important;
@@ -761,7 +742,6 @@
       box-shadow: 0 1px 3px rgba(52, 199, 89, 0.25) !important;
     }
 
-    /* Donations List Manager */
     .donor-manager-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -791,7 +771,6 @@
       color: var(--muted);
     }
 
-    /* Upcoming Exam Dates */
     .exam-schedule-card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -819,7 +798,6 @@
       border-color: rgba(10, 132, 255, 0.35) !important;
     }
 
-    /* Importer Review Staging Grid */
     .staging-table-wrap {
       width: 100%;
       overflow-x: auto;
@@ -862,7 +840,6 @@
       border-radius: 4px;
     }
 
-    /* 390px Phone Shell */
     .phone {
       width: 100%;
       max-width: 390px;
@@ -892,7 +869,6 @@
     }
     .screen.hidden { display: none; }
 
-    /* Header + Companion */
     .header {
       display: flex;
       align-items: center;
@@ -964,7 +940,6 @@
     }
     .companion-img.pop { transform: scale(1.12); }
 
-    /* Auto-Present Toggle */
     .toggle-row {
       display: flex;
       align-items: center;
@@ -1015,7 +990,6 @@
       color: var(--green-fg);
     }
 
-    /* Section Head */
     .section-head {
       display: flex;
       align-items: center;
@@ -1042,7 +1016,6 @@
       font-family: var(--font-sans);
     }
 
-    /* Polished Class Card (Home & Schedule) */
     .class-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -1135,7 +1108,6 @@
       color: var(--red-fg);
     }
 
-    /* Collapsible Primary Subjects */
     .accordion {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -1202,7 +1174,6 @@
     }
     .ring-label { font-size: 14px; color: var(--muted); }
 
-    /* Supported By Footer */
     .footer-support {
       display: flex;
       align-items: center;
@@ -1231,7 +1202,6 @@
     .donor-name.out { transform: translateY(-14px); opacity: 0; }
     .donor-name.prep-in { transform: translateY(14px); opacity: 0; transition: none; }
 
-    /* ================= SCHEDULE PAGE ================= */
     .search-bar {
       display: flex;
       align-items: center;
@@ -1264,7 +1234,6 @@
     }
     .search-clear.hidden { display: none; }
 
-    /* Calendar Card (adapted from calendar.md, anti-slop) */
     .cal-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -1330,7 +1299,6 @@
       font-size: 18px;
     }
 
-    /* Horizontal Week Strip (Swipable Edge-to-Edge Day Pills) */
     .cal-week-wrap {
       display: block !important;
       width: 100% !important;
@@ -1405,14 +1373,13 @@
       color: var(--text);
     }
 
-    /* Month 7-column Grid */
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 4px;
       text-align: center;
     }
-    /* Apple iOS Calendar Styling */
+
     .cal-grid-head {
       font-family: var(--font-sans);
       font-size: 11px;
@@ -1515,7 +1482,6 @@
       gap: 12px;
     }
 
-    /* ================= ATTENDANCE PAGE ================= */
     .pending-verify-card {
       border: 1px solid var(--text);
       background: color-mix(in srgb, var(--text) 10%, transparent);
@@ -1714,7 +1680,6 @@
       color: var(--text);
     }
 
-    /* ================= SIMULATOR PAGE ================= */
     .sim-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -1812,7 +1777,6 @@
       transform: scale(0.98);
     }
 
-    /* Verdict Card */
     .verdict-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -1887,7 +1851,6 @@
       color: var(--muted);
     }
 
-    /* Quick Bunk Steppers */
     .stepper-list {
       display: flex;
       flex-direction: column;
@@ -1946,7 +1909,6 @@
       font-weight: 700;
     }
 
-    /* Auto-Suggest Cards */
     .suggest-card {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -1983,7 +1945,6 @@
       color: var(--bg);
     }
 
-    /* Disclaimer */
     .sim-disclaimer {
       font-size: 12px;
       color: var(--muted);
@@ -1992,7 +1953,6 @@
       padding: 4px 8px;
     }
 
-    /* Toast (Sonner-style Undo) */
     .toast {
       position: absolute;
       bottom: 76px;
@@ -2021,7 +1981,6 @@
       cursor: pointer;
     }
 
-    /* Bottom 5-Tab Navigation */
     .tab-bar {
       position: absolute;
       bottom: 0;
@@ -2114,7 +2073,6 @@
     }
     .tab-badge.hidden { display: none; }
 
-    /* Centered Verify Popup (D29) */
     .modal-backdrop {
       position: absolute;
       inset: 0;
@@ -2216,7 +2174,6 @@
       cursor: pointer;
     }
 
-    /* ==================== PROFILE SCREEN STYLES ==================== */
     .profile-card {
       background: var(--bg-card);
       border: 1px solid var(--border);
@@ -2306,7 +2263,7 @@
       font-size: 12px;
       color: var(--muted);
     }
-    /* Theme & Time Format Segmented Controls (Apple iOS Inset Grouped) */
+
     .theme-segmented {
       display: flex;
       background: rgba(120, 120, 128, 0.12);
@@ -2343,7 +2300,6 @@
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.25);
     }
 
-    /* Circular Ripple View Transitions (DocPrep Style) */
     html[data-theme-transition]::view-transition-group(root) {
       animation-duration: 0.5s;
     }
@@ -2369,7 +2325,6 @@
       }
     }
 
-    /* Quick Theme Toggle Button (Header) */
     .theme-quick-btn {
       width: 36px;
       height: 36px;
@@ -2416,8 +2371,6 @@
       opacity: 1;
     }
 
-    
-    /* Chess.com Inspired Streak Modal */
     .chess-modal-card {
       background: #18181B;
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -2434,7 +2387,6 @@
       transform: scale(0.98);
     }
 
-    /* Attendance Streak Game Widget (ROUTINR Style) */
     .streak-card {
       background: var(--bg-hover);
       border: 1px solid var(--border);
@@ -2531,7 +2483,6 @@
       filter: drop-shadow(0 2px 4px rgba(245, 166, 35, 0.3));
     }
 
-    /* Semicircular Arc Gauge */
     .streak-arc-wrap {
       display: flex;
       align-items: center;
@@ -2540,7 +2491,6 @@
       margin: 4px 0 8px 0;
     }
 
-    /* Perfect Day Celebration Modal & Canvas */
     #celebrationCanvas {
       position: fixed;
       inset: 0;
@@ -2577,7 +2527,6 @@
       100% { transform: translateY(-8px) rotate(3deg); }
     }
 
-    /* Notification Center Styles - Decision D105: Monochrome Theme Accordance (Black & White) */
     .notif-badge-pill {
       position: absolute;
       top: -5px;
@@ -2617,7 +2566,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
     }
 
-    /* Decision D105: Monochromatic Bottom Nav & Admin Counter Badges */
     .tab-badge {
       position: absolute;
       top: 8px;
@@ -2723,7 +2671,7 @@
       border-color: var(--green);
       pointer-events: none;
     }
-    /* Audit trail rows */
+
     .audit-item {
       display: flex;
       flex-direction: column;
@@ -2758,7 +2706,7 @@
       color: var(--muted);
       font-family: var(--font-mono);
     }
-    /* Legal and Danger Zone */
+
     .legal-link-list {
       display: flex;
       flex-direction: column;
@@ -2797,7 +2745,7 @@
     .btn-danger-outline:hover {
       background: var(--red-bg);
     }
-    /* Donor grid */
+
     .donor-chips-grid {
       display: flex;
       flex-wrap: wrap;
@@ -2812,8 +2760,7 @@
       font-size: 13px;
       font-weight: 500;
     }
-  
-    /* Apple Design: Reduced Motion & Transparency Accessibility (§14) */
+
     @media (prefers-reduced-motion: reduce) {
       *, ::before, ::after {
         animation-duration: 0.01ms !important;
@@ -2830,11 +2777,6 @@
       }
     }
 
-  
-    /* ==========================================================================
-       Apple Component Recipes (Measured from https://www.apple.com/)
-       ========================================================================== */
-    /* Apple Primary Button Recipe (#ac-ls-continue) */
     .btn-confirm, #btnCelebrationDone, #btnNotifModalDone, .btn-primary {
       background-color: var(--text) !important;
       color: var(--card) !important;
@@ -2852,7 +2794,6 @@
       opacity: 0.9 !important;
     }
 
-    /* Apple Secondary / Dropdown Button Recipe (#ac-ls-dropdown-select) */
     .btn-dispute, .preview-btn {
       background-color: var(--bg-secondary) !important;
       color: var(--text) !important;
@@ -2864,17 +2805,10 @@
       transition: transform 0.1s cubic-bezier(0.4, 0, 0.6, 1), background-color 0.2s ease !important;
     }
 
-    /* Apple Pill Capsule Badges & Chips */
     .notif-filter-btn, .chip-btn, .streak-day-pill {
       border-radius: var(--radius-pill) !important;
     }
 
-  
-    /* ==========================================================================
-       SENIOR DEV RECOMMENDATIONS: APPLE LIQUID GLASS & COMPONENT SUITE
-       ========================================================================== */
-
-        /* Standard Authentic Apple iOS Switch (No inner icons, clean iOS slide) */
     .switch-btn {
       position: relative !important;
       width: 51px !important;
@@ -2924,9 +2858,7 @@
       transform: translateX(20px) !important;
       background: #FFFFFF !important;
     }
-    /* Note: Liquid stretch and inner icons permanently removed per user instruction */
 
-    /* 2. Apple Activity & Complication Attendance Rings (@magicui/animated-circular-progress-bar) */
     .ring-box {
       position: relative !important;
       width: 52px !important;
@@ -2990,7 +2922,6 @@
       font-variant-numeric: tabular-nums !important;
     }
 
-    /* 3. Magic UI Border Beam (@magicui/border-beam) */
     .border-beam-card {
       position: relative !important;
       overflow: hidden !important;
@@ -3019,7 +2950,6 @@
       }
     }
 
-    /* 4. Magic UI Infinite Marquee (@magicui/marquee) */
     .marquee-container {
       width: 100%;
       overflow: hidden;
@@ -3059,7 +2989,6 @@
       font-weight: 500;
     }
 
-    /* 5. Guglielmo Giannattasio Liquid Glass Floating Island Navbar (@gughigug/liquid-glass-navbar) */
     .tab-bar {
       position: absolute !important;
       bottom: 14px !important;
@@ -3094,7 +3023,6 @@
                   inset 0 -1px 2px 0 rgba(0, 0, 0, 0.35) !important;
     }
 
-    /* Liquid Meniscus Glider */
     .tab-glider {
       position: absolute;
       top: 5px;
@@ -3120,7 +3048,6 @@
       border: 1px solid rgba(255, 255, 255, 0.18) !important;
     }
 
-    /* Tab Items inside Liquid Glass Dock */
     .tab-item {
       position: relative !important;
       z-index: 2 !important;
@@ -3185,12 +3112,6 @@
       display: none !important;
     }
 
-
-    /* ==========================================================================
-       SENIOR DEV RECOMMENDATION: 6 ADVANCED BUTTON COMPONENT SUITE
-       ========================================================================== */
-
-    /* 1. Liquid Glass Action Buttons (@designali-in/components/liquid-glass-button) */
     .att-btn {
       position: relative !important;
       min-height: 44px !important;
@@ -3255,7 +3176,6 @@
       box-shadow: none !important;
     }
 
-    /* Simulate Leave Impact Button (Pure White Liquid Glass) */
     .btn-sim-action {
       position: relative !important;
       width: 100% !important;
@@ -3297,7 +3217,6 @@
       border-color: rgba(255, 255, 255, 0.5) !important;
     }
 
-    /* 2. Pop Button Tactile Feedback Physics (@tom_ui/components/pop-button) */
     .btn-pop, .att-btn, .btn-sim-action, .btn-voxlet-download, .btn-loading-action, .btn-delete-animated, .chip-btn, .btn-primary {
       transform: scale(1) translateY(0);
       transition: transform 0.14s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, background-color 0.2s ease !important;
@@ -3306,7 +3225,6 @@
       transform: scale(0.94) translateY(1px) !important;
     }
 
-    /* 3. Voxlet UI Animated Download Button (@voxlet-ui/components/button-download) */
     .btn-voxlet-download {
       position: relative;
       overflow: hidden;
@@ -3357,7 +3275,6 @@
       z-index: 1;
     }
 
-    /* 4. Loading Submit Button with Morphing States (@ddoemonn/components/loading-button) */
     .btn-loading-action {
       position: relative;
       overflow: hidden;
@@ -3389,7 +3306,6 @@
       to { transform: rotate(360deg); }
     }
 
-    /* 5. Animated Progress Upload Button (@joseestevez520/components/progress-button/failing) */
     .btn-progress-upload {
       position: relative;
       overflow: hidden;
@@ -3414,7 +3330,6 @@
       z-index: 1;
     }
 
-    /* 6. Moumen Soliman Animated Delete Button (@moumensoliman/components/delete-button) */
     .btn-delete-animated {
       position: relative;
       cursor: pointer;
@@ -3433,7 +3348,6 @@
       transform: rotate(-35deg) translate(-2px, -3px);
     }
 
-    /* 7. Motion Button CTA Onboarding (@Shatlyk1011/components/motion-button) */
     .btn-motion-cta {
       position: relative;
       overflow: hidden;
@@ -3450,8 +3364,6 @@
       transform: translateX(5px);
     }
 
-
-    /* 8. Eligibility Popover Card (@anubra266/components/popover-1) */
     .eligi-popover {
       position: absolute;
       bottom: calc(100% + 10px);
@@ -3484,7 +3396,6 @@
       border-color: var(--bg-card) transparent transparent transparent;
     }
 
-    /* 9. Number Stepper Field (@base-ui.com/react/components/number-field) */
     .number-field-stepper {
       display: inline-flex;
       align-items: center;
@@ -3522,7 +3433,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* 10. iOS Style Bottom Sheet (@mobbin bottom sheet) */
     .modal-card {
       border-radius: 24px 24px 0 0 !important;
       position: relative !important;
@@ -3536,11 +3446,6 @@
       display: block;
     }
 
-  
-    /* ========================================================================== */
-    /* Clean Flat Apple-Style Progress Indicators (Decision D80)                  */
-    /* Rings & Horizontal Bars: Solid Neutral/White, No Glows or Drop-Shadows     */
-    /* ========================================================================== */
     .ring-box svg {
       filter: none !important;
     }
@@ -3571,11 +3476,6 @@
       box-shadow: none !important;
     }
 
-
-    /* ========================================================================== */
-    /* Apple Minimalist Modals & Notifications Architecture (Decision D81)        */
-    /* Inset Grouped Cells, Micro-Typography, iOS Notification Center Style       */
-    /* ========================================================================== */
     .notif-item {
       padding: 12px 14px;
       border-radius: var(--radius-lg);
@@ -3653,12 +3553,6 @@
       color: #30D158 !important;
     }
 
-
-    /* ========================================================================== */
-    /* Apple Human Interface Guidelines Color Palette Overrides                   */
-    /* ========================================================================== */
-
-    /* 5. Fix Typo in Variables & 1. Active Tab Color */
     :root {
       --tab-active-color: #000000;
       --orange-text: #FFFFFF;
@@ -3670,7 +3564,6 @@
       --orange-text: #FFFFFF;
     }
 
-    /* 1. Primary Actions & Tabs (Change from Orange to Apple Blue) */
     .preview-btn.primary {
       background: var(--text) !important;
       color: var(--card) !important;
@@ -3678,8 +3571,6 @@
       border-radius: 980px !important;
       font-weight: 600 !important;
     }
-
-    /* .btn-confirm removed blue override */
 
     .tab-item.active {
       color: var(--tab-active-color) !important;
@@ -3694,7 +3585,6 @@
       color: var(--tab-active-color) !important;
     }
 
-    /* 2. Attendance Buttons (Use Exact iOS System Colors) */
     .att-btn.present[aria-pressed="true"] {
       background: #34C759 !important;
       border-color: #34C759 !important;
@@ -3721,7 +3611,6 @@
       color: #FFFFFF !important;
     }
 
-    /* 3. Streak Widget (Remove Gradient) */
     .streak-day-pill.checked {
       background: #34C759 !important;
       background-image: none !important;
@@ -3746,7 +3635,6 @@
       outline: 2px solid #30D158 !important;
     }
 
-    /* 4. Warnings & Verdicts (Use Apple System Orange) */
     .pending-verify-card {
       border-color: #FF9500 !important;
       background: rgba(255, 149, 0, 0.10) !important;
@@ -3778,7 +3666,6 @@
       border-color: #FF9F0A !important;
     }
 
-    /* 5. Pending Tag */
     .pending-tag {
       background: #FF9500 !important;
       color: #FFFFFF !important;
@@ -3790,12 +3677,6 @@
       color: #000000 !important;
     }
 
-
-    /* ========================================================================== */
-    /* High-Contrast 76% Target Marker & Flat Zero-Glow Attendance Buttons (D82)  */
-    /* ========================================================================== */
-
-    /* 1. Razor-Sharp 76% Target Caliper Line */
     .eligi-bar-wrap {
       position: relative !important;
       width: 100% !important;
@@ -3829,14 +3710,12 @@
       box-shadow: 0 0 0 1.5px var(--bg-card) !important;
     }
 
-    /* 2. UPI ID Maximum Contrast Text */
     .upi-id-value,
     #upiIdText {
       color: var(--text) !important;
       font-weight: 700 !important;
     }
 
-    /* 3. Zero Glow Flat Attendance Buttons on Click/Active/Pressed */
     .att-btn,
     .att-btn.present,
     .att-btn.absent,
@@ -3857,12 +3736,6 @@
       outline: none !important;
     }
 
-
-    /* ========================================================================== */
-    /* Apple Segmented Controls, Blue 76% Target & Subject PDF/Excel Styling (D84) */
-    /* ========================================================================== */
-
-    /* Apple Segmented Controls for Mode Switchers (Vacation/Quick & Week/Month) */
     .seg-group {
       display: inline-flex !important;
       background: rgba(120, 120, 128, 0.12) !important;
@@ -3904,7 +3777,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
     }
 
-    /* 76% Target Marker & Label in Consistent Apple Blue Palette */
     .eligi-target-line {
       background: var(--text) !important;
       box-shadow: 0 0 0 1.5px var(--bg-card) !important;
@@ -3922,7 +3794,6 @@
       color: #0A84FF !important;
     }
 
-    /* Support / Help Link Full Visibility */
     #linkOpenHelpModal {
       color: var(--text) !important;
     }
@@ -3931,7 +3802,6 @@
       color: #0A84FF !important;
     }
 
-    /* Theme-Adaptive Black & White Download Button (No Icons, No Emojis) */
     .btn-subj-dl {
       display: inline-flex !important;
       align-items: center !important;
@@ -3971,14 +3841,11 @@
       border-color: rgba(255, 255, 255, 0.35) !important;
     }
 
-    /* Practical Card Warnings */
     html[data-theme="dark"] .can-skip-warn,
     [data-theme="dark"] .can-skip-warn {
       color: #FF9F0A !important;
     }
 
-
-    /* Apple Design System Polish for Admin Console */
     .admin-subtab-btn.active {
       background: var(--text) !important;
       color: #FFFFFF !important;
@@ -4020,8 +3887,6 @@
     }
     .btn-update-range#btnPublishStaged:not([disabled]) { background: #000000 !important; color: #FFFFFF !important; border-color: #000000 !important; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2) !important; }
 
-
-    /* Apple High-Contrast Badges (Purge Invisible White-on-Orange Text) */
     .check-badge {
       display: inline-flex !important;
       align-items: center !important;
@@ -4060,25 +3925,16 @@
       border-color: rgba(10, 132, 255, 0.35) !important;
     }
 
-  
-    /* ==========================================================================
-       D88: Apple HIG Contrast & Form Control Theme Precision
-       - Explicit select & select option theming (eliminates white-on-white popups)
-       - .admin-role-btn capsule styling (never turns into an empty orange box)
-       - High-contrast --orange-text for light/dark backgrounds
-       - Pure Apple HIG border, background & text contrast
-       ========================================================================== */
     :root {
       color-scheme: light;
-      --orange-text: #D97706; /* Accessible high-contrast amber on light card */
+      --orange-text: #D97706;
     }
     html[data-theme="dark"],
     [data-theme="dark"] {
       color-scheme: dark;
-      --orange-text: #FF9F0A; /* Crisp Apple orange on dark card */
+      --orange-text: #FF9F0A;
     }
 
-    /* Form Controls & Native Option Dropdown Popups */
     select {
       color-scheme: light;
     }
@@ -4103,7 +3959,6 @@
       color: #1D1D1F !important;
     }
 
-    /* Admin Role Pill Button (Batch Admin / Super Admin) */
     .admin-role-btn {
       font-size: 11.5px !important;
       font-weight: 600 !important;
@@ -4136,7 +3991,6 @@
       color: inherit !important;
     }
 
-    /* High contrast for badges on orange backgrounds */
     .verdict-badge.tight,
     .admin-badge.orange,
     .pending-tag,
@@ -4156,7 +4010,6 @@
       color: #000000 !important;
     }
 
-    /* Subtab and Card Contrast Cleanups */
     .admin-subtab-btn[data-subtab="access"] {
       border-color: var(--border) !important;
       color: var(--text) !important;
@@ -4170,16 +4023,6 @@
       color: #0A84FF !important;
     }
 
-  
-    /* ==========================================================================
-       GlassyUI Component System (https://glassyui.com)
-       - @glassyui/glass-select (https://glassyui.com/components/glass-select)
-       - @glassyui/glass-segmented-control (https://glassyui.com/components/glass-segmented-control)
-       - @glassyui/glass-toast (https://glassyui.com/components/glass-toast)
-       - @glassyui/glass-skeleton (https://glassyui.com/components/glass-skeleton)
-       ========================================================================== */
-
-    /* 1. @glassyui/glass-select */
     .glass-select,
     select.glass-select,
     select.modal-input,
@@ -4238,7 +4081,6 @@
       box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.25) !important;
     }
 
-    /* 2. @glassyui/glass-segmented-control */
     .glass-segmented,
     .seg-group,
     .theme-segmented,
@@ -4330,7 +4172,6 @@
       transform: translateY(-0.5px);
     }
 
-    /* 3. @glassyui/glass-toast */
     .glass-toast {
       position: absolute;
       bottom: 80px;
@@ -4426,7 +4267,6 @@
       color: #FFFFFF !important;
     }
 
-    /* 4. @glassyui/glass-skeleton */
     @keyframes glassSkeletonShimmer {
       0% {
         background-position: 200% 0;
@@ -4494,14 +4334,6 @@
       pointer-events: none;
     }
 
-  
-    /* ==========================================================================
-       D90: Admin 4-Tab / 5-Tab Navigation Suite & Minimalist Batch Pill
-       - 4-tab bar (Upload, Schedule, Feedback, Students) for Batch Admin
-       - 5-tab bar (+ Donation) for Super Admin
-       - Top corner batch name (zero extra text) for Batch Admin
-       - GlassyUI Glass Segmented Control for Feedback (All, Open, In Progress, Draft, Resolved)
-       ========================================================================== */
     .admin-tab-nav {
       display: grid !important;
       grid-template-columns: repeat(4, 1fr) !important;
@@ -4581,7 +4413,6 @@
       justify-content: center;
     }
 
-    /* Top Corner Batch Name (Batch Admin only, zero extra text) */
     .batch-corner-pill {
       display: inline-flex;
       align-items: center;
@@ -4606,7 +4437,6 @@
       display: none !important;
     }
 
-    /* Feedback Filter Segmented Control */
     .feedback-filter-bar {
       display: grid !important;
       grid-template-columns: repeat(5, 1fr) !important;
@@ -4623,15 +4453,13 @@
       min-height: 28px !important;
     }
 
-  
-    /* Admin Bottom Liquid Glass Navigation Bar & Glass Selects */
     .admin-tab-bar {
       grid-template-columns: repeat(5, 1fr) !important;
     }
     .admin-tab-bar.has-super {
       grid-template-columns: repeat(6, 1fr) !important;
     }
-    /* Admin Weekly Schedule Card & Day Blocks */
+
     .admin-day-block {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -4797,8 +4625,7 @@
       padding: 0 3px;
       border: 1.5px solid var(--bg-card);
     }
-  
-    /* ==================== MANAGEMENT BAR / DYNAMIC EXPANSION (management-bar.html) ==================== */
+
     .tab-bar,
     .admin-tab-bar {
       position: absolute !important;
@@ -4922,7 +4749,6 @@
       transform: scale(0.96) !important;
     }
 
-    /* ==================== Ruixen UI NotificationsAlt Patterns ==================== */
     .ruixen-notif-card {
       display: flex;
       align-items: flex-start;
@@ -4991,7 +4817,6 @@
       box-shadow: 0 0 6px var(--text);
     }
 
-    /* ==================== iOS Settings Inset Grouped (Pasted image 20261116001042.png) ==================== */
     .settings-section-header {
       font-size: 11.5px;
       font-weight: 600;
@@ -5092,8 +4917,6 @@
       color: #FF453A !important;
     }
 
-  
-    /* Streak Widget: Pure Apple White Styling */
     .streak-day-pill.checked {
       background: #FFFFFF !important;
       background-image: none !important;
@@ -5116,7 +4939,6 @@
       outline: 2px solid rgba(255, 255, 255, 0.8) !important;
     }
 
-    /* High Contrast Fix for Notifications Sheet (Image 1) */
     html[data-theme="dark"] #notifModal .ruixen-notif-container {
       background: #1C1C1E !important;
       border: 1px solid rgba(255, 255, 255, 0.2) !important;
@@ -5187,8 +5009,6 @@
       border: 1px solid rgba(255, 45, 85, 0.35) !important;
     }
 
-  
-    /* Apple Switch & Switch Button Direct Rules */
     .apple-switch, .switch-btn {
       position: relative !important;
       width: 51px !important;
@@ -5253,8 +5073,6 @@
       background: #FFFFFF !important;
     }
 
-  
-    /* Navigation Bar Active State: 100% Apple Neutral Monochrome (ZERO BLUE) */
     .tab-item.active,
     .tab-item.active span,
     .tab-item.active .mb-label,
@@ -5282,10 +5100,6 @@
       opacity: 1 !important;
     }
 
-  
-    /* =========================================================================
-       Clean Minimalist High-Contrast Notifications Center (Light & Dark)
-       ========================================================================= */
     #notifModal.modal-backdrop {
       background: rgba(0, 0, 0, 0.45) !important;
       backdrop-filter: blur(14px) !important;
@@ -5305,15 +5119,14 @@
       width: 100% !important;
       max-width: 360px !important;
       box-sizing: border-box !important;
-      
-      /* Light Mode: Solid Apple Pure White Surface */
+
       background: #FFFFFF !important;
       border: 1px solid rgba(0, 0, 0, 0.12) !important;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.22) !important;
       color: #000000 !important;
     }
     html[data-theme="dark"] #notifModal .ruixen-notif-container {
-      /* Dark Mode: Solid Apple Deep Onyx Surface */
+
       background: #1C1C1E !important;
       border: 1px solid rgba(255, 255, 255, 0.2) !important;
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6) !important;
@@ -5442,7 +5255,6 @@
       gap: 8px !important;
     }
 
-    /* Minimalist High-Contrast Cards (NO ICON BOX) */
     .ruixen-notif-card {
       display: block !important;
       padding: 12px 14px !important;
@@ -5450,7 +5262,7 @@
       box-sizing: border-box !important;
       transition: transform 0.16s ease, background 0.16s ease !important;
       cursor: pointer !important;
-      
+
       background: #F8F9FA !important;
       border: 1px solid #E5E7EB !important;
     }
@@ -5567,7 +5379,6 @@
       color: #000000 !important;
     }
 
-    /* Minimalist Badges */
     .ruixen-badge-blue {
       background: rgba(0, 0, 0, 0.08) !important;
       color: #000000 !important;
@@ -5597,8 +5408,6 @@
       color: #30D158 !important;
     }
 
-  
-    /* Decision D105: Liquid Glass & Contrast Buttons (Zero harsh orange or bright blue) */
     .btn-update-range {
       width: 100% !important;
       padding: 8px 12px !important;
@@ -5641,7 +5450,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
     }
 
-    /* Clean white liquid glass buttons & X close buttons in Light mode */
     html[data-theme="light"] .chip-btn,
     html[data-theme="light"] .modal-close,
     html[data-theme="light"] .notif-close-btn,
@@ -5678,10 +5486,6 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3) !important;
     }
 
-  
-    /* ========================================================================= */
-    /* COMPREHENSIVE ARCHITECTURAL FIX: FIXED PHONE FRAME, PINNED TAB BAR, ZERO-JANK SCROLL */
-    /* ========================================================================= */
     html, body {
       height: 100% !important;
       margin: 0 !important;
@@ -5793,7 +5597,6 @@
       }
     }
 
-    /* Apple Monochrome Liquid Glass Buttons (Zero Blue, Zero Orange) */
     .btn-confirm,
     #verifyConfirm {
       background: #000000 !important;
@@ -5869,7 +5672,6 @@
       box-shadow: 0 0 0 2px var(--border) !important;
     }
 
-    /* Monochrome Notification Badges (No red!) */
     .notif-badge-pill,
     #profHeaderNotifBadge,
     #homeNotifBadge,
@@ -5900,11 +5702,6 @@
       border: 2px solid var(--bg) !important;
     }
 
-  
-    /* ========================================================================= */
-    /* AUTHORITATIVE MONOCHROME & LIQUID GLASS OVERRIDES (DECISION D108)        */
-    /* ========================================================================= */
-    /* 1. Confirm and Dispute Action Buttons */
     .btn-confirm,
     #verifyConfirm,
     #cardVerifyConfirm {
@@ -5959,7 +5756,6 @@
       border: 1px solid rgba(255, 255, 255, 0.2) !important;
     }
 
-    /* 2. Admin Update Range & Staged Publish Buttons (Zero Orange / Zero Blue) */
     .btn-update-range,
     #btnPublishStaged {
       background: #000000 !important;
@@ -5981,7 +5777,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
     }
 
-    /* 3. Notification Badges - Pure Monochrome (Zero Red) */
     .notif-badge-pill,
     #homeNotifBadge,
     #schedNotifBadge,
@@ -6016,7 +5811,6 @@
       box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5) !important;
     }
 
-    /* 4. Phone Shell and Scroll Architecture (Fixed Height, Floating Bar At Bottom) */
     html {
       height: 100% !important;
     }
@@ -6080,8 +5874,6 @@
       pointer-events: auto !important;
     }
 
-  
-    /* Decision D109: High-Contrast Pure White Card Pill for Selected Date in Schedule Week */
     .cal-day-pill.selected {
       background: #FFFFFF !important;
       color: #000000 !important;

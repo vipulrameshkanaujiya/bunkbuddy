@@ -1,11 +1,7 @@
-/**
- * BunkBuddy 2.0 — Authentication Guards & Domain Verification
- * 
- * Enforces institutional OAuth boundaries, age gates, and RBAC roles.
- */
+
 
 export const INSTITUTIONAL_DOMAIN = 'aiims.edu';
-export const MINIMUM_LEGAL_AGE = 13; // Statutory COPPA minimum
+export const MINIMUM_LEGAL_AGE = 13;
 
 export type UserRole = 'STUDENT' | 'BATCH_ADMIN' | 'SUPER_ADMIN';
 
@@ -19,9 +15,6 @@ export interface AuthSession {
   birthYear?: number;
 }
 
-/**
- * Validates that an authenticated email matches the verified AIIMS institutional domain.
- */
 export function validateInstitutionalEmail(email: string): boolean {
   if (!email) return false;
   const normalized = email.trim().toLowerCase();

@@ -1,8 +1,4 @@
 #!/usr/bin/env node
-/**
- * CI Check: Magic Number Lint (D27)
- * Ensures no hardcoded literal 0.76 or 76 appears in application logic outside lib/attendance/config.ts
- */
 
 const fs = require('fs');
 const path = require('path');
@@ -32,7 +28,7 @@ function scanDir(dir) {
         continue;
       }
       const content = fs.readFileSync(fullPath, 'utf8');
-      // Look for magic number 0.76 or literal 76 used in comparison or math
+
       const matches = content.match(/(===|==|>=|<=|>|<|\*|\/|\+|-)\s*(0\.76|76\b)/g);
       if (matches) {
         console.error(`[MAGIC NUMBER LINT ERROR] Found unauthorized literal threshold in ${relPath}: ${matches.join(', ')}`);

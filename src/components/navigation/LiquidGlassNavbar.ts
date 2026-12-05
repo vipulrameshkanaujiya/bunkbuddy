@@ -1,14 +1,4 @@
-/**
- * BunkBuddy 2.0 — Liquid Glass Floating Island Navigation Component
- * 
- * Enforces:
- * - Exactly 5 tabs locked to 5-column CSS grid (Decision D50)
- * - Monochrome active typography & luminescent SVG stroke (Decision D51, D105, D108)
- * - Tactile haptic click physics (HapticsService.light)
- * - TabGlider spring meniscus sliding physics
- * - Safe DOM construction (zero unsanitized dynamic innerHTML)
- * - Clean event listener lifecycle management
- */
+
 
 import { HapticsService } from '../../services/haptics';
 import { TabGlider } from './TabGlider';

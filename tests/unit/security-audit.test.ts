@@ -1,15 +1,4 @@
-/**
- * BunkBuddy 2.0 — Phase 4: Comprehensive Security Audits & Penetration Testing Suite
- * 
- * Verifies:
- * 1. Insecure Direct Object Reference (IDOR) Defenses
- * 2. Privilege Escalation Prevention
- * 3. SQL Injection (SQLi) Payload Fuzzing
- * 4. Cross-Site Scripting (XSS) Fuzzing & DOMPurify Sanitization
- * 5. Rate-Limiting & Flood / Brute-Force Throttling
- * 6. DPDP Act 2023 Data Minimization Audit
- * 7. Device Integrity, Frida Hook Detection & Memory Hygiene
- */
+
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { apiRouter } from '../../src/backend/api/router';
@@ -28,7 +17,7 @@ describe('Phase 4: Dynamic Application Security Testing (DAST) & Penetration Aud
   let adminToken: string;
 
   beforeEach(async () => {
-    // Generate valid JWT tokens for Student A, Student B, and Batch Admin
+
     const tokensA = await authService.issueTokens({
       id: 'usr_student_a_24001',
       email: 'student.a@aiims.edu',
@@ -60,9 +49,6 @@ describe('Phase 4: Dynamic Application Security Testing (DAST) & Penetration Aud
     adminToken = tokensAdmin.accessToken;
   });
 
-  // =========================================================================
-  // 1. INSECURE DIRECT OBJECT REFERENCE (IDOR)
-  // =========================================================================
   describe('1. Insecure Direct Object Reference (IDOR) Defenses', () => {
     it('blocks Student A from accessing Student B attendance records with 403 Forbidden', async () => {
       const res = await apiRouter.handle({
@@ -212,13 +198,10 @@ describe('Phase 4: Dynamic Application Security Testing (DAST) & Penetration Aud
 
       expect(res.status).toBe(201);
       expect(res.body.reason).toContain(`DROP TABLE students`);
-      // Value is treated as passive literal text and properly stored/escaped
+
     });
   });
 
-  // =========================================================================
-  // 4. CROSS-SITE SCRIPTING (XSS) FUZZING & DOMPURIFY SANITIZATION
-  // =========================================================================
   describe('4. Cross-Site Scripting (XSS) Fuzzing & DOMPurify Sanitization', () => {
     const XSS_PAYLOADS = [
       `<script>alert('XSS-EXPLOIT')</script>`,
