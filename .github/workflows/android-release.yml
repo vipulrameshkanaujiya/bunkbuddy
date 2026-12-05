@@ -48,8 +48,8 @@ jobs:
 
       - name: Build Web Bundle
         env:
-          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_URL || 'https://mfhsrnznhcvnrgdajhtk.supabase.co' }}
-          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY != '' && secrets.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1maHNybnpuaGN2bnJnZGFqaHRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0Mzc1MTgsImV4cCI6MjExMTAxMzUxOH0.n1xWLSwxcFYbLA_N3bHshb3IsR2sMf_MR-0VD5Bj4ZM' }}
+          VITE_SUPABASE_URL: ${{ startsWith(secrets.VITE_SUPABASE_URL, 'https://') && secrets.VITE_SUPABASE_URL || 'https://mfhsrnznhcvnrgdajhtk.supabase.co' }}
+          VITE_SUPABASE_ANON_KEY: ${{ startsWith(secrets.VITE_SUPABASE_ANON_KEY, 'eyJ') && secrets.VITE_SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1maHNybnpuaGN2bnJnZGFqaHRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0Mzc1MTgsImV4cCI6MjExMTAxMzUxOH0.n1xWLSwxcFYbLA_N3bHshb3IsR2sMf_MR-0VD5Bj4ZM' }}
         run: npm run build
 
       - name: Synchronize Capacitor Android Assets
