@@ -9501,7 +9501,11 @@
     const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
     if (btnGoogleSignIn) {
       btnGoogleSignIn.addEventListener('click', async () => {
-        if (window.bunkbuddySupabase?.isConfigured && window.bunkbuddySupabase?.signInWithGoogle) {
+        if (!window.bunkbuddySupabase) {
+          showToast('Google Sign-In module failed to initialize.');
+          return;
+        }
+        if (window.bunkbuddySupabase.isConfigured && window.bunkbuddySupabase.signInWithGoogle) {
           showToast('Connecting to Google Identity...');
           const result = await window.bunkbuddySupabase.signInWithGoogle();
           if (result && !result.success) {

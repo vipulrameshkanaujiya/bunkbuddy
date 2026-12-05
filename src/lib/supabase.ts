@@ -1,9 +1,13 @@
 
 
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
+import { Browser } from '@capacitor/browser';
 
-const SUPABASE_URL = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SUPABASE_URL) || '';
-const SUPABASE_ANON_KEY = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SUPABASE_ANON_KEY) || '';
+const DEFAULT_SUPABASE_URL = 'https://mfhsrnznhcvnrgdajhtk.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im1maHNybnpuaGN2bnJnZGFqaHRrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU0Mzc1MTgsImV4cCI6MjExMTAxMzUxOH0.n1xWLSwxcFYbLA_N3bHshb3IsR2sMf_MR-0VD5Bj4ZM';
+
+const SUPABASE_URL = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SUPABASE_URL) || DEFAULT_SUPABASE_URL;
+const SUPABASE_ANON_KEY = (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_SUPABASE_ANON_KEY) || DEFAULT_SUPABASE_ANON_KEY;
 
 export const isSupabaseConfigured: boolean = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
@@ -271,7 +275,11 @@ export async function signInWithGoogle(): Promise<{ success: boolean; error: str
   }
 
   if (isNative && data?.url) {
-    window.open(data.url, '_system');
+    try {
+      await Browser.open({ url: data.url, presentationStyle: 'popover' });
+    } catch {
+      window.open(data.url, '_system');
+    }
   }
 
   return { success: true, error: null };

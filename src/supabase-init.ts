@@ -1,6 +1,7 @@
 
 
 import { App as CapacitorApp } from '@capacitor/app';
+import { Browser } from '@capacitor/browser';
 import {
   supabase,
   resolveUserAccessFromDatabase,
@@ -68,6 +69,7 @@ if (supabase) {
     CapacitorApp.addListener('appUrlOpen', async ({ url }) => {
       if (!url || !url.includes('login-callback')) return;
       try {
+        await Browser.close().catch(() => {});
         const parsed = new URL(url);
         const hashParams = new URLSearchParams(parsed.hash ? parsed.hash.replace(/^#/, '') : '');
         const accessToken = hashParams.get('access_token');
