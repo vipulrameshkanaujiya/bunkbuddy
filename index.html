@@ -9385,6 +9385,12 @@
       if (session.roll && String(session.roll).trim().length === 5) {
         fetchStudentAttendanceFromDatabase(session.roll, session.email, session.cohort);
       }
+      if (typeof window.syncScheduleFromDatabase === 'function') {
+        window.syncScheduleFromDatabase(cohortKey);
+      }
+      if (typeof window.ensureCohortRealtimeSync === 'function') {
+        window.ensureCohortRealtimeSync(cohortKey);
+      }
     }
 
     async function resolveAndLoginUser(userData) {
@@ -9766,6 +9772,13 @@
           if (typeof syncAdminScheduleToStudent === 'function') {
             syncAdminScheduleToStudent(rollInfo.cohort);
           }
+          if (typeof window.syncScheduleFromDatabase === 'function') {
+            window.syncScheduleFromDatabase(rollInfo.cohort);
+          }
+          if (typeof window.ensureCohortRealtimeSync === 'function') {
+            window.ensureCohortRealtimeSync(rollInfo.cohort);
+          }
+          fetchStudentAttendanceFromDatabase(studentRoll, current.email, rollInfo.cohort);
           if (window.bunkbuddySupabase?.upsertUserOnboardingToDatabase) {
             const birthYearEl = document.getElementById('obDobYear');
             const parsedBirthYear = birthYearEl && birthYearEl.value ? parseInt(birthYearEl.value, 10) : undefined;
@@ -9780,8 +9793,6 @@
             }).then(() => {
               fetchStudentAttendanceFromDatabase(studentRoll, current.email, current.cohort);
             }).catch(() => {});
-          } else {
-            fetchStudentAttendanceFromDatabase(studentRoll, current.email, current.cohort);
           }
         } catch (e) {
           console.warn('[BunkBuddy] Failed updating user session:', e);
@@ -13474,10 +13485,101 @@
     let adminEditingClassRef = null;
     let adminPendingDeleteRef = null;
 
-    function saveAdminCalendarStore() {
+    function saveAdminCalendarStore(targetCohort) {
       try {
         localStorage.setItem('bunkbuddy_calendar_schedule_v1', JSON.stringify(adminCalendarScheduleStore));
       } catch (e) {}
+      const cohortKey = targetCohort || currentAdminCohort || '';
+      if (cohortKey && window.bunkbuddySupabase?.publishScheduleToDatabase) {
+        let adminEmail = '';
+        try {
+          const sRaw = localStorage.getItem('bunkbuddy_user_session');
+          if (sRaw) adminEmail = JSON.parse(sRaw).email || '';
+        } catch (e) {}
+        window.bunkbuddySupabase.publishScheduleToDatabase(
+          cohortKey,
+          adminCalendarScheduleStore[cohortKey] || {},
+          adminEmail
+        ).then((res) => {
+          if (res && !res.success && typeof showToast === 'function') {
+            showToast('Schedule cloud sync failed: ' + (res.error || 'Admin sign-in required'));
+          }
+        }).catch(() => {});
+      }
+    }
+
+    async function syncScheduleFromDatabase(cohort) {
+      const targetCohort = cohort || currentAdminCohort || '2026';
+      if (!window.bunkbuddySupabase?.fetchScheduleFromDatabase) return;
+      try {
+        const remoteMap = await window.bunkbuddySupabase.fetchScheduleFromDatabase(targetCohort);
+        if (remoteMap && typeof remoteMap === 'object') {
+          adminCalendarScheduleStore[targetCohort] = remoteMap;
+          try {
+            localStorage.setItem('bunkbuddy_calendar_schedule_v1', JSON.stringify(adminCalendarScheduleStore));
+          } catch (e) {}
+          syncAdminScheduleToStudent(targetCohort);
+          if (typeof renderAdminScheduleView === 'function' && currentAdminCohort === targetCohort) {
+            renderAdminScheduleView();
+          }
+        }
+      } catch (e) {}
+    }
+    window.syncScheduleFromDatabase = syncScheduleFromDatabase;
+
+    let _lastRealtimeCohort = '';
+    function ensureCohortRealtimeSync(cohort) {
+      const targetCohort = String(cohort || '').trim();
+      if (!targetCohort || !window.bunkbuddySupabase?.subscribeToCohortRealtime) return;
+      if (_lastRealtimeCohort === targetCohort) return;
+      _lastRealtimeCohort = targetCohort;
+
+      window.bunkbuddySupabase.subscribeToCohortRealtime(targetCohort, {
+        onAttendanceChange: () => {
+          try {
+            const raw = localStorage.getItem('bunkbuddy_user_session');
+            const s = raw ? JSON.parse(raw) : {};
+            if (s.roll || s.email || s.cohort) {
+              fetchStudentAttendanceFromDatabase(s.roll || '', s.email || '', s.cohort || targetCohort);
+              if (typeof renderStudentPublishedPastAttendance === 'function') {
+                renderStudentPublishedPastAttendance(s.cohort || targetCohort, s.roll || '');
+              }
+            }
+          } catch (e) {}
+        },
+        onScheduleChange: (remoteMap) => {
+          if (remoteMap && typeof remoteMap === 'object') {
+            adminCalendarScheduleStore[targetCohort] = remoteMap;
+            try {
+              localStorage.setItem('bunkbuddy_calendar_schedule_v1', JSON.stringify(adminCalendarScheduleStore));
+            } catch (e) {}
+            syncAdminScheduleToStudent(targetCohort);
+            if (typeof renderAdminScheduleView === 'function' && currentAdminCohort === targetCohort) {
+              renderAdminScheduleView();
+            }
+          }
+        }
+      });
+    }
+    window.ensureCohortRealtimeSync = ensureCohortRealtimeSync;
+
+    if (!window.__bbVisibilitySyncBound) {
+      window.__bbVisibilitySyncBound = true;
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible' && window.__bbAppFlowState === 'app') {
+          try {
+            const raw = localStorage.getItem('bunkbuddy_user_session');
+            const s = raw ? JSON.parse(raw) : {};
+            const c = s.cohort || (s.roll ? resolveCohortFromRoll(s.roll).cohort : '');
+            if (c) {
+              syncScheduleFromDatabase(c);
+              if (s.roll || s.email) {
+                fetchStudentAttendanceFromDatabase(s.roll || '', s.email || '', c);
+              }
+            }
+          } catch (e) {}
+        }
+      });
     }
 
     function syncAdminScheduleToStudent(cohort) {
@@ -16197,8 +16299,12 @@ const scheduleStagingRowsHTML = `
                 const s = JSON.parse(sRaw);
                 if (s.roll) fetchStudentAttendanceFromDatabase(s.roll, s.email, s.cohort);
               }
+            } else if (res && !res.success && typeof showToast === 'function') {
+              showToast('Attendance cloud sync failed: ' + (res.error || 'Admin sign-in required'));
             }
-          } catch (e) {}
+          } catch (e) {
+            if (typeof showToast === 'function') showToast('Attendance cloud sync error');
+          }
         })();
       }
 

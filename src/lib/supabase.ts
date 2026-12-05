@@ -728,3 +728,122 @@ export async function signOutUser(): Promise<{ success: boolean; error: string |
   }
   return { success: true, error: null };
 }
+
+export async function publishScheduleToDatabase(
+  cohort: string,
+  scheduleJson: Record<string, any[]>,
+  updatedBy?: string
+): Promise<{ success: boolean; error?: string }> {
+  if (!supabase || !cohort) {
+    return { success: false, error: 'Supabase not configured or missing cohort' };
+  }
+  try {
+    const cleanCohort = String(cohort).trim();
+    const { error } = await supabase
+      .from('published_schedules')
+      .upsert(
+        {
+          cohort: cleanCohort,
+          schedule_json: scheduleJson || {},
+          updated_by: updatedBy || null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'cohort' }
+      );
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to publish schedule' };
+  }
+}
+
+export async function fetchScheduleFromDatabase(
+  cohort: string
+): Promise<Record<string, any[]> | null> {
+  if (!supabase || !cohort) return null;
+  try {
+    const cleanCohort = String(cohort).trim();
+    const { data, error } = await supabase
+      .from('published_schedules')
+      .select('schedule_json')
+      .eq('cohort', cleanCohort)
+      .maybeSingle();
+    if (error || !data?.schedule_json) return null;
+    return data.schedule_json as Record<string, any[]>;
+  } catch (err) {
+    console.warn('[Supabase] Failed to fetch schedule:', err);
+    return null;
+  }
+}
+
+let activeRealtimeChannel: any = null;
+let activeRealtimeCohort = '';
+
+export function subscribeToCohortRealtime(
+  cohort: string,
+  callbacks: {
+    onAttendanceChange?: () => void;
+    onScheduleChange?: (scheduleJson: Record<string, any[]>) => void;
+  }
+): () => void {
+  const cleanCohort = String(cohort || '').trim();
+  if (!supabase || !cleanCohort) return () => {};
+
+  if (activeRealtimeChannel && activeRealtimeCohort === cleanCohort) {
+    return () => {
+      if (activeRealtimeChannel && supabase) {
+        supabase.removeChannel(activeRealtimeChannel);
+        activeRealtimeChannel = null;
+        activeRealtimeCohort = '';
+      }
+    };
+  }
+
+  if (activeRealtimeChannel) {
+    supabase.removeChannel(activeRealtimeChannel);
+    activeRealtimeChannel = null;
+    activeRealtimeCohort = '';
+  }
+
+  const channel = supabase
+    .channel(`cohort-sync-${cleanCohort}`)
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'published_attendance',
+        filter: `cohort=eq.${cleanCohort}`,
+      },
+      () => {
+        if (callbacks.onAttendanceChange) callbacks.onAttendanceChange();
+      }
+    )
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'published_schedules',
+        filter: `cohort=eq.${cleanCohort}`,
+      },
+      (payload: any) => {
+        const nextJson = payload?.new?.schedule_json;
+        if (nextJson && callbacks.onScheduleChange) {
+          callbacks.onScheduleChange(nextJson as Record<string, any[]>);
+        }
+      }
+    )
+    .subscribe();
+
+  activeRealtimeChannel = channel;
+  activeRealtimeCohort = cleanCohort;
+
+  return () => {
+    if (activeRealtimeChannel === channel && supabase) {
+      supabase.removeChannel(channel);
+      activeRealtimeChannel = null;
+      activeRealtimeCohort = '';
+    }
+  };
+}
