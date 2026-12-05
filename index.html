@@ -6356,11 +6356,43 @@
   </style>
   <script>
     window.__supabaseInitError = '';
+    window.__bbDebugLogs = [];
+    window.__bbPushDebug = function(level, msg) {
+      try {
+        var ts = new Date().toISOString().slice(11, 23);
+        window.__bbDebugLogs.push('[' + ts + '] [' + level + '] ' + String(msg));
+        if (window.__bbDebugLogs.length > 150) window.__bbDebugLogs.shift();
+        if (typeof window.__bbRenderDebugBadge === 'function') window.__bbRenderDebugBadge();
+      } catch (_) {}
+    };
     window.addEventListener('error', function(e) {
+      var detail = e && e.message ? (e.message + (e.lineno ? ' @' + e.lineno + ':' + e.colno : '')) : 'Unknown error';
+      if (e && e.error && e.error.stack) detail += '\n' + e.error.stack;
       if (!window.bunkbuddySupabase && !window.__supabaseInitError && e && e.message) {
         window.__supabaseInitError = e.message;
       }
+      window.__bbPushDebug('ERROR', detail);
     });
+    window.addEventListener('unhandledrejection', function(e) {
+      var reason = e && e.reason ? (e.reason.stack || e.reason.message || String(e.reason)) : 'Unhandled rejection';
+      window.__bbPushDebug('REJECT', reason);
+    });
+    (function() {
+      var origErr = console.error;
+      var origWarn = console.warn;
+      console.error = function() {
+        try {
+          window.__bbPushDebug('CONSOLE.ERROR', Array.prototype.slice.call(arguments).map(String).join(' '));
+        } catch (_) {}
+        return origErr.apply(console, arguments);
+      };
+      console.warn = function() {
+        try {
+          window.__bbPushDebug('CONSOLE.WARN', Array.prototype.slice.call(arguments).map(String).join(' '));
+        } catch (_) {}
+        return origWarn.apply(console, arguments);
+      };
+    })();
   </script>
   <script type="module" src="/src/supabase-init.ts"></script>
 </head>
@@ -16377,6 +16409,88 @@ const scheduleStagingRowsHTML = `
       });
     }
 
+  </script>
+  <button type="button" id="bbDebugBtn" style="position:fixed;top:52px;right:14px;z-index:999999;background:#111111;color:#FFFFFF;border:1px solid rgba(255,255,255,0.22);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;font-family:monospace;box-shadow:0 4px 14px rgba(0,0,0,0.28);cursor:pointer;">Debug</button>
+  <div id="bbDebugModal" style="display:none;position:fixed;inset:0;z-index:1000000;background:rgba(0,0,0,0.92);color:#F5F5F5;padding:48px 14px 20px;font-family:monospace;font-size:11px;flex-direction:column;gap:10px;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+      <strong style="font-size:13px;">BunkBuddy Debug Console</strong>
+      <div style="display:flex;gap:8px;">
+        <button type="button" id="bbDebugCopy" style="background:#FFFFFF;color:#111111;border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;">Copy Logs</button>
+        <button type="button" id="bbDebugClose" style="background:#333333;color:#FFFFFF;border:1px solid #555555;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600;">Close</button>
+      </div>
+    </div>
+    <pre id="bbDebugContent" style="flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#1A1A1A;border:1px solid #333333;border-radius:10px;padding:10px;margin:0;line-height:1.45;"></pre>
+  </div>
+  <script>
+    (function() {
+      var btn = document.getElementById('bbDebugBtn');
+      var modal = document.getElementById('bbDebugModal');
+      var content = document.getElementById('bbDebugContent');
+      var copyBtn = document.getElementById('bbDebugCopy');
+      var closeBtn = document.getElementById('bbDebugClose');
+      function buildReport() {
+        var cap = window.Capacitor;
+        var bb = window.bunkbuddySupabase;
+        var lines = [
+          '=== RUNTIME STATUS ===',
+          'URL: ' + location.href,
+          'UA: ' + navigator.userAgent,
+          'Capacitor: ' + Boolean(cap),
+          'isNativePlatform: ' + Boolean(cap && cap.isNativePlatform && cap.isNativePlatform()),
+          'bunkbuddySupabase: ' + typeof bb,
+          'isConfigured: ' + Boolean(bb && bb.isConfigured),
+          'supabaseClient: ' + Boolean(bb && bb.supabase),
+          'signInWithGoogle: ' + typeof (bb && bb.signInWithGoogle),
+          '__supabaseInitError: ' + (window.__supabaseInitError || '(none)'),
+          '',
+          '=== CAPTURED LOGS (' + (window.__bbDebugLogs ? window.__bbDebugLogs.length : 0) + ') ===',
+        ];
+        if (window.__bbDebugLogs && window.__bbDebugLogs.length) {
+          lines = lines.concat(window.__bbDebugLogs);
+        } else {
+          lines.push('(no errors or warnings captured)');
+        }
+        return lines.join('\n');
+      }
+      window.__bbRenderDebugBadge = function() {
+        if (!btn) return;
+        var count = window.__bbDebugLogs ? window.__bbDebugLogs.length : 0;
+        btn.textContent = count > 0 ? ('Debug (' + count + ')') : 'Debug';
+      };
+      window.__bbRenderDebugBadge();
+      if (btn && modal && content) {
+        btn.addEventListener('click', function() {
+          content.textContent = buildReport();
+          modal.style.display = 'flex';
+        });
+      }
+      if (closeBtn && modal) {
+        closeBtn.addEventListener('click', function() {
+          modal.style.display = 'none';
+        });
+      }
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function() {
+          var text = buildReport();
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(function() {
+              copyBtn.textContent = 'Copied!';
+              setTimeout(function() { copyBtn.textContent = 'Copy Logs'; }, 1500);
+            }).catch(function() {
+              copyBtn.textContent = 'Select manually';
+            });
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); copyBtn.textContent = 'Copied!'; } catch (_) {}
+            document.body.removeChild(ta);
+            setTimeout(function() { copyBtn.textContent = 'Copy Logs'; }, 1500);
+          }
+        });
+      }
+    })();
   </script>
 </body>
 </html>
