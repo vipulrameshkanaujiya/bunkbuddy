@@ -6356,43 +6356,11 @@
   </style>
   <script>
     window.__supabaseInitError = '';
-    window.__bbDebugLogs = [];
-    window.__bbPushDebug = function(level, msg) {
-      try {
-        var ts = new Date().toISOString().slice(11, 23);
-        window.__bbDebugLogs.push('[' + ts + '] [' + level + '] ' + String(msg));
-        if (window.__bbDebugLogs.length > 150) window.__bbDebugLogs.shift();
-        if (typeof window.__bbRenderDebugBadge === 'function') window.__bbRenderDebugBadge();
-      } catch (_) {}
-    };
     window.addEventListener('error', function(e) {
-      var detail = e && e.message ? (e.message + (e.lineno ? ' @' + e.lineno + ':' + e.colno : '')) : 'Unknown error';
-      if (e && e.error && e.error.stack) detail += '\n' + e.error.stack;
       if (!window.bunkbuddySupabase && !window.__supabaseInitError && e && e.message) {
         window.__supabaseInitError = e.message;
       }
-      window.__bbPushDebug('ERROR', detail);
     });
-    window.addEventListener('unhandledrejection', function(e) {
-      var reason = e && e.reason ? (e.reason.stack || e.reason.message || String(e.reason)) : 'Unhandled rejection';
-      window.__bbPushDebug('REJECT', reason);
-    });
-    (function() {
-      var origErr = console.error;
-      var origWarn = console.warn;
-      console.error = function() {
-        try {
-          window.__bbPushDebug('CONSOLE.ERROR', Array.prototype.slice.call(arguments).map(String).join(' '));
-        } catch (_) {}
-        return origErr.apply(console, arguments);
-      };
-      console.warn = function() {
-        try {
-          window.__bbPushDebug('CONSOLE.WARN', Array.prototype.slice.call(arguments).map(String).join(' '));
-        } catch (_) {}
-        return origWarn.apply(console, arguments);
-      };
-    })();
   </script>
   <script type="module" src="/src/supabase-init.ts"></script>
 </head>
@@ -7209,7 +7177,7 @@
         <div class="settings-group-card" style="padding:14px;margin-bottom:10px;display:flex;align-items:center;gap:12px;">
           <div style="position:relative;">
             <div class="profile-avatar" id="profileAvatarDisplay" style="width:52px;height:52px;border-radius:999px;overflow:hidden;cursor:pointer;border:2px solid var(--border);" title="Tap to upload custom profile photo">
-              <img id="profileAvatarImg" src="https://lh3.googleusercontent.com/a/default-user=s120" alt="Vipul" style="display:block;width:100%;height:100%;object-fit:cover;" />
+              <img id="profileAvatarImg" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23EAE6DF%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%2214%22%20fill%3D%22%238C877E%22%2F%3E%3Cpath%20d%3D%22M16%2068c2-14%2012-22%2024-22s22%208%2024%2022%22%20fill%3D%22%238C877E%22%2F%3E%3C%2Fsvg%3E" alt="Profile Photo" style="display:block;width:100%;height:100%;object-fit:cover;" />
             </div>
             <input type="file" id="avatarFileInput" accept="image/*" style="display:none;" />
           </div>
@@ -7266,7 +7234,7 @@
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
             <div style="position:relative;">
               <div class="profile-avatar" id="editAvatarPreview" style="width:52px;height:52px;border-radius:999px;overflow:hidden;border:2px solid var(--border);cursor:pointer;" title="Tap to choose photo">
-                <img id="editAvatarImg" src="https://lh3.googleusercontent.com/a/default-user=s120" alt="Vipul" style="display:block;width:100%;height:100%;object-fit:cover;" />
+                <img id="editAvatarImg" src="data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23EAE6DF%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%2214%22%20fill%3D%22%238C877E%22%2F%3E%3Cpath%20d%3D%22M16%2068c2-14%2012-22%2024-22s22%208%2024%2022%22%20fill%3D%22%238C877E%22%2F%3E%3C%2Fsvg%3E" alt="Profile Photo" style="display:block;width:100%;height:100%;object-fit:cover;" />
               </div>
             </div>
             <div style="flex:1;">
@@ -8764,6 +8732,7 @@
     }
 
     function setAppState(flowState) {
+      window.__bbAppFlowState = flowState;
       window.scrollTo({ top: 0, behavior: 'instant' });
       [homeScreen, scheduleScreen, attendanceScreen, simulatorScreen, profileScreen, adminScreen, loginScreen, onboardingScreen].forEach(s => {
         if (s) s.scrollTop = 0;
@@ -9216,6 +9185,9 @@
         secondary: [
           { code: 'CFM', name: 'Community Medicine (CFM)', components: ['Theory', 'Posting'] },
           { code: 'FMT', name: 'Forensic Medicine (FMT)', components: ['Theory', 'Practical'] },
+          { code: 'OPHTH', name: 'Ophthalmology', components: ['Theory', 'Posting'] },
+          { code: 'ENT', name: 'ENT', components: ['Theory', 'Posting'] },
+          { code: 'PSYCH', name: 'Psychiatry', components: ['Theory', 'Posting'] },
           { code: 'MED', name: 'General Medicine', components: ['Theory', 'Posting'] },
           { code: 'SURG', name: 'General Surgery', components: ['Theory', 'Posting'] },
           { code: 'OBG', name: 'Obstetrics & Gynaecology (OBG)', components: ['Theory', 'Posting'] },
@@ -9249,15 +9221,13 @@
           { code: 'SURG', name: 'General Surgery', components: ['Theory', 'Posting'] },
           { code: 'OBG', name: 'Obstetrics & Gynaecology (OBG)', components: ['Theory', 'Posting'] },
           { code: 'PAED', name: 'Paediatrics', components: ['Theory', 'Posting'] },
-          { code: 'ORTHO', name: 'Orthopaedics', components: ['Theory', 'Posting'] }
-        ],
-        secondary: [
+          { code: 'ORTHO', name: 'Orthopaedics', components: ['Theory', 'Posting'] },
           { code: 'ANAES', name: 'Anaesthesiology', components: ['Theory', 'Posting'] },
           { code: 'DERM', name: 'Dermatology', components: ['Theory', 'Posting'] },
           { code: 'PSYCH', name: 'Psychiatry', components: ['Theory', 'Posting'] },
-          { code: 'RADIO', name: 'Radiology', components: ['Theory', 'Posting'] },
-          { code: 'OPHTH', name: 'Ophthalmology', components: ['Theory', 'Posting'] },
-          { code: 'ENT', name: 'ENT', components: ['Theory', 'Posting'] },
+          { code: 'RADIO', name: 'Radiology', components: ['Theory', 'Posting'] }
+        ],
+        secondary: [
           { code: 'AETCOM', name: 'AETCOM', components: ['Theory'] }
         ]
       }
@@ -9380,11 +9350,21 @@
         profileEmailDisplay.textContent = session.email || '';
       }
 
-      if (session.avatarUrl) {
-        const profileAvatarImg = document.getElementById('profileAvatarImg');
-        if (profileAvatarImg) profileAvatarImg.src = session.avatarUrl;
-        const editAvatarImg = document.getElementById('editAvatarImg');
-        if (editAvatarImg) editAvatarImg.src = session.avatarUrl;
+      const DEFAULT_AVATAR_URL = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23EAE6DF%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%2214%22%20fill%3D%22%238C877E%22%2F%3E%3Cpath%20d%3D%22M16%2068c2-14%2012-22%2024-22s22%208%2024%2022%22%20fill%3D%22%238C877E%22%2F%3E%3C%2Fsvg%3E";
+      const safeAvatarUrl = (session.avatarUrl && !String(session.avatarUrl).includes('default-user')) ? session.avatarUrl : DEFAULT_AVATAR_URL;
+      const profileAvatarImg = document.getElementById('profileAvatarImg');
+      if (profileAvatarImg) {
+        profileAvatarImg.onerror = () => { profileAvatarImg.src = DEFAULT_AVATAR_URL; };
+        profileAvatarImg.alt = session.name || 'Profile Photo';
+        profileAvatarImg.src = safeAvatarUrl;
+      }
+      const editProfileSectionEl = document.getElementById('editProfileSection');
+      const isEditingProfile = editProfileSectionEl && !editProfileSectionEl.classList.contains('hidden');
+      const editAvatarImg = document.getElementById('editAvatarImg');
+      if (editAvatarImg && !isEditingProfile) {
+        editAvatarImg.onerror = () => { editAvatarImg.src = DEFAULT_AVATAR_URL; };
+        editAvatarImg.alt = session.name || 'Profile Photo';
+        editAvatarImg.src = safeAvatarUrl;
       }
 
       // Update Companion text
@@ -9415,7 +9395,13 @@
       let defaultRoll = userData.roll || '';
       let defaultCohort = access.assignedCohort || (defaultRoll ? resolveCohortFromRoll(defaultRoll).cohort : '2024');
 
-      // Admins are students too: 5-digit roll number is strictly required to finish onboarding
+      const DEFAULT_AVATAR_DATA_URI = "data:image/svg+xml;utf8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2080%2080%22%3E%3Crect%20width%3D%2280%22%20height%3D%2280%22%20fill%3D%22%23EAE6DF%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2230%22%20r%3D%2214%22%20fill%3D%22%238C877E%22%2F%3E%3Cpath%20d%3D%22M16%2068c2-14%2012-22%2024-22s22%208%2024%2022%22%20fill%3D%22%238C877E%22%2F%3E%3C%2Fsvg%3E";
+      let previousSessionEmail = '';
+      try {
+        const prevRaw = localStorage.getItem('bunkbuddy_user_session');
+        if (prevRaw) previousSessionEmail = (JSON.parse(prevRaw).email || '').trim().toLowerCase();
+      } catch (e) {}
+
       const hasValidRoll = Boolean(defaultRoll && String(defaultRoll).trim().length === 5);
       const session = {
         email: access.email || email,
@@ -9424,7 +9410,7 @@
         name: userData.name || defaultName,
         roll: defaultRoll,
         cohort: defaultRoll ? resolveCohortFromRoll(defaultRoll).cohort : (access.assignedCohort || userData.cohort || defaultCohort),
-        avatarUrl: userData.avatarUrl || 'https://lh3.googleusercontent.com/a/default-user=s120',
+        avatarUrl: (userData.avatarUrl && !String(userData.avatarUrl).includes('default-user')) ? userData.avatarUrl : DEFAULT_AVATAR_DATA_URI,
         hasCompletedOnboarding: Boolean(userData.hasCompletedOnboarding && hasValidRoll),
         loggedInAt: new Date().toISOString()
       };
@@ -9453,8 +9439,11 @@
       }
 
       if (session.hasCompletedOnboarding && hasValidRoll) {
-        setAppState('app');
-        showToast(`Welcome back, ${session.name}!`);
+        const alreadyInAppSameUser = window.__bbAppFlowState === 'app' && previousSessionEmail === session.email;
+        if (!alreadyInAppSameUser) {
+          setAppState('app');
+          showToast(`Welcome back, ${session.name}!`);
+        }
       } else {
         setAppState('onboarding');
         showToast(`Google identity verified (${session.email}). Please enter your AIIMS Patna Roll Number.`);
@@ -9501,12 +9490,13 @@
         }).catch(() => {});
       }
 
+      const customSavedAvatar = (saved.avatarUrl && String(saved.avatarUrl).startsWith('data:')) ? saved.avatarUrl : '';
       await resolveAndLoginUser({
         email: email,
         name: resolvedName,
         roll: resolvedRoll,
         cohort: resolvedCohort,
-        avatarUrl: avatarUrl || saved.avatarUrl,
+        avatarUrl: customSavedAvatar || avatarUrl || saved.avatarUrl,
         hasCompletedOnboarding: resolvedOnboarded
       });
 
@@ -16409,88 +16399,6 @@ const scheduleStagingRowsHTML = `
       });
     }
 
-  </script>
-  <button type="button" id="bbDebugBtn" style="position:fixed;top:52px;right:14px;z-index:999999;background:#111111;color:#FFFFFF;border:1px solid rgba(255,255,255,0.22);border-radius:999px;padding:6px 12px;font-size:11px;font-weight:600;font-family:monospace;box-shadow:0 4px 14px rgba(0,0,0,0.28);cursor:pointer;">Debug</button>
-  <div id="bbDebugModal" style="display:none;position:fixed;inset:0;z-index:1000000;background:rgba(0,0,0,0.92);color:#F5F5F5;padding:48px 14px 20px;font-family:monospace;font-size:11px;flex-direction:column;gap:10px;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-      <strong style="font-size:13px;">BunkBuddy Debug Console</strong>
-      <div style="display:flex;gap:8px;">
-        <button type="button" id="bbDebugCopy" style="background:#FFFFFF;color:#111111;border:none;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:700;">Copy Logs</button>
-        <button type="button" id="bbDebugClose" style="background:#333333;color:#FFFFFF;border:1px solid #555555;border-radius:8px;padding:6px 12px;font-size:11px;font-weight:600;">Close</button>
-      </div>
-    </div>
-    <pre id="bbDebugContent" style="flex:1;overflow:auto;white-space:pre-wrap;word-break:break-word;background:#1A1A1A;border:1px solid #333333;border-radius:10px;padding:10px;margin:0;line-height:1.45;"></pre>
-  </div>
-  <script>
-    (function() {
-      var btn = document.getElementById('bbDebugBtn');
-      var modal = document.getElementById('bbDebugModal');
-      var content = document.getElementById('bbDebugContent');
-      var copyBtn = document.getElementById('bbDebugCopy');
-      var closeBtn = document.getElementById('bbDebugClose');
-      function buildReport() {
-        var cap = window.Capacitor;
-        var bb = window.bunkbuddySupabase;
-        var lines = [
-          '=== RUNTIME STATUS ===',
-          'URL: ' + location.href,
-          'UA: ' + navigator.userAgent,
-          'Capacitor: ' + Boolean(cap),
-          'isNativePlatform: ' + Boolean(cap && cap.isNativePlatform && cap.isNativePlatform()),
-          'bunkbuddySupabase: ' + typeof bb,
-          'isConfigured: ' + Boolean(bb && bb.isConfigured),
-          'supabaseClient: ' + Boolean(bb && bb.supabase),
-          'signInWithGoogle: ' + typeof (bb && bb.signInWithGoogle),
-          '__supabaseInitError: ' + (window.__supabaseInitError || '(none)'),
-          '',
-          '=== CAPTURED LOGS (' + (window.__bbDebugLogs ? window.__bbDebugLogs.length : 0) + ') ===',
-        ];
-        if (window.__bbDebugLogs && window.__bbDebugLogs.length) {
-          lines = lines.concat(window.__bbDebugLogs);
-        } else {
-          lines.push('(no errors or warnings captured)');
-        }
-        return lines.join('\n');
-      }
-      window.__bbRenderDebugBadge = function() {
-        if (!btn) return;
-        var count = window.__bbDebugLogs ? window.__bbDebugLogs.length : 0;
-        btn.textContent = count > 0 ? ('Debug (' + count + ')') : 'Debug';
-      };
-      window.__bbRenderDebugBadge();
-      if (btn && modal && content) {
-        btn.addEventListener('click', function() {
-          content.textContent = buildReport();
-          modal.style.display = 'flex';
-        });
-      }
-      if (closeBtn && modal) {
-        closeBtn.addEventListener('click', function() {
-          modal.style.display = 'none';
-        });
-      }
-      if (copyBtn) {
-        copyBtn.addEventListener('click', function() {
-          var text = buildReport();
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(function() {
-              copyBtn.textContent = 'Copied!';
-              setTimeout(function() { copyBtn.textContent = 'Copy Logs'; }, 1500);
-            }).catch(function() {
-              copyBtn.textContent = 'Select manually';
-            });
-          } else {
-            var ta = document.createElement('textarea');
-            ta.value = text;
-            document.body.appendChild(ta);
-            ta.select();
-            try { document.execCommand('copy'); copyBtn.textContent = 'Copied!'; } catch (_) {}
-            document.body.removeChild(ta);
-            setTimeout(function() { copyBtn.textContent = 'Copy Logs'; }, 1500);
-          }
-        });
-      }
-    })();
   </script>
 </body>
 </html>

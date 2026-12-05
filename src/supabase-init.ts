@@ -50,8 +50,11 @@ if (supabase) {
   (window as any).supabase = supabase;
   console.log('[Supabase] Initialized successfully with client.');
 
+  let lastDispatchedUserId = '';
+
   supabase.auth.getSession().then(({ data: { session } }) => {
     if (session?.user) {
+      lastDispatchedUserId = session.user.id;
       console.log('[Supabase Existing Session]:', session.user.email);
       dispatchAuthSession(session);
     }
@@ -59,7 +62,18 @@ if (supabase) {
 
   supabase.auth.onAuthStateChange(async (event, session) => {
     console.log('[Supabase Auth Event]:', event, session?.user?.email);
-    if (session?.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')) {
+    if (!session?.user) {
+      lastDispatchedUserId = '';
+      return;
+    }
+    const isAlreadyActiveSameUser =
+      lastDispatchedUserId === session.user.id &&
+      (window as any).__bbAppFlowState === 'app';
+    if (isAlreadyActiveSameUser && (event === 'TOKEN_REFRESHED' || event === 'SIGNED_IN' || event === 'INITIAL_SESSION')) {
+      return;
+    }
+    if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION') {
+      lastDispatchedUserId = session.user.id;
       dispatchAuthSession(session);
     }
   });
