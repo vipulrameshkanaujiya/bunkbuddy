@@ -64,6 +64,7 @@ if (supabase) {
   });
 
   if ((window as any).Capacitor?.isNativePlatform?.()) {
+    const client = supabase;
     CapacitorApp.addListener('appUrlOpen', async ({ url }) => {
       if (!url || !url.includes('login-callback')) return;
       try {
@@ -73,10 +74,10 @@ if (supabase) {
         const refreshToken = hashParams.get('refresh_token');
         const code = parsed.searchParams.get('code');
         if (accessToken && refreshToken) {
-          const { data } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+          const { data } = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
           if (data?.session) dispatchAuthSession(data.session);
         } else if (code) {
-          const { data } = await supabase.auth.exchangeCodeForSession(code);
+          const { data } = await client.auth.exchangeCodeForSession(code);
           if (data?.session) dispatchAuthSession(data.session);
         }
       } catch (err) {
