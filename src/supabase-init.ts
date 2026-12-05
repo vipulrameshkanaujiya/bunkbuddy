@@ -65,27 +65,31 @@ if (supabase) {
   });
 
   if ((window as any).Capacitor?.isNativePlatform?.()) {
-    const client = supabase;
-    CapacitorApp.addListener('appUrlOpen', async ({ url }) => {
-      if (!url || !url.includes('login-callback')) return;
-      try {
-        await Browser.close().catch(() => {});
-        const parsed = new URL(url);
-        const hashParams = new URLSearchParams(parsed.hash ? parsed.hash.replace(/^#/, '') : '');
-        const accessToken = hashParams.get('access_token');
-        const refreshToken = hashParams.get('refresh_token');
-        const code = parsed.searchParams.get('code');
-        if (accessToken && refreshToken) {
-          const { data } = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
-          if (data?.session) dispatchAuthSession(data.session);
-        } else if (code) {
-          const { data } = await client.auth.exchangeCodeForSession(code);
-          if (data?.session) dispatchAuthSession(data.session);
+    try {
+      const client = supabase;
+      CapacitorApp.addListener('appUrlOpen', async ({ url }) => {
+        if (!url || !url.includes('login-callback')) return;
+        try {
+          await Browser.close().catch(() => {});
+          const parsed = new URL(url);
+          const hashParams = new URLSearchParams(parsed.hash ? parsed.hash.replace(/^#/, '') : '');
+          const accessToken = hashParams.get('access_token');
+          const refreshToken = hashParams.get('refresh_token');
+          const code = parsed.searchParams.get('code');
+          if (accessToken && refreshToken) {
+            const { data } = await client.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+            if (data?.session) dispatchAuthSession(data.session);
+          } else if (code) {
+            const { data } = await client.auth.exchangeCodeForSession(code);
+            if (data?.session) dispatchAuthSession(data.session);
+          }
+        } catch (err) {
+          console.warn('[Capacitor Auth] Failed handling callback URL:', err);
         }
-      } catch (err) {
-        console.warn('[Capacitor Auth] Failed handling callback URL:', err);
-      }
-    });
+      });
+    } catch (err) {
+      console.warn('[Capacitor Auth] Failed registering appUrlOpen listener:', err);
+    }
   }
 } else {
   console.info('[Supabase] Running with database schema layer. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to connect to live Supabase.');

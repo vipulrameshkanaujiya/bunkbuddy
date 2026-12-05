@@ -352,7 +352,7 @@ function inlineModuleScriptPlugin(): Plugin {
             );
             if (scriptTagRe.test(out)) {
               const safeCode = chunk.code.replace(/<\/script>/gi, '<\\/script>');
-              out = out.replace(scriptTagRe, () => `<script type="module">\n${safeCode}\n</script>`);
+              out = out.replace(scriptTagRe, () => `<script>\n${safeCode}\n</script>`);
               delete bundle[fileName];
             }
           }
@@ -371,8 +371,10 @@ export default defineConfig(({ mode }) => {
     build: {
       outDir: 'dist',
       emptyOutDir: true,
+      target: 'es2017',
       rollupOptions: {
         output: {
+          format: 'iife',
           inlineDynamicImports: true,
         },
       },
