@@ -768,7 +768,8 @@ export async function fetchScheduleFromDatabase(
       .select('schedule_json')
       .eq('cohort', cleanCohort)
       .maybeSingle();
-    if (error || !data?.schedule_json) return null;
+    if (error) return null;
+    if (!data?.schedule_json) return {};
     return data.schedule_json as Record<string, any[]>;
   } catch (err) {
     console.warn('[Supabase] Failed to fetch schedule:', err);
@@ -828,6 +829,10 @@ export function subscribeToCohortRealtime(
         filter: `cohort=eq.${cleanCohort}`,
       },
       (payload: any) => {
+        if (payload?.eventType === 'DELETE') {
+          if (callbacks.onScheduleChange) callbacks.onScheduleChange({});
+          return;
+        }
         const nextJson = payload?.new?.schedule_json;
         if (nextJson && callbacks.onScheduleChange) {
           callbacks.onScheduleChange(nextJson as Record<string, any[]>);
