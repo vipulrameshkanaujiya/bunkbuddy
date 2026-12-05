@@ -6354,6 +6354,14 @@
     }
 
   </style>
+  <script>
+    window.__supabaseInitError = '';
+    window.addEventListener('error', function(e) {
+      if (!window.bunkbuddySupabase && !window.__supabaseInitError && e && e.message) {
+        window.__supabaseInitError = e.message;
+      }
+    });
+  </script>
   <script type="module" src="/src/supabase-init.ts"></script>
 </head>
 <body>
@@ -9502,7 +9510,8 @@
     if (btnGoogleSignIn) {
       btnGoogleSignIn.addEventListener('click', async () => {
         if (!window.bunkbuddySupabase) {
-          showToast('Google Sign-In module failed to initialize.');
+          const detail = window.__supabaseInitError ? ' (' + window.__supabaseInitError + ')' : '';
+          showToast('Google Sign-In module failed to initialize' + detail + '.');
           return;
         }
         if (window.bunkbuddySupabase.isConfigured && window.bunkbuddySupabase.signInWithGoogle) {

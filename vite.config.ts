@@ -334,14 +334,48 @@ Return strictly valid JSON with no markdown backticks or commentary:
   };
 }
 
+function inlineModuleScriptPlugin(): Plugin {
+  return {
+    name: 'bunkbuddy-inline-module',
+    enforce: 'post',
+    transformIndexHtml: {
+      order: 'post',
+      handler(html, ctx) {
+        const bundle = ctx.bundle;
+        if (!bundle) return html;
+        let out = html;
+        for (const [fileName, chunk] of Object.entries(bundle)) {
+          if (chunk.type === 'chunk' && chunk.isEntry) {
+            const scriptTagRe = new RegExp(
+              `<script\\s+type="module"[^>]*src="/?${fileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*></script>`,
+              'i'
+            );
+            if (scriptTagRe.test(out)) {
+              const safeCode = chunk.code.replace(/<\/script>/gi, '<\\/script>');
+              out = out.replace(scriptTagRe, () => `<script type="module">\n${safeCode}\n</script>`);
+              delete bundle[fileName];
+            }
+          }
+        }
+        return out;
+      },
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
     root: '.',
-    plugins: [ocrApiPlugin(env.GEMINI_API_KEY || '')],
+    plugins: [ocrApiPlugin(env.GEMINI_API_KEY || ''), inlineModuleScriptPlugin()],
     build: {
       outDir: 'dist',
       emptyOutDir: true,
+      rollupOptions: {
+        output: {
+          inlineDynamicImports: true,
+        },
+      },
     },
     server: {
       port: 3000,
