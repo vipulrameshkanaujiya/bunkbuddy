@@ -1,4 +1,4 @@
-
+﻿
 
 import { HapticsService } from '../../services/haptics';
 
@@ -144,58 +144,6 @@ export class CommonModalsView {
               </div>
             </div>
 
-            <!-- Item 2: Birthday Wish Aarav (Unread) - Clean minimal, NO say thanks button -->
-            <div class="notif-item unread wish-item ruixen-notif-card" data-notif-type="wish">
-              <div style="width:100%;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-                  <span class="ruixen-badge ruixen-badge-pink">Birthday Wish</span>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="notif-card-time">2h ago</span>
-                    <span class="ruixen-unread-dot"></span>
-                  </div>
-                </div>
-                <div class="notif-title">Aarav Patel (24012)</div>
-                <p class="notif-body">
-                  "Happy Birthday Vipul! Hope you have an awesome year in MBBS! 🎂"
-                </p>
-              </div>
-            </div>
-
-            <!-- Item 3: Birthday Wish Priya (Unread) - Clean minimal, NO say thanks button -->
-            <div class="notif-item unread wish-item ruixen-notif-card" data-notif-type="wish">
-              <div style="width:100%;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-                  <span class="ruixen-badge ruixen-badge-pink">Birthday Wish</span>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="notif-card-time">3h ago</span>
-                    <span class="ruixen-unread-dot"></span>
-                  </div>
-                </div>
-                <div class="notif-title">Priya Sen (24045)</div>
-                <p class="notif-body">
-                  "Wishing you a very Happy Birthday Vipul! Cafeteria treat soon? 🎉"
-                </p>
-              </div>
-            </div>
-
-            <!-- Item 4: Birthday Wish Rohan (Unread) - Clean minimal, NO say thanks button -->
-            <div class="notif-item unread wish-item ruixen-notif-card" data-notif-type="wish">
-              <div style="width:100%;">
-                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
-                  <span class="ruixen-badge ruixen-badge-pink">Birthday Wish</span>
-                  <div style="display:flex;align-items:center;gap:6px;">
-                    <span class="notif-card-time">5h ago</span>
-                    <span class="ruixen-unread-dot"></span>
-                  </div>
-                </div>
-                <div class="notif-title">Rohan Mehta (24068)</div>
-                <p class="notif-body">
-                  "Happy Birthday bhai! Enjoy your day! Let's bunk post-lunch if safe haha. 🎈"
-                </p>
-              </div>
-            </div>
-
-            <!-- Item 5: Academic Baseline Reconciled (Read) - Clean minimal -->
             <div class="notif-item ruixen-notif-card" data-notif-type="admin">
               <div style="width:100%;">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">

@@ -20,17 +20,7 @@ export interface BatchExchangerOptions {
 
 export class BatchExchanger {
   private backdropElement: HTMLElement | null = null;
-  private requests: BatchExchangeRequest[] = [
-    {
-      id: 'req-1',
-      studentName: 'Rahul Verma',
-      rollNo: '2001045',
-      sourceCohort: 'MBBS 2022 (2nd Prof)',
-      targetCohort: 'MBBS 2023 (2nd Prof)',
-      postingGroup: 'Group C (Surgery/OBG)',
-      status: 'pending',
-    },
-  ];
+  private requests: BatchExchangeRequest[] = [];
   private onApproved?: (requestId: string) => void;
   private onRejected?: (requestId: string) => void;
   private onClose?: () => void;

@@ -1,6 +1,5 @@
 
 
-import { HapticsService } from '../../services/haptics';
 
 export interface StreakDay {
   dayLabel: string;
@@ -11,7 +10,6 @@ export interface StreakDay {
 export interface StreakMatrixOptions {
   streakCount?: number;
   days?: StreakDay[];
-  onOpenCelebration?: () => void;
 }
 
 export class StreakMatrix {
@@ -24,9 +22,6 @@ export class StreakMatrix {
     { dayLabel: 'Wed', dateNum: 28, status: 'today' },
   ];
   private cardElement: HTMLElement | null = null;
-  private modalElement: HTMLElement | null = null;
-  private cardClickHandler: (() => void) | null = null;
-  private modalCloseHandler: (() => void) | null = null;
 
   constructor(container: HTMLElement, options?: StreakMatrixOptions) {
     this.container = container;
@@ -118,79 +113,7 @@ export class StreakMatrix {
     innerRow.appendChild(headingRight);
     card.appendChild(innerRow);
 
-    this.cardClickHandler = () => {
-      HapticsService.medium();
-      this.openCelebrationModal();
-    };
-    card.addEventListener('click', this.cardClickHandler);
-
     this.container.appendChild(card);
-  }
-
-  public openCelebrationModal(): void {
-    if (this.modalElement) return;
-
-    const backdrop = document.createElement('div');
-    backdrop.className = 'modal-backdrop';
-    backdrop.setAttribute('role', 'dialog');
-    backdrop.setAttribute('aria-modal', 'true');
-    backdrop.setAttribute('aria-labelledby', 'streakModalTitle');
-
-    const dialog = document.createElement('div');
-    dialog.className = 'modal-dialog';
-    dialog.style.textAlign = 'center';
-
-    const flameIcon = document.createElement('div');
-    flameIcon.style.fontSize = '48px';
-    flameIcon.style.marginBottom = '12px';
-    flameIcon.textContent = '🔥';
-    dialog.appendChild(flameIcon);
-
-    const title = document.createElement('h3');
-    title.id = 'streakModalTitle';
-    title.style.fontSize = '20px';
-    title.style.fontWeight = '700';
-    title.style.margin = '0 0 8px 0';
-    title.textContent = `${this.streakCount} Day Streak!`;
-    dialog.appendChild(title);
-
-    const desc = document.createElement('p');
-    desc.style.fontSize = '14px';
-    desc.style.color = 'var(--muted)';
-    desc.style.margin = '0 0 20px 0';
-    desc.style.lineHeight = '1.4';
-    desc.textContent = `You've attended all scheduled clinical postings and theory lectures consistently. Keep it up for MBBS exam eligibility!`;
-    dialog.appendChild(desc);
-
-    const closeBtn = document.createElement('button');
-    closeBtn.type = 'button';
-    closeBtn.className = 'btn-primary';
-    closeBtn.textContent = 'Keep Going';
-    dialog.appendChild(closeBtn);
-
-    backdrop.appendChild(dialog);
-    document.body.appendChild(backdrop);
-    this.modalElement = backdrop;
-
-    this.modalCloseHandler = () => {
-      HapticsService.light();
-      this.closeCelebrationModal();
-    };
-
-    closeBtn.addEventListener('click', this.modalCloseHandler);
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) {
-        this.closeCelebrationModal();
-      }
-    });
-  }
-
-  public closeCelebrationModal(): void {
-    if (this.modalElement && this.modalElement.parentNode) {
-      this.modalElement.parentNode.removeChild(this.modalElement);
-      this.modalElement = null;
-    }
-    this.modalCloseHandler = null;
   }
 
   public updateStreak(count: number, days?: StreakDay[]): void {
@@ -200,11 +123,6 @@ export class StreakMatrix {
   }
 
   public destroy(): void {
-    this.closeCelebrationModal();
-    if (this.cardElement && this.cardClickHandler) {
-      this.cardElement.removeEventListener('click', this.cardClickHandler);
-      this.cardClickHandler = null;
-    }
     if (this.cardElement && this.cardElement.parentNode) {
       this.cardElement.parentNode.removeChild(this.cardElement);
       this.cardElement = null;

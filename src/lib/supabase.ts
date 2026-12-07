@@ -114,6 +114,15 @@ export interface StudentAttendanceSummary {
   source: 'supabase' | 'database_mirror';
 }
 
+function normalizeCohortCode(cohort?: string, roll?: string): string {
+  const raw = String(cohort || '').trim();
+  const match = raw.match(/20\d{2}/);
+  if (match) return match[0];
+  const cleanRoll = String(roll || '').trim();
+  if (/^\d{5}$/.test(cleanRoll)) return `20${cleanRoll.slice(0, 2)}`;
+  return raw;
+}
+
 export async function fetchStudentAttendanceFromDatabase(
   rollNumber: string,
   email?: string,
@@ -121,7 +130,7 @@ export async function fetchStudentAttendanceFromDatabase(
 ): Promise<StudentAttendanceSummary> {
   const cleanRoll = (rollNumber || '').trim();
   const cleanEmail = (email || '').trim().toLowerCase();
-  const cleanCohort = (cohort || '').trim() || (cleanRoll.length === 5 ? `20${cleanRoll.slice(0, 2)}` : '');
+  const cleanCohort = normalizeCohortCode(cohort, cleanRoll);
 
   if (supabase && (cleanRoll || cleanEmail || cleanCohort)) {
     try {
@@ -777,6 +786,117 @@ export async function fetchScheduleFromDatabase(
   }
 }
 
+export async function publishGroupsToDatabase(
+  cohort: string,
+  groupsMap: Record<string, any[]>,
+  updatedByEmail?: string
+): Promise<{ success: boolean; error?: string }> {
+  if (!supabase || !cohort) {
+    return { success: false, error: 'Supabase not configured or missing cohort' };
+  }
+  try {
+    const cleanCohort = String(cohort).trim();
+    const { error } = await supabase
+      .from('published_groups')
+      .upsert(
+        {
+          cohort: cleanCohort,
+          groups_json: groupsMap || {},
+          updated_by: updatedByEmail || null,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'cohort' }
+      );
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to publish groups' };
+  }
+}
+
+export async function fetchGroupsFromDatabase(
+  cohort: string
+): Promise<Record<string, any[]> | null> {
+  if (!supabase || !cohort) return null;
+  try {
+    const cleanCohort = String(cohort).trim();
+    const { data, error } = await supabase
+      .from('published_groups')
+      .select('groups_json')
+      .eq('cohort', cleanCohort)
+      .maybeSingle();
+    if (error) return null;
+    if (!data?.groups_json) return {};
+    return data.groups_json as Record<string, any[]>;
+  } catch (err) {
+    console.warn('[Supabase] Failed to fetch groups:', err);
+    return null;
+  }
+}
+
+export async function saveUserPostingPhotoToDatabase(
+  photoData: string
+): Promise<{ success: boolean; error?: string }> {
+  if (!supabase || !photoData) {
+    return { success: false, error: 'Supabase not configured or missing photo data' };
+  }
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const uid = authData?.user?.id;
+    if (!uid) return { success: false, error: 'User not authenticated' };
+    const { error } = await supabase
+      .from('user_posting_photos')
+      .upsert(
+        {
+          user_id: uid,
+          photo_data: photoData,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: 'user_id' }
+      );
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to save posting photo' };
+  }
+}
+
+export async function fetchUserPostingPhotoFromDatabase(): Promise<string | null> {
+  if (!supabase) return null;
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const uid = authData?.user?.id;
+    if (!uid) return null;
+    const { data, error } = await supabase
+      .from('user_posting_photos')
+      .select('photo_data')
+      .eq('user_id', uid)
+      .maybeSingle();
+    if (error || !data?.photo_data) return null;
+    return String(data.photo_data);
+  } catch (err) {
+    console.warn('[Supabase] Failed to fetch posting photo:', err);
+    return null;
+  }
+}
+
+export async function deleteUserPostingPhotoFromDatabase(): Promise<{ success: boolean; error?: string }> {
+  if (!supabase) return { success: false, error: 'Supabase not configured' };
+  try {
+    const { data: authData } = await supabase.auth.getUser();
+    const uid = authData?.user?.id;
+    if (!uid) return { success: false, error: 'User not authenticated' };
+    const { error } = await supabase
+      .from('user_posting_photos')
+      .delete()
+      .eq('user_id', uid);
+    if (error) return { success: false, error: error.message };
+    return { success: true };
+  } catch (err: any) {
+    return { success: false, error: err?.message || 'Failed to delete posting photo' };
+  }
+}
+
 let activeRealtimeChannel: any = null;
 let activeRealtimeCohort = '';
 
@@ -785,9 +905,10 @@ export function subscribeToCohortRealtime(
   callbacks: {
     onAttendanceChange?: () => void;
     onScheduleChange?: (scheduleJson: Record<string, any[]>) => void;
+    onGroupsChange?: (groupsJson: Record<string, any[]>) => void;
   }
 ): () => void {
-  const cleanCohort = String(cohort || '').trim();
+  const cleanCohort = normalizeCohortCode(cohort);
   if (!supabase || !cleanCohort) return () => {};
 
   if (activeRealtimeChannel && activeRealtimeCohort === cleanCohort) {
@@ -806,6 +927,7 @@ export function subscribeToCohortRealtime(
     activeRealtimeCohort = '';
   }
 
+  let attendanceDebounceTimer: any = null;
   const channel = supabase
     .channel(`cohort-sync-${cleanCohort}`)
     .on(
@@ -817,7 +939,12 @@ export function subscribeToCohortRealtime(
         filter: `cohort=eq.${cleanCohort}`,
       },
       () => {
-        if (callbacks.onAttendanceChange) callbacks.onAttendanceChange();
+        if (!callbacks.onAttendanceChange) return;
+        if (attendanceDebounceTimer) clearTimeout(attendanceDebounceTimer);
+        attendanceDebounceTimer = setTimeout(() => {
+          attendanceDebounceTimer = null;
+          callbacks.onAttendanceChange?.();
+        }, 350);
       }
     )
     .on(
@@ -836,6 +963,25 @@ export function subscribeToCohortRealtime(
         const nextJson = payload?.new?.schedule_json;
         if (nextJson && callbacks.onScheduleChange) {
           callbacks.onScheduleChange(nextJson as Record<string, any[]>);
+        }
+      }
+    )
+    .on(
+      'postgres_changes',
+      {
+        event: '*',
+        schema: 'public',
+        table: 'published_groups',
+        filter: `cohort=eq.${cleanCohort}`,
+      },
+      (payload: any) => {
+        if (payload?.eventType === 'DELETE') {
+          if (callbacks.onGroupsChange) callbacks.onGroupsChange({});
+          return;
+        }
+        const nextJson = payload?.new?.groups_json;
+        if (nextJson && callbacks.onGroupsChange) {
+          callbacks.onGroupsChange(nextJson as Record<string, any[]>);
         }
       }
     )

@@ -22,11 +22,7 @@ export interface ImporterModalOptions {
 export class ImporterModal {
   private backdropElement: HTMLElement | null = null;
   private currentMode: UploadMode = 'attendance';
-  private stagingRows: StagingRow[] = [
-    { rollNo: '2101001', name: 'Aarav Sharma', subject: 'Anatomy', attended: 24, total: 30, confidence: 0.98 },
-    { rollNo: '2101002', name: 'Aditi Patel', subject: 'Anatomy', attended: 26, total: 30, confidence: 0.95 },
-    { rollNo: '2101003', name: 'Bhavya Rao', subject: 'Anatomy', attended: 21, total: 30, confidence: 0.92 },
-  ];
+  private stagingRows: StagingRow[] = [];
   private onClose?: () => void;
   private onPublish?: (rows: StagingRow[]) => void;
 

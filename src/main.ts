@@ -354,9 +354,8 @@ export class AppOrchestrator {
     this.homePrimarySubjects = new PrimarySubjectsAccordion(subjectsContainer);
     screen.appendChild(subjectsContainer);
 
-    // 8. Supported by Donor Footer
     const footer = document.createElement('footer');
-    footer.className = 'footer-support';
+    footer.className = 'footer-support hidden';
     const supSpan = document.createElement('span');
     supSpan.textContent = 'Supported by';
     footer.appendChild(supSpan);
@@ -367,7 +366,7 @@ export class AppOrchestrator {
     const donorName = document.createElement('span');
     donorName.className = 'donor-name';
     donorName.id = 'donorName';
-    donorName.textContent = 'Ananya';
+    donorName.textContent = '';
     donorSlot.appendChild(donorName);
     footer.appendChild(donorSlot);
     screen.appendChild(footer);

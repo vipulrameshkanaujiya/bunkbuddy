@@ -2395,22 +2395,6 @@
       opacity: 1;
     }
 
-    .chess-modal-card {
-      background: #18181B;
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 28px 22px 24px 22px;
-      text-align: center;
-      max-width: 320px;
-      width: 90%;
-      position: relative;
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.5);
-      animation: celebrationPop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    .chess-modal-card #btnCelebrationDone:active {
-      transform: scale(0.98);
-    }
-
     .streak-card {
       background: var(--bg-hover);
       border: 1px solid var(--border);
@@ -2513,42 +2497,6 @@
       justify-content: center;
       position: relative;
       margin: 4px 0 8px 0;
-    }
-
-    #celebrationCanvas {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      z-index: 9998;
-      width: 100%;
-      height: 100%;
-    }
-    .celebration-modal-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 24px 20px;
-      text-align: center;
-      max-width: 340px;
-      width: 90%;
-      position: relative;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
-      animation: celebrationPop 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    }
-    @keyframes celebrationPop {
-      0% { transform: scale(0.85); opacity: 0; }
-      100% { transform: scale(1); opacity: 1; }
-    }
-    .celebration-bounce-img {
-      width: 64px;
-      height: 64px;
-      margin: 0 auto 12px auto;
-      display: block;
-      animation: companionCheer 1s ease-in-out infinite alternate;
-    }
-    @keyframes companionCheer {
-      0% { transform: translateY(0) rotate(-3deg); }
-      100% { transform: translateY(-8px) rotate(3deg); }
     }
 
     .notif-badge-pill {
@@ -2801,7 +2749,7 @@
       }
     }
 
-    .btn-confirm, #btnCelebrationDone, #btnNotifModalDone, .btn-primary {
+    .btn-confirm, #btnNotifModalDone, .btn-primary {
       background-color: var(--text) !important;
       color: var(--card) !important;
       border-radius: var(--radius-xs) !important;
@@ -2813,7 +2761,7 @@
       box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08) !important;
       transition: transform 0.1s cubic-bezier(0.4, 0, 0.6, 1), opacity 0.2s ease !important;
     }
-    .btn-confirm:active, #btnCelebrationDone:active, #btnNotifModalDone:active, .btn-primary:active {
+    .btn-confirm:active, #btnNotifModalDone:active, .btn-primary:active {
       transform: scale(0.96) !important;
       opacity: 0.9 !important;
     }
@@ -5708,25 +5656,6 @@
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
     }
 
-    #btnCelebrationDone {
-      background: #FFFFFF !important;
-      color: #000000 !important;
-      font-weight: 700 !important;
-      font-size: 14px !important;
-      border: 1px solid rgba(255, 255, 255, 0.4) !important;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35) !important;
-      border-radius: 980px !important;
-      cursor: pointer !important;
-      min-height: 44px !important;
-      width: 100% !important;
-      display: inline-flex !important;
-      align-items: center !important;
-      justify-content: center !important;
-    }
-    #btnCelebrationDone:active {
-      transform: scale(0.97) !important;
-    }
-
     .btn-dispute {
       background-color: var(--bg-hover) !important;
       color: var(--text) !important;
@@ -6774,6 +6703,14 @@
         </div>
       </section>
 
+      <section id="homeGroupsSection" class="hidden" style="margin-bottom:14px;">
+        <div class="section-head">
+          <span class="section-label">My Groups & Postings</span>
+          <input type="file" id="postingGroupPhotoInput" accept="image/*" style="display:none;" />
+        </div>
+        <div id="homeGroupsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </section>
+
       <section class="accordion">
         <button type="button" class="accordion-trigger" id="primaryTrigger" aria-expanded="true">
           <span>Primary Subjects</span>
@@ -6782,9 +6719,9 @@
         <ul class="subject-list" id="primaryList"></ul>
       </section>
 
-      <footer class="footer-support">
+      <footer class="footer-support hidden">
         <span>Supported by</span>
-        <a href="#help" class="donor-slot"><span class="donor-name" id="donorName">Ananya</span></a>
+        <a href="#help" class="donor-slot"><span class="donor-name" id="donorName"></span></a>
       </footer>
     </main>
 
@@ -6933,21 +6870,21 @@
             <div class="glass-skeleton" style="height:12px;width:20%;border-radius:6px;"></div>
           </div>
         </div>
-        <div class="eligi-head" style="margin-bottom: 8px;">
-          <div style="display:flex;align-items:center;gap:6px;position:relative;">
+        <div class="eligi-head" style="margin-bottom: 8px; position: relative;">
+          <div style="display:flex;align-items:center;gap:6px;">
             <h2 class="eligi-title">Eligibility Line</h2>
-            <span class="eligi-info-wrap" style="position:relative;display:inline-flex;align-items:center;">
+            <span class="eligi-info-wrap" style="display:inline-flex;align-items:center;">
               <button type="button" id="btnEligiInfo" aria-label="Why 76% target? Explain concept" aria-expanded="false" title="Why 76% target? Explain concept" style="width:18px;height:18px;border-radius:50%;border:1px solid var(--border-strong);background:var(--surface-subtle);color:var(--muted);font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0;line-height:1;">i</button>
-              <div id="eligiPopover" role="tooltip" class="hidden" style="position:absolute;top:24px;left:0;z-index:50;width:248px;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border-strong);box-shadow:0 10px 28px rgba(0,0,0,0.16);font-size:11.5px;line-height:1.45;color:var(--text);">
+              <div id="eligiPopover" role="tooltip" class="hidden" style="position:absolute;top:28px;left:0;right:0;z-index:50;max-width:280px;width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;background:var(--card);border:1px solid var(--border-strong);box-shadow:0 10px 28px rgba(0,0,0,0.16);font-size:11.5px;line-height:1.45;color:var(--text);">
                 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
                   <strong style="font-size:12px;color:var(--text);">Target 76% Safe Zone</strong>
-                  <button type="button" id="btnCloseEligiPopover" style="background:none;border:none;cursor:pointer;font-size:15px;line-height:1;color:var(--muted);padding:0;">&times;</button>
+                  <button type="button" id="btnCloseEligiPopover" style="background:none;border:none;cursor:pointer;font-size:12px;line-height:1;color:var(--muted);padding:0;">Close</button>
                 </div>
                 <p style="margin:0 0 6px 0;color:var(--muted);">
-                  NMC regulations require <strong>75% Theory</strong> &amp; <strong>80% Practical</strong> attendance to appear in University Exams.
+                  NMC regulations require <strong>75% Theory</strong>, <strong>75% Practical</strong> &amp; <strong>75% Posting</strong> attendance to appear in University Exams.
                 </p>
                 <div style="font-size:11px;padding:6px 8px;background:rgba(52,199,89,0.12);color:#34C759;border-radius:6px;font-weight:600;">
-                  ✓ BunkBuddy adds a 1% safety buffer to prevent exam debarment from unexpected sick leave.
+                  BunkBuddy adds a 1% safety buffer to prevent exam debarment from unexpected sick leave.
                 </div>
               </div>
             </span>
@@ -7509,7 +7446,7 @@
             </div>
 
             <div style="padding:4px 4px 0;font-size:11px;color:var(--muted);line-height:1.4;">
-              NMC evaluates Theory (75%) and Practical (80%) independently. Practical attendance cannot offset theory.
+              NMC evaluates Theory (75%), Practical (75%), and Posting (75%) independently. Practical or posting attendance cannot offset theory.
             </div>
 
             <div style="margin-top:8px;">
@@ -7541,12 +7478,7 @@
           <div style="display:flex;flex-direction:column;gap:12px;text-align:left;">
             <div>
               <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.04em;">Subject</label>
-              <select id="modalEditAttSubj" class="group-input glass-select" style="width:100%;height:36px;border-radius:10px;padding:6px 12px;font-size:13px;">
-                <option value="Anatomy Theory">Anatomy Theory</option>
-                <option value="Anatomy Practical">Anatomy Practical</option>
-                <option value="Physiology Theory">Physiology Theory</option>
-                <option value="Biochemistry Practical">Biochemistry Practical</option>
-              </select>
+              <select id="modalEditAttSubj" class="group-input glass-select" style="width:100%;height:36px;border-radius:10px;padding:6px 12px;font-size:13px;"></select>
             </div>
 
             <div class="group-inputs-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -7662,69 +7594,6 @@
       </div>
     </div>
 
-      <div class="modal-backdrop hidden" id="perfectDayModal" role="dialog" aria-modal="true" aria-labelledby="celebrationTitle" style="z-index:9999;position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);backdrop-filter:blur(6px);">
-        <div class="chess-modal-card">
-          <button type="button" class="modal-close" id="celebrationModalClose" aria-label="Close" style="top:14px;right:14px;color:#9CA3AF;">✕</button>
-
-          <div class="chess-flame-container" style="display:flex;justify-content:center;margin-bottom:8px;">
-            <svg width="74" height="88" viewBox="0 0 74 88" fill="none" aria-hidden="true">
-              <path d="M37 2C26.5 18 15 29 15 50C15 69 24.5 82 37 86C49.5 82 59 69 59 50C59 35 52.5 25.5 46 18C44.5 25 40.5 30 36 33C38.5 25 39.5 15 37 2Z" fill="url(#chessFlameRed)" />
-              <path d="M37 26C30 36 23.5 44 23.5 56C23.5 68 29.5 76 37 81C44.5 76 50.5 68 50.5 56C50.5 47 46 41 42 37C41 42 39 45.5 36 47C37 42 38 35 37 26Z" fill="url(#chessFlameYellow)" />
-
-              <circle cx="37" cy="53" r="8" fill="#FFFFFF" opacity="0.95" />
-              <path d="M31 66C31 62 34 60 37 60C40 60 43 62 43 66H31Z" fill="#FFFFFF" opacity="0.95" />
-              <rect x="29" y="67" width="16" height="3" rx="1.5" fill="#FFFFFF" opacity="0.95" />
-              <defs>
-                <linearGradient id="chessFlameRed" x1="37" y1="2" x2="37" y2="86" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#EF4444"/>
-                  <stop offset="0.6" stop-color="#F97316"/>
-                  <stop offset="1" stop-color="#DC2626"/>
-                </linearGradient>
-                <linearGradient id="chessFlameYellow" x1="37" y1="26" x2="37" y2="81" gradientUnits="userSpaceOnUse">
-                  <stop stop-color="#FDE047"/>
-                  <stop offset="0.5" stop-color="#F59E0B"/>
-                  <stop offset="1" stop-color="#EA580C"/>
-                </linearGradient>
-              </defs>
-            </svg>
-          </div>
-
-          <h2 class="chess-modal-title" id="celebrationTitle" style="font-size:26px;font-weight:800;color:#FFFFFF;margin:0 0 16px 0;letter-spacing:-0.02em;">
-            <span id="celebrationStreakNumber">19</span> Day Streak
-          </h2>
-
-          <div class="chess-week-row" style="display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:18px;">
-            <div class="chess-day-col" style="display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <span style="font-size:11px;font-weight:700;color:#9CA3AF;">M</span>
-              <div class="chess-box checked" style="width:34px;height:34px;border-radius:8px;background:#FFFFFF;color:#18181B;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(255,255,255,0.22);">✓</div>
-            </div>
-            <div class="chess-day-col" style="display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <span style="font-size:11px;font-weight:700;color:#9CA3AF;">T</span>
-              <div class="chess-box checked" style="width:34px;height:34px;border-radius:8px;background:#FFFFFF;color:#18181B;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(255,255,255,0.22);">✓</div>
-            </div>
-            <div class="chess-day-col" style="display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <span style="font-size:11px;font-weight:700;color:#9CA3AF;">W</span>
-              <div class="chess-box checked" id="chessWedBox" style="width:34px;height:34px;border-radius:8px;background:#FFFFFF;color:#18181B;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(255,255,255,0.22);">✓</div>
-            </div>
-            <div class="chess-day-col" style="display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <span style="font-size:11px;font-weight:700;color:#9CA3AF;">T</span>
-              <div class="chess-box checked" style="width:34px;height:34px;border-radius:8px;background:#FFFFFF;color:#18181B;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(255,255,255,0.22);">✓</div>
-            </div>
-            <div class="chess-day-col" style="display:flex;flex-direction:column;align-items:center;gap:5px;">
-              <span style="font-size:11px;font-weight:700;color:#9CA3AF;">F</span>
-              <div class="chess-box checked" style="width:34px;height:34px;border-radius:8px;background:#FFFFFF;color:#18181B;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;box-shadow:0 2px 8px rgba(255,255,255,0.22);">✓</div>
-            </div>
-          </div>
-
-          <p style="font-size:13.5px;color:#D1D5DB;line-height:1.45;margin:0 auto 20px auto;max-width:260px;">
-            You’re on a roll! Come back tomorrow to keep your streak going.
-          </p>
-
-          <button type="button" class="btn-primary" id="btnCelebrationDone" style="width:100%;padding:12px;font-weight:700;font-size:14px;background:#FFFFFF;color:#18181B;border-radius:10px;border:none;cursor:pointer;transition:transform 0.15s ease;">
-            Keep Streak Going
-          </button>
-        </div>
-      </div>
 
       <div class="modal-backdrop hidden" id="notifModal" role="dialog" aria-modal="true" aria-labelledby="notifModalTitle">
         <div class="modal-card ruixen-notif-container" id="notifContainerCard">
@@ -7797,7 +7666,7 @@
                 <div style="height:1px;background:var(--border);"></div>
                 <div>
                   <div style="font-size:12px;font-weight:600;color:var(--text);margin-bottom:2px;">Can practical hours cover theory?</div>
-                  <div style="font-size:11.5px;color:var(--muted);line-height:1.4;">No. NMC evaluates Theory (75%) and Practical (80%) independently.</div>
+                  <div style="font-size:11.5px;color:var(--muted);line-height:1.4;">No. NMC evaluates Theory (75%), Practical (75%), and Posting (75%) independently.</div>
                 </div>
               </div>
             </div>
@@ -7872,7 +7741,7 @@
             </div>
             <div>
               <strong style="display:block;margin-bottom:2px;">4. Individual Responsibility</strong>
-              <span style="color:var(--muted);">Each student is personally responsible for fulfilling NMC attendance criteria (75% theory, 80% practicals/postings) to qualify for University Professional Examinations.</span>
+              <span style="color:var(--muted);">Each student is personally responsible for fulfilling NMC attendance criteria (75% theory, 75% practicals/postings) to qualify for University Professional Examinations.</span>
             </div>
             <div>
               <strong style="display:block;margin-bottom:2px;">5. Code of Conduct</strong>
@@ -7945,11 +7814,7 @@
               </p>
             </div>
             <button type="button" class="btn-admin-action primary" id="btnAddPostingGroupBtn" style="font-size:11.5px;padding:6px 12px;border-radius:980px;white-space:nowrap;display:inline-flex;align-items:center;gap:4px;">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                <line x1="12" y1="5" x2="12" y2="19"></line>
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-              </svg>
-              <span>+ Add Group</span>
+              <span>Add Group</span>
             </button>
           </div>
 
@@ -7984,18 +7849,18 @@
       <section class="admin-subpanel hidden" id="adminSubSchedule" style="flex-direction:column;gap:12px;">
         <div style="display:flex;gap:8px;align-items:center;">
           <button type="button" class="btn-admin-action" id="btnAdminOpenDeleteClass" style="flex:1;padding:9px 12px;border-radius:980px;border:1px solid rgba(255,59,48,0.35);color:var(--red);background:rgba(255,59,48,0.06);font-size:12px;font-weight:700;">Delete a Class</button>
-          <button type="button" class="btn-admin-action primary" id="btnAdminOpenAddClass" style="flex:1;padding:9px 12px;border-radius:980px;font-size:12px;font-weight:700;">+ Add a Class</button>
+          <button type="button" class="btn-admin-action primary" id="btnAdminOpenAddClass" style="flex:1;padding:9px 12px;border-radius:980px;font-size:12px;font-weight:700;">Add a Class</button>
         </div>
 
         <section class="cal-card" id="adminCalCard">
-          <div class="cal-top">
-            <div class="segmented" role="tablist" aria-label="Admin calendar view">
+          <div class="cal-top" style="justify-content: center;">
+            <div class="seg-group glass-segmented" role="tablist" aria-label="Admin calendar view">
               <button type="button" class="seg-btn active" id="adminCalModeWeek" data-admincalmode="week" role="tab" aria-selected="true">Week</button>
               <button type="button" class="seg-btn" id="adminCalModeMonth" data-admincalmode="month" role="tab" aria-selected="false">Month</button>
             </div>
           </div>
 
-          <div class="cal-month-row">
+          <div class="cal-nav">
             <button type="button" class="icon-btn" id="adminCalPrev" aria-label="Previous">‹</button>
             <h2 class="cal-month" id="adminCalMonthTitle">December 2026</h2>
             <button type="button" class="icon-btn" id="adminCalNext" aria-label="Next">›</button>
@@ -8054,6 +7919,10 @@
             </div>
 
             <div id="delClassMatchesList" style="display:flex;flex-direction:column;gap:8px;max-height:200px;overflow-y:auto;margin-top:4px;"></div>
+
+            <div style="border-top:1px solid var(--border);padding-top:10px;margin-top:4px;">
+              <button type="button" class="btn-admin-action" id="btnClearBatchSchedule" style="width:100%;padding:9px 12px;border-radius:980px;border:1px solid rgba(255,59,48,0.35);color:var(--red);background:rgba(255,59,48,0.06);font-size:12px;font-weight:700;">Clear Entire Batch Schedule</button>
+            </div>
           </div>
         </div>
       </div>
@@ -8076,9 +7945,15 @@
           <p style="font-size:12px;color:var(--muted);margin-bottom:14px;">Enter class details for the selected date and type.</p>
 
           <form id="formAdminCalendarClass" style="display:flex;flex-direction:column;gap:10px;">
-            <div>
-              <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Date</label>
-              <input type="date" id="addClassDateInput" class="date-input" style="width:100%;box-sizing:border-box;" required />
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+              <div>
+                <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Start Date</label>
+                <input type="date" id="addClassDateInput" class="date-input" style="width:100%;box-sizing:border-box;" required />
+              </div>
+              <div>
+                <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">End Date (Optional)</label>
+                <input type="date" id="addClassEndDateInput" class="date-input" style="width:100%;box-sizing:border-box;" />
+              </div>
             </div>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
@@ -8089,6 +7964,7 @@
                     <option value="Theory">Theory</option>
                     <option value="Practical">Practical</option>
                     <option value="Posting">Posting</option>
+                    <option value="Elective">Elective Posting</option>
                   </select>
                 </div>
               </div>
@@ -8113,18 +7989,18 @@
             </div>
 
             <div>
-              <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Topic</label>
-              <input type="text" id="addClassTopicInput" class="group-input" placeholder="e.g. Brachial Plexus" required />
+              <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Topic (Optional)</label>
+              <input type="text" id="addClassTopicInput" class="group-input" placeholder="e.g. Clinical Posting / Ward Round" />
             </div>
 
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
               <div>
-                <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Professor</label>
-                <input type="text" id="addClassProfInput" class="group-input" placeholder="e.g. Dr. S. K. Roy" required />
+                <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Professor (Optional)</label>
+                <input type="text" id="addClassProfInput" class="group-input" placeholder="e.g. Department Faculty" />
               </div>
               <div>
                 <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Time</label>
-                <input type="text" id="addClassTimeInput" class="group-input" placeholder="e.g. 08:00 AM - 09:00 AM" required />
+                <input type="text" id="addClassTimeInput" class="group-input" placeholder="e.g. 10:00 AM - 1:00 PM" required />
               </div>
             </div>
 
@@ -8397,26 +8273,45 @@
     <div class="modal-backdrop hidden" id="adminAddPostingModal" role="dialog" aria-modal="true">
       <div class="modal-card">
         <button type="button" class="modal-close" id="adminAddPostingClose" aria-label="Close">✕</button>
-        <h2 class="modal-title" style="font-size:17px;margin-bottom:2px;">+ Add Subject Posting Group</h2>
+        <h2 class="modal-title" style="font-size:17px;margin-bottom:2px;">Add Subject Posting Group</h2>
         <p style="font-size:12px;color:var(--muted);margin-bottom:12px;" id="adminAddPostingCohortInfo">For 2nd Proff (MBBS 2025)</p>
 
         <div style="display:flex;flex-direction:column;gap:10px;text-align:left;">
           <div>
-            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Posting / Subject Name</label>
-            <input type="text" id="newPostingNameInput" class="group-input" placeholder="e.g. Unit 5 (Ophthalmology & ENT Posting)" />
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Group Type</label>
+            <div class="glass-select-wrapper">
+              <select id="newPostingTypeSelect" class="glass-select" style="width:100%;">
+                <option value="clinical_posting">Clinical Posting</option>
+                <option value="elective_posting">Elective Posting</option>
+                <option value="ece">Early Clinical Exposure</option>
+                <option value="practical">Practical</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Group / Posting Name</label>
+            <input type="text" id="newPostingNameInput" class="group-input" placeholder="e.g. Group C or C2" />
+          </div>
+          <div>
+            <label style="font-size:11px;font-weight:600;color:var(--muted);display:block;margin-bottom:4px;">Parent Group (Optional — for Sub-groups)</label>
+            <div class="glass-select-wrapper">
+              <select id="newPostingParentSelect" class="glass-select" style="width:100%;">
+                <option value="">None (Main Group)</option>
+              </select>
+            </div>
           </div>
           <div class="group-inputs-row">
             <div class="group-input-wrap">
               <label>Roll Min</label>
-              <input type="number" id="newPostingMinInput" class="group-input" placeholder="1" />
+              <input type="number" id="newPostingMinInput" class="group-input" placeholder="24041" />
             </div>
             <div class="group-input-wrap">
               <label>Roll Max</label>
-              <input type="number" id="newPostingMaxInput" class="group-input" placeholder="30" />
+              <input type="number" id="newPostingMaxInput" class="group-input" placeholder="24060" />
             </div>
           </div>
           <div style="display:flex;gap:8px;margin-top:6px;">
-            <button type="button" class="btn-submit-dispute" id="btnSaveNewPosting" style="flex:1;">Save Posting Group</button>
+            <button type="button" class="btn-submit-dispute" id="btnSaveNewPosting" style="flex:1;">Save Clinical Posting Group</button>
             <button type="button" class="btn-dispute" id="btnCancelNewPosting">Cancel</button>
           </div>
         </div>
@@ -8642,7 +8537,6 @@
     var currentStreakDays = 0;
     var todayClassesTotal = 0;
     var todayClassesAttended = 0;
-    var hasTriggeredTodayCelebration = false;
 
     const hr = new Date().getHours();
     const greet = hr < 12 ? 'Good morning' : hr < 17 ? 'Good afternoon' : 'Good evening';
@@ -8999,7 +8893,7 @@
         subj.theoryPercent = subj.theoryTotal > 0 ? Math.round((subj.theoryAttended / subj.theoryTotal) * 100) : 0;
         subj.practicalPercent = subj.practicalTotal > 0 ? Math.round((subj.practicalAttended / subj.practicalTotal) * 100) : 0;
         subj.canSkipTheory = Math.max(0, Math.floor((subj.theoryAttended - 0.75 * subj.theoryTotal) / 0.75));
-        subj.canSkipPractical = Math.max(0, Math.floor((subj.practicalAttended - 0.80 * subj.practicalTotal) / 0.80));
+        subj.canSkipPractical = Math.max(0, Math.floor((subj.practicalAttended - 0.75 * subj.practicalTotal) / 0.75));
       });
 
       const tAtt = clonedSubjects.reduce((a, b) => a + b.theoryAttended, 0);
@@ -9146,6 +9040,9 @@
       window._lastBaseAttendanceSummary = summary;
       const merged = mergeScheduleAttendanceIntoSummary(summary, cohort);
       applyAttendanceDataToUI(merged);
+      if (typeof renderStudentPublishedPastAttendance === 'function') {
+        renderStudentPublishedPastAttendance(cohort, cleanRoll);
+      }
       return merged;
     }
     window.fetchStudentAttendanceFromDatabase = fetchStudentAttendanceFromDatabase;
@@ -9387,6 +9284,9 @@
       }
       if (typeof window.syncScheduleFromDatabase === 'function') {
         window.syncScheduleFromDatabase(cohortKey);
+      }
+      if (typeof window.syncGroupsFromDatabase === 'function') {
+        window.syncGroupsFromDatabase(cohortKey);
       }
       if (typeof window.ensureCohortRealtimeSync === 'function') {
         window.ensureCohortRealtimeSync(cohortKey);
@@ -9775,6 +9675,9 @@
           if (typeof window.syncScheduleFromDatabase === 'function') {
             window.syncScheduleFromDatabase(rollInfo.cohort);
           }
+          if (typeof window.syncGroupsFromDatabase === 'function') {
+            window.syncGroupsFromDatabase(rollInfo.cohort);
+          }
           if (typeof window.ensureCohortRealtimeSync === 'function') {
             window.ensureCohortRealtimeSync(rollInfo.cohort);
           }
@@ -9893,14 +9796,18 @@
       pList.classList.toggle('hidden', exp);
     });
 
-    const donors = ['Ananya', 'Rohan', 'Meera'];
     let dIdx = 0;
     const donorEl = document.getElementById('donorName');
     setInterval(() => {
+      if (!donorEl || typeof adminDonorsData === 'undefined' || adminDonorsData.length === 0) return;
+      if (adminDonorsData.length === 1) {
+        donorEl.textContent = adminDonorsData[0].name;
+        return;
+      }
       donorEl.classList.add('out');
       setTimeout(() => {
-        dIdx = (dIdx + 1) % donors.length;
-        donorEl.textContent = donors[dIdx];
+        dIdx = (dIdx + 1) % adminDonorsData.length;
+        donorEl.textContent = adminDonorsData[dIdx].name;
         donorEl.classList.remove('out');
         donorEl.classList.add('prep-in');
         void donorEl.offsetWidth;
@@ -10086,8 +9993,6 @@
       const { streak, attendedDates } = computeLiveAttendanceStreak();
       const streakNumValEl = document.getElementById('streakNumVal');
       if (streakNumValEl) streakNumValEl.textContent = String(streak);
-      const celebrationStreakEl = document.getElementById('celebrationStreakNumber');
-      if (celebrationStreakEl) celebrationStreakEl.textContent = String(streak);
       if (!strip) return;
 
       const shortDows = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -10186,6 +10091,7 @@
       } else {
         calGrid.classList.add('hidden');
         calWeekWrap.classList.remove('hidden');
+        const prevScrollLeft = calWeekWrap.scrollLeft;
 
         let html = '';
         for (let d = 1; d <= totalDays; d++) {
@@ -10194,34 +10100,19 @@
           const isSel = d === selectedDay;
           const isToday = d === calToday && calMonth === liveMonth && calYear === liveYear;
 
-          const circ = 84.82;
-          let ratio = 0;
-          if (d < calToday) {
-            ratio = 1.0;
-          } else if (isToday) {
-            ratio = todayClassesAttended / todayClassesTotal;
-          } else {
-            ratio = 0;
-          }
-          const dashOffset = (circ * (1 - ratio)).toFixed(1);
-
-          const strokeColor = "var(--text)";
-
           html += `
             <button type="button" class="cal-day-pill ${isSel ? 'selected' : ''} ${isToday ? 'today' : ''}" data-day="${d}">
               <span class="cal-dow">${dowNames[dow]}</span>
-              <div class="cal-circle-wrap" style="position:relative;width:34px;height:34px;display:flex;align-items:center;justify-content:center;">
-                <svg width="34" height="34" viewBox="0 0 34 34" style="position:absolute;inset:0;transform:rotate(-90deg);pointer-events:none;">
-                  <circle cx="17" cy="17" r="13.5" fill="none" stroke="var(--border)" stroke-width="2.2" opacity="0.4" />
-                  ${ratio > 0 ? `<circle cx="17" cy="17" r="13.5" fill="none" stroke="${strokeColor}" stroke-width="2.2" stroke-dasharray="${circ}" stroke-dashoffset="${dashOffset}" stroke-linecap="round" />` : ''}
-                </svg>
-                <span class="cal-num" style="position:relative;z-index:1;font-size:13px;font-weight:700;">${pad2(d)}</span>
-              </div>
+              <span class="cal-num">${pad2(d)}</span>
             </button>`;
         }
         calStrip.innerHTML = html;
+        if (prevScrollLeft > 0) {
+          calWeekWrap.style.scrollBehavior = 'auto';
+          calWeekWrap.scrollLeft = prevScrollLeft;
+          calWeekWrap.style.scrollBehavior = '';
+        }
 
-        // Decision D104: Auto-center current date in swipable strip (2 days left, 2 days right)
         setTimeout(() => {
           centerCurrentDateInCalendar(selectedDay);
         }, 30);
@@ -10347,51 +10238,7 @@
       renderClasses();
     });
 
-    // Swipe gesture support on Week Strip for fast day navigation (sideways arrows removed)
-    let touchStartX = 0;
-    let touchStartY = 0;
     const weekWrapEl = document.getElementById('calWeekWrap');
-    if (weekWrapEl) {
-      weekWrapEl.addEventListener('touchstart', (e) => {
-        touchStartX = e.changedTouches[0].screenX;
-        touchStartY = e.changedTouches[0].screenY;
-      }, { passive: true });
-
-      weekWrapEl.addEventListener('touchend', (e) => {
-        const dx = e.changedTouches[0].screenX - touchStartX;
-        const dy = e.changedTouches[0].screenY - touchStartY;
-        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
-          if (dx < 0) {
-            // Swipe left -> advance day
-            const maxDays = getDaysInMonth(calYear, calMonth);
-            if (selectedDay < maxDays) {
-              selectedDay++;
-            } else {
-              calMonth++;
-              if (calMonth > 11) {
-                calMonth = 0;
-                calYear++;
-              }
-              selectedDay = 1;
-            }
-          } else {
-            // Swipe right -> previous day
-            if (selectedDay > 1) {
-              selectedDay--;
-            } else {
-              calMonth--;
-              if (calMonth < 0) {
-                calMonth = 11;
-                calYear--;
-              }
-              selectedDay = getDaysInMonth(calYear, calMonth);
-            }
-          }
-          renderCalendar();
-          renderClasses();
-        }
-      }, { passive: true });
-    }
 
     const searchInput = document.getElementById('scheduleSearch');
     const searchClear = document.getElementById('searchClear');
@@ -11363,10 +11210,6 @@
     const streakCountChip = document.getElementById('streakCountChip');
     const streakStatusBadge = document.getElementById('streakStatusBadge');
     const streakTodayPill = document.getElementById('streakTodayPill');
-    const perfectDayModal = document.getElementById('perfectDayModal');
-    const celebrationModalClose = document.getElementById('celebrationModalClose');
-    const btnCelebrationDone = document.getElementById('btnCelebrationDone');
-    const celebrationStreakNumber = document.getElementById('celebrationStreakNumber');
 
     function updateStreakDisplay() {
       if (typeof syncLiveStreakStrip === 'function') {
@@ -11377,112 +11220,9 @@
       }
     }
 
-    // Interactive Confetti Animation
-    function runConfettiCelebration() {
-      const canvas = document.getElementById('celebrationCanvas');
-      if (!canvas) return;
-      canvas.style.display = 'block';
-      const ctx = canvas.getContext('2d');
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-
-      const particles = [];
-      const colors = ['#F5A623', '#EA580C', '#1E6B3A', '#22C55E', '#3B82F6', '#EC4899', '#EAB308'];
-
-      for (let i = 0; i < 75; i++) {
-        particles.push({
-          x: canvas.width / 2 + (Math.random() - 0.5) * 80,
-          y: canvas.height * 0.35 + (Math.random() - 0.5) * 40,
-          vx: (Math.random() - 0.5) * 12,
-          vy: -Math.random() * 12 - 4,
-          size: Math.random() * 8 + 4,
-          color: colors[Math.floor(Math.random() * colors.length)],
-          rotation: Math.random() * 360,
-          vrot: (Math.random() - 0.5) * 10,
-          opacity: 1
-        });
-      }
-
-      let start = null;
-      function animate(time) {
-        if (!start) start = time;
-        const elapsed = time - start;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        particles.forEach(p => {
-          p.x += p.vx;
-          p.y += p.vy;
-          p.vy += 0.28; // gravity
-          p.vx *= 0.98; // drag
-          p.rotation += p.vrot;
-          if (elapsed > 1800) {
-            p.opacity = Math.max(0, p.opacity - 0.02);
-          }
-
-          ctx.save();
-          ctx.translate(p.x, p.y);
-          ctx.rotate((p.rotation * Math.PI) / 180);
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = p.opacity;
-          ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
-          ctx.restore();
-        });
-
-        if (elapsed < 2800) {
-          requestAnimationFrame(animate);
-        } else {
-          ctx.clearRect(0, 0, canvas.width, canvas.height);
-          canvas.style.display = 'none';
-        }
-      }
-      requestAnimationFrame(animate);
-    }
-
-    function triggerPerfectDayCelebration() {
-      if (celebrationStreakNumber) {
-        celebrationStreakNumber.textContent = String(currentStreakDays || 19);
-      }
-      if (perfectDayModal) perfectDayModal.classList.remove('hidden');
-      runConfettiCelebration();
-
-      // Companion celebration reaction
-      const compBubble = document.getElementById('companionBubble');
-      const compImg = document.getElementById('companionImg');
-      if (compBubble) compBubble.textContent = "Incredible, Vipul! Perfect attendance today! 🎉";
-      if (compImg) compImg.src = '/companion/success.png';
-      showToast('🎉 Perfect day! All scheduled classes attended.');
-    }
-
-    function closeCelebrationModal() {
-      if (perfectDayModal) perfectDayModal.classList.add('hidden');
-    }
-
-    if (celebrationModalClose) celebrationModalClose.addEventListener('click', closeCelebrationModal);
-    if (btnCelebrationDone) btnCelebrationDone.addEventListener('click', closeCelebrationModal);
-    if (perfectDayModal) {
-      perfectDayModal.addEventListener('click', (e) => {
-        if (e.target === perfectDayModal) closeCelebrationModal();
-      });
-    }
-
-    // Clicking streak card opens celebration / rules modal
-    if (streakCard) {
-      streakCard.addEventListener('click', () => {
-        if (todayClassesAttended >= todayClassesTotal) {
-          triggerPerfectDayCelebration();
-        } else {
-          showToast(`🔥 ${currentStreakDays}d Streak Active! Rules: Minimum 1 class present in day (Theory/Posting/Practical). Complete 3/3 today for celebration bonus!`);
-        }
-      });
-    }
-
-    // Enhance Next Class card Present button to complete the 3/3 daily streak!
     function handleTodayAllClassesCompleted() {
       todayClassesAttended = 3;
       updateStreakDisplay();
-      setTimeout(() => {
-        triggerPerfectDayCelebration();
-      }, 100);
     }
 
     const homeBtnP_El = document.getElementById('homeBtnPresent');
@@ -11719,41 +11459,19 @@
       '2023': 'Final Proff (2023 Batch)'
     };
 
-    // Approved Admin Email Whitelist (Managed by Super Admin)
     let approvedAdminList = [
-      { id: 1, email: 'dean.academic@aiims.edu', name: 'Dean (Academic)', role: 'Super Admin', cohort: 'all', status: 'approved' },
-      { id: 2, email: 'admin2026@aiims.edu', name: 'Dr. S. K. Roy', role: 'Batch Admin', cohort: '2026', cohortLabel: '1st Proff (MBBS 2026)', status: 'approved' },
-      { id: 3, email: 'admin2025@aiims.edu', name: 'Dr. A. Verma', role: 'Batch Admin', cohort: '2025', cohortLabel: '2nd Proff (MBBS 2025)', status: 'approved' },
-      { id: 4, email: 'admin2024@aiims.edu', name: 'Dr. P. Sharma', role: 'Batch Admin', cohort: '2024', cohortLabel: '3rd Proff (MBBS 2024)', status: 'approved' },
-      { id: 5, email: 'admin2023@aiims.edu', name: 'Dr. R. K. Singh', role: 'Batch Admin', cohort: '2023', cohortLabel: 'Final Proff (MBBS 2023)', status: 'approved' }
+      { id: 1, email: 'vipulrameshkanaujiya@gmail.com', name: 'Vipul', role: 'Super Admin', cohort: 'all', status: 'approved' },
+      { id: 2, email: 'docprepaiims@gmail.com', name: '1st Proff Admin', role: 'Batch Admin', cohort: '2026', cohortLabel: '1st Proff (MBBS 2026)', status: 'approved' },
+      { id: 3, email: 'bunkbuddy7@gmail.com', name: '2nd Proff Admin', role: 'Batch Admin', cohort: '2025', cohortLabel: '2nd Proff (MBBS 2025)', status: 'approved' },
+      { id: 4, email: 'kanaujiya.24052@aiimspatna.org', name: '3rd Proff Admin', role: 'Batch Admin', cohort: '2024', cohortLabel: '3rd Proff (MBBS 2024)', status: 'approved' },
+      { id: 5, email: 'abcdefghijklmnop12453586@gmail.com', name: 'Final Proff Admin', role: 'Batch Admin', cohort: '2023', cohortLabel: 'Final Proff (MBBS 2023)', status: 'approved' }
     ];
 
-    // Cohort Student Data Mock (Aligned with Academic Year Roll Prefixes)
-    // 2026 (1st Year) -> Rolls 26xxx
-    // 2025 (2nd Year) -> Rolls 25xxx
-    // 2024 (3rd Year) -> Rolls 24xxx
-    // 2023 (Final Year) -> Rolls 23xxx
     const adminStudentsData = {
-      '2026': [
-        { id: 1, name: 'Aarav Kumar', roll: '26001', email: 'aarav.mbbs26@aiims.edu', theory: '82.0%', practical: '85.5%', status: 'safe', attCount: 24, totCount: 25 },
-        { id: 2, name: 'Diya Sen', roll: '26045', email: 'test_acc_99@gmail.com', theory: '68.0%', practical: '71.0%', status: 'danger', attCount: 17, totCount: 25, isMismatch: true },
-        { id: 3, name: 'Rohan Verma', roll: '26077', email: 'rohan.v@aiims.edu', theory: '76.2%', practical: '79.0%', status: 'safe', attCount: 22, totCount: 25 }
-      ],
-      '2025': [
-        { id: 4, name: 'Vikrant Patel', roll: '25012', email: 'vikrant.mbbs25@aiims.edu', theory: '80.0%', practical: '84.0%', status: 'safe', attCount: 32, totCount: 40 },
-        { id: 5, name: 'Sneha Gupta', roll: '25055', email: 'sneha.mbbs25@aiims.edu', theory: '75.0%', practical: '77.5%', status: 'warning', attCount: 30, totCount: 40 },
-        { id: 6, name: 'Ananya Roy', roll: '25088', email: 'ananya.mbbs25@aiims.edu', theory: '69.0%', practical: '72.0%', status: 'danger', attCount: 27, totCount: 40 }
-      ],
-      '2024': [
-        { id: 7, name: 'Vipul', roll: '24082', email: 'vipul.mbbs24@aiims.edu', theory: '74.5%', practical: '78.0%', status: 'warning', attCount: 21, totCount: 25 },
-        { id: 8, name: 'Kabir Sharma', roll: '24019', email: 'kabir.mbbs24@aiims.edu', theory: '78.5%', practical: '81.0%', status: 'safe', attCount: 45, totCount: 55 },
-        { id: 9, name: 'Pooja Nair', roll: '24044', email: 'pooja.mbbs24@aiims.edu', theory: '71.5%', practical: '74.0%', status: 'warning', attCount: 39, totCount: 55 },
-        { id: 10, name: 'Meera Singh', roll: '24091', email: 'meera.mbbs24@aiims.edu', theory: '84.0%', practical: '88.0%', status: 'safe', attCount: 48, totCount: 55 }
-      ],
-      '2023': [
-        { id: 11, name: 'Tanmay Das', roll: '23005', email: 'tanmay.mbbs23@aiims.edu', theory: '86.0%', practical: '89.0%', status: 'safe', attCount: 60, totCount: 70 },
-        { id: 12, name: 'Rahul K.', roll: '23060', email: 'rahul.mbbs23@aiims.edu', theory: '73.0%', practical: '76.0%', status: 'warning', attCount: 51, totCount: 70 }
-      ]
+      '2026': [],
+      '2025': [],
+      '2024': [],
+      '2023': []
     };
 
     // Upgraded Group Divider Configurations:
@@ -11791,332 +11509,312 @@
       '2023': 'clinical_posting'
     };
 
-    const adminGroupsStore = {
-      '2026': {
-        'practical': [
-          {
-            id: 'g-2026-p1',
-            name: 'Batch A (Anatomy Dissection & Histology)',
-            badge: 'PRACTICAL LAB',
-            students: 40,
-            rollRange: 'Roll No. 24001 - 24040',
-            min: 1, max: 40,
-            venue: 'Dissection Hall & Histology Lab',
-            timing: 'Mon / Wed / Fri • 10:30 AM - 1:00 PM',
-            faculty: 'Dr. S. K. Roy (HOD Anatomy)',
-            desc: 'Cadaveric dissection of upper limb & thoracic wall; histological tissue staining.'
-          },
-          {
-            id: 'g-2026-p2',
-            name: 'Batch B (Hematology & Nerve-Muscle Lab)',
-            badge: 'PRACTICAL LAB',
-            students: 40,
-            rollRange: 'Roll No. 24041 - 24080',
-            min: 41, max: 80,
-            venue: 'Hematology Lab & Amphibian Facility',
-            timing: 'Tue / Thu / Sat • 10:30 AM - 1:00 PM',
-            faculty: 'Dr. A. Verma (Physiology)',
-            desc: 'Complete hemogram, peripheral blood smear examination & spirometry.'
-          },
-          {
-            id: 'g-2026-p3',
-            name: 'Batch C (Clinical Biochemistry & Urinalysis)',
-            badge: 'PRACTICAL LAB',
-            students: 45,
-            rollRange: 'Roll No. 24081 - 24125',
-            min: 81, max: 125,
-            venue: 'Clinical Biochemistry Lab (Ground Floor)',
-            timing: 'Wed / Fri • 10:30 AM - 1:00 PM',
-            faculty: 'Dr. N. Sinha (Biochemistry)',
-            desc: 'Serum bilirubin estimation, glucose tolerance tests & spectrophotometry.'
-          }
-        ],
-        'ece': [
-          {
-            id: 'g-2026-e1',
-            name: 'ECE Unit 1 — Primary Healthcare & Rural Health',
-            badge: 'EARLY CLINICAL EXPOSURE',
-            students: 42,
-            rollRange: 'Roll No. 24001 - 24042',
-            min: 1, max: 42,
-            venue: 'Rural Health Training Centre (RHTC Phulwari Sharif)',
-            timing: 'Saturdays • 09:00 AM - 1:00 PM',
-            faculty: 'Dr. R. K. Singh (Community Medicine)',
-            desc: 'Rural community surveillance, universal immunization clinic & doctor-patient empathy.'
-          },
-          {
-            id: 'g-2026-e2',
-            name: 'ECE Unit 2 — Inpatient Hospital Wards & BLS',
-            badge: 'EARLY CLINICAL EXPOSURE',
-            students: 42,
-            rollRange: 'Roll No. 24043 - 24084',
-            min: 43, max: 84,
-            venue: 'Medical & Surgical IPD Wards, AIIMS Main Hospital',
-            timing: 'Saturdays • 09:00 AM - 1:00 PM',
-            faculty: 'Dr. P. Sharma (General Medicine)',
-            desc: 'Bedside communication, basic life support mannequin skills & vitals charting.'
-          },
-          {
-            id: 'g-2026-e3',
-            name: 'ECE Unit 3 — Diagnostic Medicine & Transfusion',
-            badge: 'EARLY CLINICAL EXPOSURE',
-            students: 41,
-            rollRange: 'Roll No. 24085 - 24125',
-            min: 85, max: 125,
-            venue: 'Central Diagnostic Lab & Blood Transfusion Centre',
-            timing: 'Saturdays • 09:00 AM - 1:00 PM',
-            faculty: 'Dr. S. Kumari (Pathology)',
-            desc: 'Specimen collection safety, blood component separation & cross-matching protocols.'
-          }
-        ]
-      },
-      '2025': {
-        'practical': [
-          {
-            id: 'g-2025-p1',
-            name: 'Batch A (Morbid Anatomy & Histopathology)',
-            badge: 'PRACTICAL LAB',
-            students: 40,
-            rollRange: 'Roll No. 23001 - 23040',
-            min: 1, max: 40,
-            venue: 'Morbid Anatomy & Histopathology Lab',
-            timing: 'Mon / Thu • 2:00 PM - 4:30 PM',
-            faculty: 'Dr. V. K. Gupta (Pathology)',
-            desc: 'Gross pathology specimens identification & histopathological malignant grading.'
-          },
-          {
-            id: 'g-2025-p2',
-            name: 'Batch B (Experimental & Clinical Pharmacology)',
-            badge: 'PRACTICAL LAB',
-            students: 40,
-            rollRange: 'Roll No. 23041 - 23080',
-            min: 41, max: 80,
-            venue: 'Pharmacology Lab & CAL Centre',
-            timing: 'Tue / Fri • 2:00 PM - 4:30 PM',
-            faculty: 'Dr. M. Choudhary (Pharmacology)',
-            desc: 'Computer-assisted learning (CAL) pharmacodynamics & adverse drug reaction audits.'
-          },
-          {
-            id: 'g-2025-p3',
-            name: 'Batch C (Diagnostic Microbiology & Virology)',
-            badge: 'PRACTICAL LAB',
-            students: 45,
-            rollRange: 'Roll No. 23081 - 23125',
-            min: 81, max: 125,
-            venue: 'Bacteriology & Culture Lab',
-            timing: 'Wed / Sat • 2:00 PM - 4:30 PM',
-            faculty: 'Dr. K. Prasad (Microbiology)',
-            desc: 'Gram staining, AFB smear examination & antibiotic susceptibility testing (AST).'
-          }
-        ],
-        'posting': [
-          {
-            id: 'g-2025-po1',
-            name: 'Posting Unit 1 — General Medicine Bedside',
-            badge: 'CLINICAL POSTING',
-            students: 30,
-            rollRange: 'Roll No. 23001 - 23030',
-            min: 1, max: 30,
-            venue: 'Medical Wards 3 & 4 (Bedside Rounds)',
-            timing: 'Daily (Mon-Sat) • 9:00 AM - 12:00 PM',
-            faculty: 'Dr. R. K. Jha (General Medicine)',
-            desc: 'Systemic physical examination, respiratory sound auscultation & clinical case presentation.'
-          },
-          {
-            id: 'g-2025-po2',
-            name: 'Posting Unit 2 — General Surgery & Minor OT',
-            badge: 'CLINICAL POSTING',
-            students: 30,
-            rollRange: 'Roll No. 23031 - 23060',
-            min: 31, max: 60,
-            venue: 'Surgical OPD & Minor OT Complex',
-            timing: 'Daily (Mon-Sat) • 9:00 AM - 12:00 PM',
-            faculty: 'Dr. S. N. Ray (General Surgery)',
-            desc: 'Aseptic scrubbing techniques, wound dressing, suturing & acute abdomen triage.'
-          },
-          {
-            id: 'g-2025-po3',
-            name: 'Posting Unit 3 — Pediatrics & Well-Baby Unit',
-            badge: 'CLINICAL POSTING',
-            students: 30,
-            rollRange: 'Roll No. 23061 - 23090',
-            min: 61, max: 90,
-            venue: 'Pediatric Wards & Well-Baby Clinic',
-            timing: 'Daily (Mon-Sat) • 9:00 AM - 12:00 PM',
-            faculty: 'Dr. B. N. Das (Pediatrics)',
-            desc: 'Pediatric developmental milestone tracking, anthropometry & IMNCI algorithms.'
-          },
-          {
-            id: 'g-2025-po4',
-            name: 'Posting Unit 4 — Community Health Centre',
-            badge: 'CLINICAL POSTING',
-            students: 35,
-            rollRange: 'Roll No. 23091 - 23125',
-            min: 91, max: 125,
-            venue: 'Urban Health Training Centre (UHTC)',
-            timing: 'Daily (Mon-Sat) • 9:00 AM - 12:00 PM',
-            faculty: 'Dr. T. Mishra (Community Medicine)',
-            desc: 'Family epidemiology survey, communicable disease contact tracing & antenatal field work.'
-          }
-        ]
-      },
-      '2024': {
-        'clinical_posting': [
-          {
-            id: 'g-2024-cp1',
-            name: 'Unit A — Obstetrics & Gynaecology',
-            badge: 'CLINICAL POSTING',
-            students: 30,
-            rollRange: 'Roll No. 22001 - 22030',
-            min: 1, max: 30,
-            venue: 'Labour Room Complex & Antenatal OPD',
-            timing: 'Daily • 9:00 AM - 1:00 PM',
-            faculty: 'Dr. M. Sen (OBGYN Unit Chief)',
-            desc: 'Conducting normal vaginal deliveries under supervision, partogram charting & high-risk pregnancy.'
-          },
-          {
-            id: 'g-2024-cp2',
-            name: 'Unit B — Orthopaedics & Trauma Centre',
-            badge: 'CLINICAL POSTING',
-            students: 30,
-            rollRange: 'Roll No. 22031 - 22060',
-            min: 31, max: 60,
-            venue: 'Trauma Centre Wards & Ortho OPD',
-            timing: 'Daily • 9:00 AM - 1:00 PM',
-            faculty: 'Dr. H. C. Arya (Orthopaedics)',
-            desc: 'Plaster application, reduction of common dislocations & trauma life support principles.'
-          },
-          {
-            id: 'g-2024-cp3',
-            name: 'Unit C — Ophthalmology & ENT Clinical Postings',
-            badge: 'CLINICAL POSTING',
-            students: 30,
-            rollRange: 'Roll No. 22061 - 22090',
-            min: 61, max: 90,
-            venue: 'Speciality OPD Wing (2nd Floor)',
-            timing: 'Daily • 9:00 AM - 1:00 PM',
-            faculty: 'Dr. G. S. Rao (Ophthalmology)',
-            desc: 'Direct ophthalmoscopy, tuning fork tests & foreign body removal demonstrations.'
-          },
-          {
-            id: 'g-2024-cp4',
-            name: 'Unit D — Dermatology, Psychiatry & Anaesthesia',
-            badge: 'CLINICAL POSTING',
-            students: 35,
-            rollRange: 'Roll No. 22091 - 22125',
-            min: 91, max: 125,
-            venue: 'Allied Specialities Complex',
-            timing: 'Daily • 9:00 AM - 1:00 PM',
-            faculty: 'Dr. P. K. Singh (Dermatology)',
-            desc: 'Pre-anaesthetic checkup (PAC), endotracheal intubation drills & psychiatric interviews.'
-          }
-        ],
-        'elective_posting': [
-          {
-            id: 'g-2024-ep1',
-            name: 'Block 1 — Research & Pre-Clinical Elective',
-            badge: 'ELECTIVE POSTING',
-            students: 60,
-            rollRange: 'Roll No. 22001 - 22060',
-            min: 1, max: 60,
-            venue: 'Central Research Facility & Molecular Biology Suite',
-            timing: 'Mon / Wed / Fri • 2:00 PM - 5:00 PM',
-            faculty: 'Dr. A. K. Mandal (Research Dean)',
-            desc: 'ICMR STS protocol execution, gene sequencing, biostatistics & scientific manuscript drafting.'
-          },
-          {
-            id: 'g-2024-ep2',
-            name: 'Block 2 — Critical Care & Super-Specialities',
-            badge: 'ELECTIVE POSTING',
-            students: 65,
-            rollRange: 'Roll No. 22061 - 22125',
-            min: 61, max: 125,
-            venue: 'Medical ICU (MICU) & Cardiac Cath Lab',
-            timing: 'Tue / Thu / Sat • 2:00 PM - 5:00 PM',
-            faculty: 'Dr. V. Swaminathan (Critical Care Chief)',
-            desc: 'Mechanical ventilator management, central line insertion & hemodynamic shock monitoring.'
-          }
-        ]
-      },
-      '2023': {
-        'clinical_posting': [
-          {
-            id: 'g-2023-cp1',
-            name: 'Unit 1 — Internal Medicine & Red-Zone Emergency',
-            badge: 'FINAL PROFF POSTING',
-            students: 30,
-            rollRange: 'Roll No. 21001 - 21030',
-            min: 1, max: 30,
-            venue: 'Emergency Department & Acute Medical Ward',
-            timing: 'Daily • 8:30 AM - 1:30 PM',
-            faculty: 'Dr. K. N. Sinha (Emergency Medicine)',
-            desc: 'Emergency resuscitation, point-of-care ultrasound (POCUS) & critical patient management.'
-          },
-          {
-            id: 'g-2023-cp2',
-            name: 'Unit 2 — Surgery & Main Operation Theatre',
-            badge: 'FINAL PROFF POSTING',
-            students: 30,
-            rollRange: 'Roll No. 21031 - 21060',
-            min: 31, max: 60,
-            venue: 'Operation Theatre Complex (OT 5 & 6)',
-            timing: 'Daily • 8:30 AM - 1:30 PM',
-            faculty: 'Dr. A. K. Choudhary (Surgical Disciplines)',
-            desc: 'Surgical scrubbing, laparoscopy assistance, postoperative ICU care & surgical rounds.'
-          },
-          {
-            id: 'g-2023-cp3',
-            name: 'Unit 3 — Labour Ward & NICU Level 3 Rotation',
-            badge: 'FINAL PROFF POSTING',
-            students: 30,
-            rollRange: 'Roll No. 21061 - 21090',
-            min: 61, max: 90,
-            venue: 'MCH Wing & Level 3 Neonatal Intensive Care',
-            timing: 'Daily • 8:30 AM - 1:30 PM',
-            faculty: 'Dr. S. Bannerjee (OBGYN)',
-            desc: 'Managing obstetric emergencies, eclampsia protocols & neonatal resuscitation.'
-          },
-          {
-            id: 'g-2023-cp4',
-            name: 'Unit 4 — Rural Hospital & Internship Preparation',
-            badge: 'FINAL PROFF POSTING',
-            students: 35,
-            rollRange: 'Roll No. 21091 - 21125',
-            min: 91, max: 125,
-            venue: 'Sub-Divisional Hospital & CHC Maner',
-            timing: 'Daily • 8:30 AM - 1:30 PM',
-            faculty: 'Dr. M. K. Pandey (Community Medicine)',
-            desc: 'Primary emergency triage, medicolegal post-mortem procedures & health programme leadership.'
-          }
-        ],
-        'elective_posting': [
-          {
-            id: 'g-2023-ep1',
-            name: 'Block A — Advanced Interventional Radiology',
-            badge: 'ELECTIVE POSTING',
-            students: 60,
-            rollRange: 'Roll No. 21001 - 21060',
-            min: 1, max: 60,
-            venue: 'Radio-Diagnosis Suite & CT/MRI Console',
-            timing: 'Mon / Wed / Fri • 2:00 PM - 5:00 PM',
-            faculty: 'Dr. S. Dey (Radiology)',
-            desc: 'Percutaneous biopsies, vascular angioplasty assistance & cross-sectional imaging analytics.'
-          },
-          {
-            id: 'g-2023-ep2',
-            name: 'Block B — Surgical Oncology & Trauma Resuscitation',
-            badge: 'ELECTIVE POSTING',
-            students: 65,
-            rollRange: 'Roll No. 21061 - 21125',
-            min: 61, max: 125,
-            venue: 'Oncology Centre & Red Zone Trauma Complex',
-            timing: 'Tue / Thu / Sat • 2:00 PM - 5:00 PM',
-            faculty: 'Dr. P. Agarwal (Surgical Oncology)',
-            desc: 'Tumor resection planning, sentinel node biopsies & multitrauma damage control protocols.'
-          }
-        ]
+    const adminGroupsStore = (() => {
+      try {
+        const raw = localStorage.getItem('bunkbuddy_admin_groups_v1');
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return {
+        '2026': { practical: [], ece: [] },
+        '2025': { practical: [], clinical_posting: [] },
+        '2024': { clinical_posting: [], elective_posting: [] },
+        '2023': { clinical_posting: [], elective_posting: [] }
+      };
+    })();
+
+    function saveAdminGroupsStore(targetCohort) {
+      try {
+        localStorage.setItem('bunkbuddy_admin_groups_v1', JSON.stringify(adminGroupsStore));
+      } catch (e) {}
+      const cohortKey = targetCohort || currentAdminCohort || '';
+      if (cohortKey && window.bunkbuddySupabase?.publishGroupsToDatabase) {
+        let adminEmail = '';
+        try {
+          const sRaw = localStorage.getItem('bunkbuddy_user_session');
+          if (sRaw) adminEmail = JSON.parse(sRaw).email || '';
+        } catch (e) {}
+        window.bunkbuddySupabase.publishGroupsToDatabase(
+          cohortKey,
+          adminGroupsStore[cohortKey] || {},
+          adminEmail
+        ).catch(() => {});
       }
-    };
+    }
+
+    async function syncGroupsFromDatabase(cohort) {
+      const targetCohort = cohort || currentAdminCohort || '2026';
+      if (!window.bunkbuddySupabase?.fetchGroupsFromDatabase) return;
+      try {
+        const remoteMap = await window.bunkbuddySupabase.fetchGroupsFromDatabase(targetCohort);
+        if (remoteMap && typeof remoteMap === 'object' && Object.keys(remoteMap).length > 0) {
+          adminGroupsStore[targetCohort] = remoteMap;
+          try {
+            localStorage.setItem('bunkbuddy_admin_groups_v1', JSON.stringify(adminGroupsStore));
+          } catch (e) {}
+          if (typeof renderAdminGroups === 'function' && currentAdminCohort === targetCohort) {
+            renderAdminGroups();
+          }
+          renderStudentDashboardGroups();
+          if (typeof syncAdminScheduleToStudent === 'function') {
+            syncAdminScheduleToStudent(targetCohort);
+          }
+        }
+      } catch (e) {}
+    }
+    window.syncGroupsFromDatabase = syncGroupsFromDatabase;
+
+    function getStudentMatchedGroups(cohortKey, rollStr) {
+      const cleanCohort = String(cohortKey || '').trim();
+      const cleanRoll = String(rollStr || '').trim();
+      if (!cleanCohort || !cleanRoll || !adminGroupsStore[cleanCohort]) return [];
+      const fullRoll = parseInt(cleanRoll, 10);
+      const shortRoll = parseInt(cleanRoll.slice(-3), 10);
+      const segLabels = {
+        clinical_posting: 'Clinical Posting',
+        posting: 'Clinical Posting',
+        elective_posting: 'Elective Posting',
+        ece: 'Early Clinical Exposure',
+        practical: 'Practical'
+      };
+      const matched = [];
+      Object.keys(adminGroupsStore[cleanCohort]).forEach((segKey) => {
+        const groups = adminGroupsStore[cleanCohort][segKey] || [];
+        groups.forEach((g) => {
+          const min = Number(g.min);
+          const max = Number(g.max);
+          const matchesFull = !Number.isNaN(fullRoll) && fullRoll >= min && fullRoll <= max;
+          const matchesShort = !Number.isNaN(shortRoll) && max <= 999 && shortRoll >= min && shortRoll <= max;
+          if (matchesFull || matchesShort) {
+            matched.push({
+              segKey,
+              type: segLabels[segKey] || segKey,
+              name: g.name,
+              parentGroup: g.parentGroup || null,
+              rollRange: g.rollRange
+            });
+          }
+        });
+      });
+      return matched;
+    }
+
+    function normalizeGroupToken(val) {
+      return String(val || '').trim().toLowerCase().replace(/^group\s+/i, '');
+    }
+
+    function renderStudentDashboardGroups() {
+      const section = document.getElementById('homeGroupsSection');
+      const listEl = document.getElementById('homeGroupsList');
+      if (!section || !listEl) return;
+      let rollStr = '';
+      let cohortKey = '';
+      try {
+        const raw = localStorage.getItem('bunkbuddy_user_session');
+        if (raw) {
+          const s = JSON.parse(raw);
+          rollStr = String(s.roll || '').trim();
+          cohortKey = String(s.cohort || '').trim();
+        }
+      } catch (e) {}
+      if (!cohortKey && rollStr.length >= 2) {
+        cohortKey = '20' + rollStr.slice(0, 2);
+      }
+      const matched = getStudentMatchedGroups(cohortKey, rollStr);
+      if (matched.length === 0) {
+        section.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const todayRawClasses = (adminCalendarScheduleStore[cohortKey] && adminCalendarScheduleStore[cohortKey][todayIso]) || [];
+      const activeGroupTokens = new Set(
+        todayRawClasses
+          .filter((c) => c.classType && c.classType !== 'Theory' && c.group)
+          .map((c) => normalizeGroupToken(c.group))
+      );
+
+      const byType = new Map();
+      matched.forEach((m) => {
+        if (!byType.has(m.type)) byType.set(m.type, []);
+        byType.get(m.type).push(m);
+      });
+
+      const displayCards = [];
+      byType.forEach((items, typeLabel) => {
+        const activeSub = items.find((m) => m.parentGroup && activeGroupTokens.has(normalizeGroupToken(m.name)));
+        const activeMain = items.find((m) => !m.parentGroup && activeGroupTokens.has(normalizeGroupToken(m.name)));
+        if (activeSub) {
+          displayCards.push({
+            type: typeLabel,
+            name: activeSub.name,
+            subLabel: activeSub.parentGroup ? `Sub-group of ${activeSub.parentGroup}` : '',
+            rollRange: activeSub.rollRange
+          });
+        } else if (activeMain) {
+          displayCards.push({
+            type: typeLabel,
+            name: activeMain.name,
+            subLabel: '',
+            rollRange: activeMain.rollRange
+          });
+        } else {
+          const mainItem = items.find((m) => !m.parentGroup);
+          const subItem = items.find((m) => m.parentGroup);
+          if (mainItem && subItem) {
+            displayCards.push({
+              type: typeLabel,
+              name: mainItem.name,
+              subLabel: `Sub-group: ${subItem.name}`,
+              rollRange: mainItem.rollRange
+            });
+          } else {
+            const chosen = mainItem || subItem || items[0];
+            displayCards.push({
+              type: typeLabel,
+              name: chosen.name,
+              subLabel: chosen.parentGroup ? `Sub-group of ${chosen.parentGroup}` : '',
+              rollRange: chosen.rollRange
+            });
+          }
+        }
+      });
+
+      let savedPhoto = '';
+      try {
+        savedPhoto = localStorage.getItem(getUserPostingPhotoStorageKey()) || '';
+      } catch (e) {}
+
+      section.classList.remove('hidden');
+      listEl.innerHTML = displayCards.map((m) => `
+        <div class="class-card" style="padding:12px 14px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;">
+          ${savedPhoto ? `
+            <div class="posting-photo-thumb-box" style="position:relative;width:118px;height:78px;flex-shrink:0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-hover);">
+              <img src="${savedPhoto}" alt="Posting group photo" class="img-posting-group-preview" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;" title="Tap to view photo" />
+              <button type="button" class="btn-edit-posting-photo" aria-label="Change photo" title="Change photo" style="position:absolute;bottom:4px;right:4px;width:22px;height:22px;border-radius:999px;border:none;background:rgba(0,0,0,0.65);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+                <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
+                </svg>
+              </button>
+            </div>
+          ` : `
+            <button type="button" class="btn-upload-posting-photo" aria-label="Upload Group Photo" title="Upload Group Photo" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 12px;width:118px;height:78px;border:1.5px dashed var(--border-strong, var(--border));border-radius:12px;background:var(--bg-hover);color:var(--text);cursor:pointer;flex-shrink:0;transition:border-color 0.15s ease,transform 0.15s ease;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="16" rx="3" fill="rgba(34,197,94,0.14)" stroke="#16A34A" stroke-width="1.6"/>
+                <circle cx="8.5" cy="9.5" r="1.5" fill="#16A34A"/>
+                <path d="M5 17L10.5 11.5L14 15L16.5 12.5L20 17" stroke="#15803D" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <span style="font-size:11px;font-weight:700;line-height:1.2;text-align:center;">Upload Group Photo</span>
+            </button>
+          `}
+          <div style="text-align:right;flex:1;min-width:0;">
+            <div style="font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.04em;">${escAdminHtml(m.type)}</div>
+            <div style="font-size:13.5px;font-weight:700;color:var(--text);margin-top:2px;">${escAdminHtml(m.name)}</div>
+            ${m.subLabel ? `<div style="font-size:11px;color:var(--muted);margin-top:1px;">${escAdminHtml(m.subLabel)}</div>` : ''}
+            <span class="badge" style="display:inline-block;margin-top:6px;background:var(--bg-hover);color:var(--text);border:1px solid var(--border);font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:980px;white-space:nowrap;">${escAdminHtml(m.rollRange)}</span>
+          </div>
+        </div>
+      `).join('');
+      listEl.querySelectorAll('.btn-upload-posting-photo').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const input = document.getElementById('postingGroupPhotoInput');
+          if (input) input.click();
+        });
+        btn.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          btn.style.borderColor = '#16A34A';
+        });
+        btn.addEventListener('dragleave', () => {
+          btn.style.borderColor = 'var(--border-strong, var(--border))';
+        });
+        btn.addEventListener('drop', (e) => {
+          e.preventDefault();
+          btn.style.borderColor = 'var(--border-strong, var(--border))';
+          const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+          if (file) handlePostingPhotoFile(file);
+        });
+      });
+      listEl.querySelectorAll('.btn-edit-posting-photo').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const input = document.getElementById('postingGroupPhotoInput');
+          if (input) input.click();
+        });
+      });
+      listEl.querySelectorAll('.img-posting-group-preview').forEach((img) => {
+        img.addEventListener('click', () => {
+          const w = window.open('');
+          if (w) {
+            w.document.write(`<img src="${savedPhoto}" style="max-width:100%;height:auto;display:block;margin:auto;" />`);
+          }
+        });
+      });
+      syncUserPostingPhotoFromDatabase();
+    }
+
+    function getUserPostingPhotoStorageKey() {
+      try {
+        const raw = localStorage.getItem('bunkbuddy_user_session');
+        if (raw) {
+          const s = JSON.parse(raw);
+          const ident = String(s.email || s.id || s.roll || '').trim().toLowerCase();
+          if (ident) return `bunkbuddy_posting_photo_${ident}`;
+        }
+      } catch (e) {}
+      return 'bunkbuddy_posting_photo_guest';
+    }
+
+    let _lastSyncedPhotoKey = '';
+    function syncUserPostingPhotoFromDatabase() {
+      const storageKey = getUserPostingPhotoStorageKey();
+      if (_lastSyncedPhotoKey === storageKey) return;
+      if (!window.bunkbuddySupabase?.fetchUserPostingPhotoFromDatabase) return;
+      _lastSyncedPhotoKey = storageKey;
+      window.bunkbuddySupabase.fetchUserPostingPhotoFromDatabase().then((remotePhoto) => {
+        if (remotePhoto) {
+          try {
+            localStorage.setItem(storageKey, remotePhoto);
+          } catch (e) {}
+          renderStudentDashboardGroups();
+        }
+      }).catch(() => {});
+    }
+
+    function handlePostingPhotoFile(file) {
+      if (!file || !file.type.startsWith('image/')) {
+        showToast('Please select a PNG, JPG, JPEG, or WEBP image.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target && ev.target.result;
+        if (!dataUrl || typeof dataUrl !== 'string') return;
+        const storageKey = getUserPostingPhotoStorageKey();
+        try {
+          localStorage.setItem(storageKey, dataUrl);
+        } catch (err) {
+          showToast('Photo is too large. Please choose a smaller image.');
+          return;
+        }
+        if (window.bunkbuddySupabase?.saveUserPostingPhotoToDatabase) {
+          window.bunkbuddySupabase.saveUserPostingPhotoToDatabase(dataUrl).catch(() => {});
+        }
+        renderStudentDashboardGroups();
+        showToast('Group photo uploaded to your account ✓');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    (function bindPostingGroupPhotoUpload() {
+      const input = document.getElementById('postingGroupPhotoInput');
+      if (!input) return;
+      input.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) handlePostingPhotoFile(file);
+        input.value = '';
+      });
+    })();
 
     // =========================================================================
     // Admin Weekly Schedule Store & CRUD Manager (D97)
@@ -12615,20 +12313,9 @@
       }
     };
 
-    let adminFeedbackData = [
-      { id: 1, category: 'Timetable', submitter: 'Aarav Kumar (24001)', time: 'Today 9:15 AM', status: 'open', message: 'Biochemistry lecture timing was shifted on short notice, but app still displayed original slot.', cohort: '2026' },
-      { id: 2, category: 'Attendance', submitter: 'Diya Sen (24045)', time: 'Yesterday 4:30 PM', status: 'in_progress', message: 'My Nov 12 attendance shows absent for Anatomy SDL, though my paper register sign was recorded.', cohort: '2026' },
-      { id: 3, category: 'UI/UX', submitter: 'Vipul (24082)', time: 'Nov 11', status: 'resolved', message: 'Active tab icon in dark mode was hard to see against black background.', cohort: '2026' }
-    ];
+    let adminFeedbackData = [];
 
-    // Donors Data
-    let adminDonorsData = [
-      { id: 1, name: "Ananya 23'", amount: '₹500', note: 'AIIMS Patna MBBS 2023', active: true },
-      { id: 2, name: "Rohan 22'", amount: '₹1,000', note: 'AIIMS Patna MBBS 2022', active: true },
-      { id: 3, name: "Meera 23'", amount: '₹500', note: 'AIIMS Patna MBBS 2023', active: true },
-      { id: 4, name: "Someone (Anonymous)", amount: '₹2,000', note: 'Alumnus Supporter', active: true },
-      { id: 5, name: "Association of MBBS Students", amount: '₹5,000', note: 'Student Union Contribution', active: true }
-    ];
+    let adminDonorsData = [];
 
     const APPROVED_ADMIN_EMAILS = [
       'vipulrameshkanaujiya@gmail.com',
@@ -12839,7 +12526,7 @@
       });
 
       if (students.length === 0) {
-        container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">No students found matching search.</div>';
+        container.innerHTML = `<div style="text-align:center;padding:20px;color:var(--muted);font-size:13px;">${q ? 'No students found matching search.' : 'No students synced in this batch yet.'}</div>`;
         return;
       }
 
@@ -12880,56 +12567,85 @@
     // =========================================================================
     let activeManagingStudent = null;
 
-    // Active Batch Exchange Requests Store (Pre-seeded with a realistic active request)
-    const batchExchangeRequests = [
-      {
-        id: 'req-101',
-        studentId: 3,
-        studentName: 'Diya Sen',
-        studentRoll: '24045',
-        studentEmail: 'test_acc_99@gmail.com',
-        fromCohort: '2025',
-        fromCohortLabel: '2nd Proff MBBS (2025)',
-        toCohort: '2026',
-        toCohortLabel: '1st Proff MBBS (2026)',
-        reason: 'Year Back (Detained in 1st Proff Anatomy Examination)',
-        academicRemarks: 'Attendance deficit & failed supplementary anatomy; student repeating 1st Proff with 2026 batch.',
-        requestedBy: '2nd Proff (2025) Admin',
-        requestDate: 'Nov 15, 2026',
-        status: 'pending_super_admin', // 'pending_super_admin' -> 'pending_target_batch' -> 'approved'
-        superAdminApprovedDate: null,
-        targetBatchAcceptedDate: null
-      }
-    ];
+    const batchExchangeRequests = [];
 
-    // Open Unified Student Manager Modal
+    let activeStudentSubjectAttendance = {};
+
+    function applySelectedSubjectAttendanceToModal() {
+      const subjSel = document.getElementById('modalEditAttSubj');
+      const attField = document.getElementById('modalEditAttAttended');
+      const totField = document.getElementById('modalEditAttTotal');
+      if (!subjSel || !attField || !totField) return;
+      const subjRaw = subjSel.value || '';
+      const isPrac = /_(PR)$/i.test(subjRaw);
+      const subjCode = subjRaw.replace(/_(TH|PR)$/i, '');
+      const rec = activeStudentSubjectAttendance[subjCode];
+      if (rec) {
+        attField.value = isPrac ? (rec.practicalAttended || 0) : (rec.theoryAttended || 0);
+        totField.value = isPrac ? (rec.practicalTotal || 0) : (rec.theoryTotal || 0);
+      } else {
+        attField.value = 0;
+        totField.value = 0;
+      }
+    }
+
+    const modalEditAttSubjEl = document.getElementById('modalEditAttSubj');
+    if (modalEditAttSubjEl) {
+      modalEditAttSubjEl.addEventListener('change', applySelectedSubjectAttendanceToModal);
+    }
+
     function openStudentManagerModal(student) {
       activeManagingStudent = student;
       activeEditingStudent = student;
       activeUnlinkingStudent = student;
+      activeStudentSubjectAttendance = {};
 
       const modal = document.getElementById('studentManageModal');
       const nameEl = document.getElementById('manageStudentName');
       const metaEl = document.getElementById('manageStudentMeta');
 
       if (nameEl) nameEl.textContent = student.name;
+      const cohortKey = currentAdminCohort || '2024';
       if (metaEl) {
-        metaEl.textContent = `Roll No. ${student.roll} • ${cohortLabels[currentAdminCohort] || currentAdminCohort}`;
+        metaEl.textContent = `Roll No. ${student.roll} • ${cohortLabels[cohortKey] || cohortKey}`;
       }
 
-      // Populate Attendance tab fields
+      const subjSel = document.getElementById('modalEditAttSubj');
+      if (subjSel) {
+        const cohortData = COHORT_SUBJECTS[cohortKey] || COHORT_SUBJECTS['2024'];
+        const allSubjs = [...(cohortData.primary || []), ...(cohortData.secondary || [])];
+        const optionsHtml = [];
+        allSubjs.forEach((subj) => {
+          (subj.components || ['Theory']).forEach((comp) => {
+            const suffix = comp === 'Theory' ? 'TH' : 'PR';
+            optionsHtml.push(`<option value="${escAdminHtml(subj.code)}_${suffix}">${escAdminHtml(subj.name)} ${escAdminHtml(comp)}</option>`);
+          });
+        });
+        subjSel.innerHTML = optionsHtml.join('');
+      }
+
       const attField = document.getElementById('modalEditAttAttended');
       const totField = document.getElementById('modalEditAttTotal');
       const reasonField = document.getElementById('modalEditAttReason');
-      if (attField) attField.value = student.attCount || 21;
-      if (totField) totField.value = student.totCount || 25;
+      if (attField) attField.value = student.attCount || 0;
+      if (totField) totField.value = student.totCount || 0;
       if (reasonField) reasonField.value = 'Academic verification by Batch Admin';
 
-      // Populate Email tab fields
+      if (student.roll && window.bunkbuddySupabase?.fetchStudentAttendanceFromDatabase) {
+        window.bunkbuddySupabase.fetchStudentAttendanceFromDatabase(String(student.roll), cohortKey).then((summary) => {
+          if (!summary || !Array.isArray(summary.subjects)) return;
+          const map = {};
+          summary.subjects.forEach((s) => {
+            map[s.subjectCode] = s;
+          });
+          activeStudentSubjectAttendance = map;
+          applySelectedSubjectAttendanceToModal();
+        }).catch(() => {});
+      }
+
       const emailField = document.getElementById('modalEditEmailInput');
       if (emailField) emailField.value = student.email;
 
-      // Reset segmented control to Edit Attendance
       const tabAttBtn = document.getElementById('tabStudentAttBtn');
       const tabEmailBtn = document.getElementById('tabStudentEmailBtn');
       const panelAtt = document.getElementById('studentAttPanel');
@@ -13008,15 +12724,18 @@
             const sRaw = localStorage.getItem('bunkbuddy_user_session');
             if (sRaw) adminEmail = JSON.parse(sRaw).email || '';
           } catch (e) {}
-          window.bunkbuddySupabase.publishAttendanceToDatabase([{
+          const existingRec = activeStudentSubjectAttendance[subjCode] || {};
+          const payload = {
             cohort: cohortKey,
             rollNumber: rollStr,
             subjectCode: subjCode,
-            theoryAttended: isPrac ? 0 : newAtt,
-            theoryTotal: isPrac ? 0 : newTot,
-            practicalAttended: isPrac ? newAtt : 0,
-            practicalTotal: isPrac ? newTot : 0
-          }], adminEmail).then(() => {
+            theoryAttended: isPrac ? (existingRec.theoryAttended || 0) : newAtt,
+            theoryTotal: isPrac ? (existingRec.theoryTotal || 0) : newTot,
+            practicalAttended: isPrac ? newAtt : (existingRec.practicalAttended || 0),
+            practicalTotal: isPrac ? newTot : (existingRec.practicalTotal || 0)
+          };
+          activeStudentSubjectAttendance[subjCode] = payload;
+          window.bunkbuddySupabase.publishAttendanceToDatabase([payload], adminEmail).then(() => {
             try {
               const sRaw = localStorage.getItem('bunkbuddy_user_session');
               if (sRaw) {
@@ -13053,17 +12772,24 @@
       });
     }
 
-    // Reset Device & Unlink Email Handler from Unified Modal
     const btnUnlinkStudentDevice = document.getElementById('btnUnlinkStudentDevice');
     if (btnUnlinkStudentDevice) {
       btnUnlinkStudentDevice.addEventListener('click', () => {
         if (!activeManagingStudent) return;
-        activeManagingStudent.email = `roll${activeManagingStudent.roll}@aiims.edu`;
-        activeManagingStudent.isMismatch = false;
+        const targetStudent = activeManagingStudent;
+        const rollStr = targetStudent.roll || '';
+        const dbId = targetStudent.dbId;
+
+        targetStudent.email = '(Unlinked / Re-onboard Required)';
+        targetStudent.isMismatch = false;
+
+        if (dbId && window.bunkbuddySupabase?.updateStudentProfileByAdmin) {
+          window.bunkbuddySupabase.updateStudentProfileByAdmin(dbId, { rollNumber: '' }).catch(() => {});
+        }
 
         closeStudentManagerModal();
         renderAdminStudents();
-        showToast(`Account unlinked & device session reset for Roll ${activeManagingStudent.roll} ✓`);
+        showToast(`Account unlinked & device session reset for Roll ${rollStr} ✓`);
       });
     }
 
@@ -13386,7 +13112,7 @@
         container.innerHTML = `
           <div style="padding:28px 16px;text-align:center;color:var(--muted);background:var(--bg-card);border:1px dashed var(--border);border-radius:var(--radius);">
             <div style="font-size:13px;font-weight:600;">No groups defined yet for this section.</div>
-            <div style="font-size:11px;margin-top:4px;">Tap "+ Add Group" above to create one.</div>
+            <div style="font-size:11px;margin-top:4px;">Tap "Add Group" above to create one.</div>
           </div>
         `;
         return;
@@ -13396,26 +13122,16 @@
         <div class="group-card" style="padding:14px;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-card);display:flex;flex-direction:column;gap:8px;">
           <div class="group-card-head" style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
             <div>
-              <div style="display:flex;align-items:center;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
                 <h3 class="group-card-title" style="margin:0;font-size:13.5px;font-weight:700;color:var(--text);">${g.name}</h3>
                 <span class="badge" style="background:var(--bg-hover);color:var(--text);border:1px solid var(--border);font-size:9.5px;font-weight:700;padding:2px 6px;border-radius:4px;">${g.badge}</span>
+                ${g.parentGroup ? `<span class="badge" style="background:var(--bg-hover);color:var(--muted);border:1px solid var(--border);font-size:9.5px;font-weight:600;padding:2px 6px;border-radius:4px;">Sub-group of ${escAdminHtml(g.parentGroup)}</span>` : ''}
               </div>
               <p class="group-card-desc" style="margin:2px 0 0 0;font-size:11.5px;color:var(--muted);font-weight:600;">
                 ${g.rollRange} • ${g.students} Students
               </p>
             </div>
             <button type="button" class="chip-btn btn-remove-group" data-idx="${idx}" style="font-size:10px;padding:3px 7px;color:var(--muted);border-radius:6px;" title="Remove group">✕</button>
-          </div>
-
-          <div style="font-size:11.5px;color:var(--muted);line-height:1.45;background:var(--bg-hover);padding:8px 10px;border-radius:8px;">
-            <div style="display:flex;align-items:center;gap:5px;margin-bottom:2px;color:var(--text);font-weight:600;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-              <span>${g.timing}</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:5px;">
-              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-              <span>Faculty: ${g.faculty}</span>
-            </div>
           </div>
 
           <div class="group-inputs-row" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px;">
@@ -13437,7 +13153,6 @@
         </div>
       `).join('');
 
-      // Wire Update Roll Range buttons
       container.querySelectorAll('.btn-update-range').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = parseInt(btn.dataset.idx, 10);
@@ -13448,21 +13163,24 @@
             cohortGroups[idx].max = parseInt(maxInput.value, 10) || 40;
             cohortGroups[idx].students = Math.max(1, cohortGroups[idx].max - cohortGroups[idx].min + 1);
             cohortGroups[idx].rollRange = `Roll No. ${cohortGroups[idx].min} - ${cohortGroups[idx].max}`;
+            saveAdminGroupsStore();
             showToast(`Updated range for ${cohortGroups[idx].name}`);
             renderAdminGroups();
+            renderStudentDashboardGroups();
           }
         });
       });
 
-      // Wire Remove Group buttons
       container.querySelectorAll('.btn-remove-group').forEach(btn => {
         btn.addEventListener('click', () => {
           const idx = parseInt(btn.dataset.idx, 10);
           if (cohortGroups[idx]) {
             const name = cohortGroups[idx].name;
             cohortGroups.splice(idx, 1);
+            saveAdminGroupsStore();
             showToast(`Removed group "${name}"`);
             renderAdminGroups();
+            renderStudentDashboardGroups();
           }
         });
       });
@@ -13558,6 +13276,19 @@
               renderAdminScheduleView();
             }
           }
+        },
+        onGroupsChange: (remoteGroups) => {
+          if (remoteGroups && typeof remoteGroups === 'object') {
+            adminGroupsStore[targetCohort] = remoteGroups;
+            try {
+              localStorage.setItem('bunkbuddy_admin_groups_v1', JSON.stringify(adminGroupsStore));
+            } catch (e) {}
+            if (typeof renderAdminGroups === 'function' && currentAdminCohort === targetCohort) {
+              renderAdminGroups();
+            }
+            renderStudentDashboardGroups();
+            syncAdminScheduleToStudent(targetCohort);
+          }
         }
       });
     }
@@ -13573,6 +13304,7 @@
             const c = s.cohort || (s.roll ? resolveCohortFromRoll(s.roll).cohort : '');
             if (c) {
               syncScheduleFromDatabase(c);
+              syncGroupsFromDatabase(c);
               if (s.roll || s.email) {
                 fetchStudentAttendanceFromDatabase(s.roll || '', s.email || '', c);
               }
@@ -13585,9 +13317,48 @@
     function syncAdminScheduleToStudent(cohort) {
       const targetCohort = cohort || currentAdminCohort || '2026';
       const cohortMap = adminCalendarScheduleStore[targetCohort] || {};
+      let studentMatchedByCategory = null;
+      try {
+        const raw = localStorage.getItem('bunkbuddy_user_session');
+        if (raw) {
+          const s = JSON.parse(raw);
+          const sRoll = String(s.roll || '').trim();
+          let sCohort = String(s.cohort || '').trim();
+          if (!/^\d{4}$/.test(sCohort) && sRoll.length >= 2) {
+            sCohort = resolveCohortFromRoll(sRoll).cohort || String(targetCohort);
+          }
+          if (!sCohort) sCohort = String(targetCohort);
+          if (sRoll && sCohort === String(targetCohort)) {
+            const matched = getStudentMatchedGroups(sCohort, sRoll);
+            if (matched.length > 0) {
+              studentMatchedByCategory = {
+                posting: new Set(matched.filter((m) => m.segKey === 'clinical_posting' || m.segKey === 'posting').map((m) => normalizeGroupToken(m.name))),
+                elective: new Set(matched.filter((m) => m.segKey === 'elective_posting').map((m) => normalizeGroupToken(m.name))),
+                practical: new Set(matched.filter((m) => m.segKey === 'practical' || m.segKey === 'ece').map((m) => normalizeGroupToken(m.name)))
+              };
+            }
+          }
+        }
+      } catch (e) {}
+
       Object.keys(window.scheduleDataByIso).forEach(k => delete window.scheduleDataByIso[k]);
       Object.keys(cohortMap).forEach((isoDate) => {
-        const list = cohortMap[isoDate] || [];
+        const list = (cohortMap[isoDate] || []).filter((c) => {
+          if (!studentMatchedByCategory || !c.classType || c.classType === 'Theory') return true;
+          const gToken = normalizeGroupToken(c.group);
+          if (!gToken || gToken === 'all' || gToken === 'all groups') return true;
+          const ct = String(c.classType).toLowerCase();
+          if (ct === 'elective') {
+            return studentMatchedByCategory.elective.has(gToken);
+          }
+          if (ct === 'posting') {
+            return studentMatchedByCategory.posting.has(gToken);
+          }
+          if (ct === 'practical') {
+            return studentMatchedByCategory.practical.has(gToken);
+          }
+          return false;
+        });
         if (list.length > 0) {
           window.scheduleDataByIso[isoDate] = list.map((c) => ({
             id: c.id,
@@ -13595,7 +13366,7 @@
             type: c.classType || 'Theory',
             group: c.group || '',
             time: c.time || '',
-            topic: c.topic || c.subject || '',
+            topic: c.topic || (c.classType === 'Posting' ? 'Clinical Posting' : c.classType === 'Elective' ? 'Elective Posting' : ''),
             faculty: c.professor || '',
             status: null
           }));
@@ -13604,6 +13375,7 @@
       if (typeof renderCalendar === 'function') renderCalendar();
       if (typeof renderClasses === 'function') renderClasses();
       if (typeof updateHomeNextClassFromSchedule === 'function') updateHomeNextClassFromSchedule();
+      if (typeof renderStudentDashboardGroups === 'function') renderStudentDashboardGroups();
     }
     window.syncAdminScheduleToStudent = syncAdminScheduleToStudent;
     syncAdminScheduleToStudent(currentAdminCohort || '2026');
@@ -13678,21 +13450,25 @@
       } else {
         gridEl.classList.add('hidden');
         weekWrap.classList.remove('hidden');
+        const prevAdminScroll = weekWrap.scrollLeft;
         let html = '';
         for (let d = 1; d <= totalDays; d++) {
           const dow = new Date(adminCalState.year, adminCalState.month, d).getDay();
-          const iso = getAdminIsoDate(adminCalState.year, adminCalState.month, d);
-          const hasCls = getAdminDayClasses(cohort, iso).length > 0;
           const isSel = d === adminCalState.selectedDay;
           const isToday = d === todayNow.getDate() && adminCalState.month === todayNow.getMonth() && adminCalState.year === todayNow.getFullYear();
           html += `
             <button type="button" class="cal-day-pill ${isSel ? 'selected' : ''} ${isToday ? 'today' : ''}" data-adminday="${d}">
               <span class="cal-dow">${dNames[dow]}</span>
-              <span class="cal-num" style="width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid ${hasCls ? 'var(--text)' : 'var(--border)'};">${String(d).padStart(2, '0')}</span>
+              <span class="cal-num">${String(d).padStart(2, '0')}</span>
             </button>
           `;
         }
         stripEl.innerHTML = html;
+        if (prevAdminScroll > 0) {
+          weekWrap.style.scrollBehavior = 'auto';
+          weekWrap.scrollLeft = prevAdminScroll;
+          weekWrap.style.scrollBehavior = '';
+        }
         stripEl.querySelectorAll('[data-adminday]').forEach(btn => {
           btn.addEventListener('click', () => {
             adminCalState.selectedDay = Number(btn.dataset.adminday);
@@ -13725,7 +13501,7 @@
               <div class="admin-class-time-row">
                 <span class="admin-class-time">${escAdminHtml(c.time)}</span>
                 <span class="admin-class-badge">${escAdminHtml(c.classType)}</span>
-                ${c.classType !== 'Theory' && c.group ? `<span class="admin-class-badge">Group ${escAdminHtml(c.group)}</span>` : ''}
+                ${c.classType !== 'Theory' && c.group ? `<span class="admin-class-badge">${escAdminHtml(/^group\s+/i.test(c.group) ? c.group : `Group ${c.group}`)}</span>` : ''}
               </div>
               <div class="admin-class-title">${escAdminHtml(c.subject)}</div>
               <div class="admin-class-meta">
@@ -13773,6 +13549,7 @@
       const modal = document.getElementById('adminAddClassModal');
       const titleEl = document.getElementById('adminAddClassModalTitle');
       const dateInput = document.getElementById('addClassDateInput');
+      const endDateInput = document.getElementById('addClassEndDateInput');
       const typeSelect = document.getElementById('addClassTypeSelect');
       const groupWrap = document.getElementById('addClassGroupWrap');
       const groupSelect = document.getElementById('addClassGroupSelect');
@@ -13785,6 +13562,30 @@
       const cohort = currentAdminCohort || '2026';
       const targetIso = isoDate || getAdminIsoDate(adminCalState.year, adminCalState.month, adminCalState.selectedDay);
       dateInput.value = targetIso;
+      if (endDateInput) endDateInput.value = '';
+
+      if (groupSelect) {
+        const dynamicGroups = [];
+        const cohortGroupsMap = adminGroupsStore[cohort] || {};
+        Object.keys(cohortGroupsMap).forEach((segKey) => {
+          (cohortGroupsMap[segKey] || []).forEach((g) => {
+            if (g.name && !dynamicGroups.includes(g.name)) {
+              dynamicGroups.push(g.name);
+            }
+          });
+        });
+        const baseOpts = ['<option value="">All Groups</option>'];
+        if (dynamicGroups.length > 0) {
+          dynamicGroups.forEach((gName) => {
+            baseOpts.push(`<option value="${escAdminHtml(gName)}">${escAdminHtml(gName)}</option>`);
+          });
+        } else {
+          ['A', 'B', 'C', 'D', 'E', 'F'].forEach((letter) => {
+            baseOpts.push(`<option value="${letter}">Group ${letter}</option>`);
+          });
+        }
+        groupSelect.innerHTML = baseOpts.join('');
+      }
 
       if (mode === 'edit' && classId) {
         const existing = getAdminDayClasses(cohort, targetIso).find(c => c.id === classId);
@@ -13827,6 +13628,10 @@
       if (addTypeSelect && addGroupWrap) {
         addTypeSelect.addEventListener('change', () => {
           addGroupWrap.classList.toggle('hidden', addTypeSelect.value === 'Theory');
+          const tInput = document.getElementById('addClassTimeInput');
+          if (tInput && (addTypeSelect.value === 'Posting' || addTypeSelect.value === 'Elective') && !tInput.value.trim()) {
+            tInput.value = '10:00 AM - 1:00 PM';
+          }
         });
       }
       if (addForm && addModal) {
@@ -13834,12 +13639,14 @@
           e.preventDefault();
           const cohort = currentAdminCohort || '2026';
           const isoDate = document.getElementById('addClassDateInput')?.value;
+          const endIsoDate = document.getElementById('addClassEndDateInput')?.value;
           const classType = addTypeSelect?.value || 'Theory';
-          const group = classType === 'Theory' ? '' : (document.getElementById('addClassGroupSelect')?.value || 'A');
+          const group = classType === 'Theory' ? '' : (document.getElementById('addClassGroupSelect')?.value || '');
           const subject = (document.getElementById('addClassSubjectInput')?.value || '').trim();
           const topic = (document.getElementById('addClassTopicInput')?.value || '').trim();
           const professor = (document.getElementById('addClassProfInput')?.value || '').trim();
-          const time = (document.getElementById('addClassTimeInput')?.value || '').trim();
+          const rawTime = (document.getElementById('addClassTimeInput')?.value || '').trim();
+          const time = rawTime || ((classType === 'Posting' || classType === 'Elective') ? '10:00 AM - 1:00 PM' : '');
           if (!isoDate || !subject) return;
 
           if (adminEditingClassRef) {
@@ -13848,16 +13655,39 @@
             if (idx !== -1) oldList.splice(idx, 1);
           }
 
-          const newItem = {
-            id: adminEditingClassRef ? adminEditingClassRef.id : `adm-${Date.now()}`,
-            subject,
-            topic,
-            classType,
-            group,
-            professor,
-            time
-          };
-          getAdminDayClasses(cohort, isoDate).push(newItem);
+          if (!adminEditingClassRef && endIsoDate && endIsoDate > isoDate) {
+            const cur = new Date(`${isoDate}T00:00:00`);
+            const end = new Date(`${endIsoDate}T00:00:00`);
+            let addedDays = 0;
+            while (cur <= end && addedDays < 400) {
+              if (cur.getDay() !== 0) {
+                const dIso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                const dayList = getAdminDayClasses(cohort, dIso);
+                dayList.push({
+                  id: `adm-${Date.now()}-${addedDays}`,
+                  subject,
+                  topic,
+                  classType,
+                  group,
+                  professor,
+                  time
+                });
+                addedDays++;
+              }
+              cur.setDate(cur.getDate() + 1);
+            }
+          } else {
+            const newItem = {
+              id: adminEditingClassRef ? adminEditingClassRef.id : `adm-${Date.now()}`,
+              subject,
+              topic,
+              classType,
+              group,
+              professor,
+              time
+            };
+            getAdminDayClasses(cohort, isoDate).push(newItem);
+          }
 
           const parts = isoDate.split('-').map(Number);
           if (parts.length === 3) {
@@ -13885,6 +13715,19 @@
       const confirmSummary = document.getElementById('delConfirmSummary');
       const btnCancelConfirm = document.getElementById('btnCancelDeleteConfirm');
       const btnConfirmDel = document.getElementById('btnConfirmDeleteClass');
+      const btnClearBatchSchedule = document.getElementById('btnClearBatchSchedule');
+
+      if (btnClearBatchSchedule && delModal) {
+        btnClearBatchSchedule.addEventListener('click', () => {
+          const cohort = currentAdminCohort || '2026';
+          adminCalendarScheduleStore[cohort] = {};
+          delModal.classList.add('hidden');
+          saveAdminCalendarStore(cohort);
+          syncAdminScheduleToStudent(cohort);
+          renderAdminScheduleView();
+          showToast(`Cleared entire schedule for ${cohortLabels[cohort] || cohort} ✓`);
+        });
+      }
 
       function renderDeleteMatches() {
         if (!delMatchesList || !delDateInput || !delTypeSelect) return;
@@ -14313,10 +14156,14 @@
       });
     }
 
-    // Render Donors List
     function renderAdminDonors() {
       const container = document.getElementById('adminDonorsList');
       if (!container) return;
+
+      if (adminDonorsData.length === 0) {
+        container.innerHTML = '<div style="text-align:center;padding:16px;color:var(--muted);font-size:12.5px;">No supporters added yet.</div>';
+        return;
+      }
 
       container.innerHTML = adminDonorsData.map((d) => `
         <div class="donor-item-row" id="donorRow-${d.id}">
@@ -14343,6 +14190,14 @@
     }
 
     function syncDonorsToHome() {
+      const footer = document.querySelector('.footer-support');
+      const donorElHome = document.getElementById('donorName');
+      if (footer) {
+        footer.classList.toggle('hidden', adminDonorsData.length === 0);
+      }
+      if (donorElHome) {
+        donorElHome.textContent = adminDonorsData[0]?.name || '';
+      }
       const donorChipsGrid = document.querySelector('.donor-chips-grid');
       if (donorChipsGrid) {
         donorChipsGrid.innerHTML = adminDonorsData.map((d) => `<span class="donor-chip">${d.name}</span>`).join('');
@@ -14466,6 +14321,8 @@
     if (adminCohortSelect) {
       adminCohortSelect.addEventListener('change', (e) => {
         currentAdminCohort = e.target.value;
+        if (typeof syncGroupsFromDatabase === 'function') syncGroupsFromDatabase(currentAdminCohort);
+        if (typeof syncScheduleFromDatabase === 'function') syncScheduleFromDatabase(currentAdminCohort);
         renderAdminDashboard();
         if (typeof setUploadMode === 'function' && currentUploadMode === 'attendance') {
           setUploadMode('attendance');
@@ -14481,7 +14338,41 @@
       });
     }
 
-    // 6. Add Subject Posting / Group Modal (D97)
+    const GROUP_TYPE_LABELS = {
+      clinical_posting: 'Clinical Posting',
+      elective_posting: 'Elective Posting',
+      ece: 'Early Clinical Exposure',
+      practical: 'Practical'
+    };
+
+    function populateParentGroupDropdown() {
+      const typeSelect = document.getElementById('newPostingTypeSelect');
+      const parentSelect = document.getElementById('newPostingParentSelect');
+      if (!parentSelect) return;
+      const cohort = currentAdminCohort || '2026';
+      const segKey = typeSelect ? typeSelect.value : 'clinical_posting';
+      const existing = (adminGroupsStore[cohort] && adminGroupsStore[cohort][segKey]) || [];
+      const mainGroups = existing.filter((g) => !g.parentGroup);
+      parentSelect.innerHTML = '<option value="">None (Main Group)</option>' +
+        mainGroups.map((g) => `<option value="${escAdminHtml(g.name)}">${escAdminHtml(g.name)} (${escAdminHtml(g.rollRange)})</option>`).join('');
+    }
+
+    function syncSaveGroupButtonLabel() {
+      const typeSelect = document.getElementById('newPostingTypeSelect');
+      const saveBtn = document.getElementById('btnSaveNewPosting');
+      if (!typeSelect || !saveBtn) return;
+      const typeLabel = GROUP_TYPE_LABELS[typeSelect.value] || 'Posting';
+      saveBtn.textContent = `Save ${typeLabel} Group`;
+    }
+
+    const newPostingTypeSelect = document.getElementById('newPostingTypeSelect');
+    if (newPostingTypeSelect) {
+      newPostingTypeSelect.addEventListener('change', () => {
+        syncSaveGroupButtonLabel();
+        populateParentGroupDropdown();
+      });
+    }
+
     const btnAddPostingGroupBtn = document.getElementById('btnAddPostingGroupBtn');
     const adminAddPostingModal = document.getElementById('adminAddPostingModal');
     const adminAddPostingClose = document.getElementById('adminAddPostingClose');
@@ -14493,6 +14384,14 @@
         const cohort = currentAdminCohort || '2026';
         const cohortInfoEl = document.getElementById('adminAddPostingCohortInfo');
         if (cohortInfoEl) cohortInfoEl.textContent = `Adding group for ${cohortLabels[cohort] || '1st Proff (2026)'}`;
+        if (newPostingTypeSelect) {
+          const activeSeg = adminActiveGroupSegment[cohort] || 'clinical_posting';
+          if (GROUP_TYPE_LABELS[activeSeg]) {
+            newPostingTypeSelect.value = activeSeg;
+          }
+          syncSaveGroupButtonLabel();
+        }
+        populateParentGroupDropdown();
         document.getElementById('newPostingNameInput').value = '';
         document.getElementById('newPostingMinInput').value = '';
         document.getElementById('newPostingMaxInput').value = '';
@@ -14507,6 +14406,8 @@
         const name = document.getElementById('newPostingNameInput').value.trim();
         const minVal = Number(document.getElementById('newPostingMinInput').value) || 1;
         const maxVal = Number(document.getElementById('newPostingMaxInput').value) || 30;
+        const selectedType = newPostingTypeSelect ? newPostingTypeSelect.value : 'clinical_posting';
+        const parentGroup = document.getElementById('newPostingParentSelect')?.value || '';
 
         if (!name) {
           showToast('Please enter a group / posting name.');
@@ -14514,28 +14415,29 @@
         }
 
         const cohort = currentAdminCohort || '2026';
-        const activeSeg = adminActiveGroupSegment[cohort] || 'practical';
         if (!adminGroupsStore[cohort]) adminGroupsStore[cohort] = {};
-        if (!adminGroupsStore[cohort][activeSeg]) adminGroupsStore[cohort][activeSeg] = [];
+        if (!adminGroupsStore[cohort][selectedType]) adminGroupsStore[cohort][selectedType] = [];
+        adminActiveGroupSegment[cohort] = selectedType;
 
+        const typeLabel = GROUP_TYPE_LABELS[selectedType] || 'Posting';
         const newGroup = {
           id: `g-custom-${Date.now()}`,
           name: name,
-          badge: activeSeg.toUpperCase().replace('_', ' '),
+          badge: typeLabel.toUpperCase(),
+          parentGroup: parentGroup || null,
           students: Math.max(1, maxVal - minVal + 1),
           rollRange: `Roll No. ${minVal} - ${maxVal}`,
           min: minVal,
-          max: maxVal,
-          venue: 'Clinical Department / Lab',
-          timing: 'Daily • 09:00 AM - 12:00 PM',
-          faculty: 'Assigned Department Head',
-          desc: `Roll No. ${minVal} to ${maxVal} allocated to ${name}`
+          max: maxVal
         };
 
-        adminGroupsStore[cohort][activeSeg].push(newGroup);
-        showToast(`Added "${name}" successfully ✓`);
+        adminGroupsStore[cohort][selectedType].push(newGroup);
+        saveAdminGroupsStore(cohort);
+        showToast(`Added "${name}" (${typeLabel}) successfully ✓`);
         if (adminAddPostingModal) adminAddPostingModal.classList.add('hidden');
         renderAdminGroups();
+        renderStudentDashboardGroups();
+        syncAdminScheduleToStudent(cohort);
       });
     }
 
@@ -15013,20 +14915,26 @@
             } else {
               stagingTableBody.innerHTML = entries.map((row) => {
                 const rawType = String(row.classType || 'Theory').trim();
-                const normType = /posting|clinical|elective/i.test(rawType)
-                  ? 'Posting'
-                  : /practical|lab|dissection/i.test(rawType)
-                    ? 'Practical'
-                    : 'Theory';
+                const normType = /elective/i.test(rawType)
+                  ? 'Elective'
+                  : /posting|clinical/i.test(rawType)
+                    ? 'Posting'
+                    : /practical|lab|dissection/i.test(rawType)
+                      ? 'Practical'
+                      : 'Theory';
+                const sDate = toIndianDate(row.startDate || row.date || row.col1 || '');
+                const eDate = row.endDate ? toIndianDate(row.endDate) : '';
+                const dateLabel = eDate && eDate !== sDate ? `${sDate} – ${eDate}` : sDate;
+                const grpLabel = row.group ? ` • ${esc(row.group)}` : '';
                 const statusText = esc(row.status || 'Ready');
                 return `
                   <tr class="staging-row">
-                    <td style="white-space:nowrap;">${esc(toIndianDate(row.date || row.col1 || ''))}</td>
+                    <td style="white-space:nowrap;">${esc(dateLabel)}</td>
                     <td>${esc(row.subject || row.col2 || '')}</td>
                     <td>${esc(row.topic || '')}</td>
-                    <td><span class="type-pill">${normType}</span></td>
+                    <td><span class="type-pill">${normType}${grpLabel}</span></td>
                     <td>${esc(row.professor || row.col3 || '')}</td>
-                    <td>${esc(row.time || '')}</td>
+                    <td>${esc(row.time || ((normType === 'Posting' || normType === 'Elective') ? '10:00 AM - 1:00 PM' : ''))}</td>
                     <td><span style="color:var(--green);font-weight:600;">${statusText}</span></td>
                     <td><button type="button" class="chip-btn btn-remove-staged" style="font-size:10px;">Remove</button></td>
                   </tr>
@@ -15492,28 +15400,54 @@ const scheduleStagingRowsHTML = `
             let firstIso = '';
             let publishedCount = 0;
             lastStagedOcrEntries.forEach((row, idx) => {
-              const isoDate = parseIndianOrIsoToIso(row.date || row.col1 || '');
-              if (!firstIso) firstIso = isoDate;
+              const startRaw = row.startDate || row.date || row.col1 || '';
+              const startIso = parseIndianOrIsoToIso(startRaw);
+              const endIso = row.endDate ? parseIndianOrIsoToIso(row.endDate) : startIso;
+              if (!firstIso) firstIso = startIso;
               const rawType = String(row.classType || 'Theory').trim();
-              const normType = /posting|clinical|elective/i.test(rawType)
-                ? 'Posting'
-                : /practical|lab|dissection/i.test(rawType)
-                  ? 'Practical'
-                  : 'Theory';
-              const item = {
-                id: `ocr-${Date.now()}-${idx}`,
+              const normType = /elective/i.test(rawType)
+                ? 'Elective'
+                : /posting|clinical/i.test(rawType)
+                  ? 'Posting'
+                  : /practical|lab|dissection/i.test(rawType)
+                    ? 'Practical'
+                    : 'Theory';
+              const grp = normType === 'Theory' ? '' : String(row.group || '').trim();
+              const rawTime = String(row.time || '').trim();
+              const timeStr = rawTime || ((normType === 'Posting' || normType === 'Elective') ? '10:00 AM - 1:00 PM' : '');
+              const baseItem = {
                 subject: String(row.subject || row.col2 || 'Class').trim(),
                 topic: String(row.topic || '').trim(),
                 classType: normType,
-                group: normType === 'Theory' ? '' : String(row.group || 'A').trim(),
+                group: grp,
                 professor: String(row.professor || row.col3 || '').trim(),
-                time: String(row.time || '').trim()
+                time: timeStr
               };
-              const list = getAdminDayClasses(cohort, isoDate);
-              const dup = list.some(x => x.subject === item.subject && x.topic === item.topic && x.time === item.time);
-              if (!dup) {
-                list.push(item);
-                publishedCount++;
+
+              if (endIso && endIso > startIso) {
+                const cur = new Date(`${startIso}T00:00:00`);
+                const end = new Date(`${endIso}T00:00:00`);
+                let dayStep = 0;
+                while (cur <= end && dayStep < 400) {
+                  if (cur.getDay() !== 0) {
+                    const dIso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                    const list = getAdminDayClasses(cohort, dIso);
+                    const dup = list.some(x => x.subject === baseItem.subject && x.group === baseItem.group && x.time === baseItem.time);
+                    if (!dup) {
+                      list.push({ id: `ocr-${Date.now()}-${idx}-${dayStep}`, ...baseItem });
+                      publishedCount++;
+                    }
+                  }
+                  cur.setDate(cur.getDate() + 1);
+                  dayStep++;
+                }
+              } else {
+                const list = getAdminDayClasses(cohort, startIso);
+                const dup = list.some(x => x.subject === baseItem.subject && x.group === baseItem.group && x.time === baseItem.time);
+                if (!dup) {
+                  list.push({ id: `ocr-${Date.now()}-${idx}`, ...baseItem });
+                  publishedCount++;
+                }
               }
             });
 
@@ -16344,9 +16278,52 @@ const scheduleStagingRowsHTML = `
       mergeBucket(cohortPast._cohort);
       if (rollKey) mergeBucket(cohortPast[rollKey]);
 
+      const baseSummary = window._lastBaseAttendanceSummary;
+      if (baseSummary?.source === 'supabase' && Array.isArray(baseSummary.subjects)) {
+        const cohortData = COHORT_SUBJECTS[cohortKey] || COHORT_SUBJECTS['2024'];
+        const allSubjs = [...cohortData.primary, ...cohortData.secondary];
+        const cloudSubjects = [];
+        baseSummary.subjects.forEach((s) => {
+          const tTot = s.theoryTotal || 0;
+          const pTot = s.practicalTotal || 0;
+          if (tTot <= 0 && pTot <= 0) return;
+          const matched = matchCohortSubject(s.name || s.code, allSubjs);
+          const displayName = matched ? matched.name : (s.name || s.code);
+          const tAtt = s.theoryAttended || 0;
+          const pAtt = s.practicalAttended || 0;
+          const tPctStr = tTot > 0 ? `${tAtt}/${tTot} (${((tAtt / tTot) * 100).toFixed(1)}%)` : '0/0 (0.0%)';
+          const secondLabel = matched && matched.components.includes('Practical') ? 'Practical' : 'Posting';
+          const pPctStr = pTot > 0 ? `${pAtt}/${pTot} (${((pAtt / pTot) * 100).toFixed(1)}%)` : null;
+          const totAtt = tAtt + pAtt;
+          const totHeld = tTot + pTot;
+          const totalPct = totHeld > 0 ? `${((totAtt / totHeld) * 100).toFixed(1)}%` : '0.0%';
+          const entry = {
+            name: displayName,
+            theory: tPctStr,
+            totalPct,
+            sourceFileKey: `${cohortKey}::cloud::${displayName.toLowerCase()}`
+          };
+          if (pPctStr) {
+            if (secondLabel === 'Practical') entry.practical = pPctStr;
+            else entry.posting = pPctStr;
+          }
+          cloudSubjects.push(entry);
+        });
+        if (cloudSubjects.length > 0 && !mergedMonths['cloud_latest']) {
+          mergedMonths['cloud_latest'] = {
+            monthId: 'cloud_latest',
+            monthName: 'Published Official Attendance',
+            isOCRRelease: true,
+            expanded: true,
+            subjects: cloudSubjects
+          };
+        }
+      }
+
       if (window.bunkbuddySupabase?.fetchPublishedSourceFilesFromDatabase) {
         window.bunkbuddySupabase.fetchPublishedSourceFilesFromDatabase(cohortKey, rollKey).then((map) => {
           window._cloudSourceFilesBySubject = { ...(window._cloudSourceFilesBySubject || {}), ...map };
+          renderPastAttendance();
         }).catch(() => {});
       }
 
@@ -16494,8 +16471,8 @@ const scheduleStagingRowsHTML = `
       });
     }
 
-    // Initial render of Past Attendance to ensure reactive hydration
     renderPastAttendance();
+    renderStudentDashboardGroups();
 
     // Also re-render whenever the main past attendance accordion is toggled
     const attPastTriggerEl = document.getElementById('attPastTrigger');

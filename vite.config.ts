@@ -273,20 +273,28 @@ Return strictly valid JSON with no markdown backticks or commentary:
     }
   ]
 }`
-            : `You are an expert medical academic timetable parser for ${batchLabel} (${uploadMode} mode).
-Extract every scheduled class row from the attached file.
+            : `You are an expert medical academic timetable and clinical posting rotation parser for ${batchLabel} (${uploadMode} mode).
+Extract every scheduled class or posting rotation entry from the attached file.
+If the document is a posting rotation matrix with date ranges (e.g. 01-01-2027 to 15-01-2027) and subject columns mapped to groups/sub-groups (e.g. A, B, C, D, E, F, G, H, A1, A2, C1, C2):
+- Emit one entry per (date range, subject, group/sub-group).
+- For split subjects like "Psychiatry/Dermatology" with "C1/C2", emit two entries: one for "Psychiatry" with group "C1" and one for "Dermatology" with group "C2" (matching the order shown, e.g. C2/C1 means Psychiatry=C2, Dermatology=C1). Same for Neurosurgery/CTVS (H1/H2).
+- Skip non-posting rows such as Summer Vacation, Internal Assessment, Preparatory Leave, Professional Examination, or Result Declaration.
+- If no time slot is printed for a posting/elective row, set "time" to "10:00 AM - 1:00 PM".
 Format all dates strictly in Indian format DD/MM/YYYY (e.g. 01/01/2027).
-Class Type must be one of: "Theory", "Practical", or "Posting" (use "Posting" for clinical or elective postings).
+Class Type must be one of: "Theory", "Practical", "Posting", or "Elective".
 Return strictly valid JSON with no markdown backticks or commentary:
 {
   "entries": [
     {
-      "date": "DD/MM/YYYY (e.g. 01/01/2027)",
-      "subject": "Subject name (e.g. General Medicine)",
-      "topic": "Topic or session title",
-      "classType": "Theory | Practical | Posting",
-      "professor": "Professor name",
-      "time": "Time slot (e.g. 8:00 AM - 9:00 AM)",
+      "date": "DD/MM/YYYY",
+      "startDate": "DD/MM/YYYY",
+      "endDate": "DD/MM/YYYY",
+      "subject": "Subject name (e.g. General Medicine, OBG, Psychiatry)",
+      "topic": "Topic or posting unit (optional)",
+      "classType": "Theory | Practical | Posting | Elective",
+      "group": "Group or sub-group code (e.g. A, B, C, C1, C2, or empty string for Theory)",
+      "professor": "Professor name (optional)",
+      "time": "Time slot (e.g. 10:00 AM - 1:00 PM)",
       "status": "Ready",
       "confidence": 96
     }
@@ -322,6 +330,8 @@ Return strictly valid JSON with no markdown backticks or commentary:
           const entries = rawEntries.map((entry: any) => ({
             ...entry,
             ...(entry?.date !== undefined ? { date: formatIndianDate(entry.date) } : {}),
+            ...(entry?.startDate !== undefined ? { startDate: formatIndianDate(entry.startDate) } : {}),
+            ...(entry?.endDate !== undefined ? { endDate: formatIndianDate(entry.endDate) } : {}),
             ...(entry?.col1 !== undefined ? { col1: formatIndianDate(entry.col1) } : {}),
           }));
           sendJson(200, { entries });

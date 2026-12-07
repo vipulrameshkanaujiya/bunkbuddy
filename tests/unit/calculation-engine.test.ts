@@ -69,10 +69,10 @@ describe('Phase 5.1: Safe Bunk Formula Verification', () => {
     expect(calculateSafeBunks(10, 100, ATTENDANCE_TARGET)).toBe(0);
   });
 
-  it('calculates practical safe bunks against 80% statutory threshold', () => {
+  it('calculates practical safe bunks against 75% statutory threshold', () => {
 
     const bunks = calculateSafeBunks(25, 25, NMC_PRACTICAL_STATUTORY);
-    expect(bunks).toBe(6);
+    expect(bunks).toBe(8);
 
     expect(25 / (25 + bunks)).toBeGreaterThanOrEqual(NMC_PRACTICAL_STATUTORY);
   });
@@ -107,7 +107,7 @@ describe('Phase 5.1: NMC Statutory Boundary & Verdict Tag Matrix', () => {
     expect(result.verdictTag).toBe('safe');
     expect(result.overallState).toBe('ABOVE_LINE');
     expect(result.theorySafeBunks).toBe(11);
-    expect(result.practicalSafeBunks).toBe(2);
+    expect(result.practicalSafeBunks).toBe(4);
   });
 
   it('evaluates border-line eligible attendance as verdict "tight"', () => {
@@ -136,10 +136,10 @@ describe('Phase 5.1: NMC Statutory Boundary & Verdict Tag Matrix', () => {
     expect(result.verdictTag).toBe('critical');
   });
 
-  it('evaluates Practical < 80% as verdict "critical" with statutory debarment', () => {
+  it('evaluates Practical < 75% as verdict "critical" with statutory debarment', () => {
     const result = computeEligibilityLine(
       { attended: 95, total: 100 },
-      { attended: 15, total: 20 }
+      { attended: 14, total: 20 }
     );
 
     expect(result.isEligibleForExams).toBe(false);
