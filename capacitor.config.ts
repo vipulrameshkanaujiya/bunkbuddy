@@ -11,9 +11,9 @@ const config: CapacitorConfig = {
   },
   plugins: {
     StatusBar: {
-      style: 'DARK',
-      backgroundColor: '#FAF7F2',
-      overlaysWebView: true,
+      style: 'LIGHT',
+      backgroundColor: '#F5F5F7',
+      overlaysWebView: false,
     },
     LocalNotifications: {
       smallIcon: 'ic_stat_bunkbuddy',

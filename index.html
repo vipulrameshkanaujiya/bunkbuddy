@@ -5874,11 +5874,147 @@
       overflow-y: auto !important;
       overflow-x: hidden !important;
       -webkit-overflow-scrolling: touch !important;
-      padding: 16px 16px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(96px + env(safe-area-inset-bottom, 0px)) !important;
       box-sizing: border-box !important;
       display: flex !important;
       flex-direction: column !important;
       gap: 16px !important;
+    }
+
+    .login-screen-layout,
+    .splash-screen {
+      padding-top: env(safe-area-inset-top, 0px) !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+      box-sizing: border-box !important;
+    }
+
+    .tour-screen-layout {
+      justify-content: space-between !important;
+      gap: 14px !important;
+      padding: calc(16px + env(safe-area-inset-top, 0px)) 16px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+      background: var(--bg);
+    }
+    .tour-stage {
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      justify-content: center;
+      gap: 16px;
+    }
+    .tour-phone-frame {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 0;
+      border-radius: 20px;
+      padding: 0;
+      background: #F5F5F7;
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.08), 0 2px 8px rgba(0, 0, 0, 0.04);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tour-screen-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      object-position: center;
+      display: block;
+      background: #F5F5F7;
+    }
+    .tour-screen-fallback {
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      background: var(--bg-hover);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      text-align: center;
+      gap: 10px;
+      box-sizing: border-box;
+    }
+    .tour-fallback-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text);
+    }
+    .tour-fallback-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tour-preview-chip {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .tour-copy {
+      text-align: center;
+      padding: 0 8px;
+      flex-shrink: 0;
+    }
+    .tour-title {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--text);
+      margin: 0 0 6px 0;
+      letter-spacing: -0.02em;
+    }
+    .tour-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.48;
+      margin: 0;
+    }
+    .tour-footer {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .tour-dots {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .tour-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--border);
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      transition: width 0.2s ease, background 0.2s ease;
+    }
+    .tour-dot.active {
+      width: 24px;
+      background: var(--text);
+    }
+    .tour-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
     .screen > *,
     #adminScreen > *,
@@ -6355,6 +6491,36 @@
       })();
     </script>
 
+    <main class="screen tour-screen-layout hidden" id="appTourScreen">
+      <div class="tour-stage">
+        <div class="tour-phone-frame">
+          <img id="tourScreenImg" class="tour-screen-img" src="/tour/tour-home.png" alt="BunkBuddy screen preview" />
+          <div id="tourScreenFallback" class="tour-screen-fallback hidden">
+            <div class="tour-fallback-icon" id="tourFallbackIcon"></div>
+            <div class="tour-fallback-chips" id="tourFallbackChips"></div>
+          </div>
+        </div>
+        <div class="tour-copy">
+          <h2 class="tour-title" id="tourSlideTitle">Track NMC 75% Attendance</h2>
+          <p class="tour-desc" id="tourSlideDesc">Monitor Theory, Practical, and Clinical Posting separately with a 76% safety buffer so you always know how many classes you can safely skip.</p>
+        </div>
+      </div>
+
+      <div class="tour-footer">
+        <div class="tour-dots" id="tourDots" role="tablist" aria-label="App tour slides">
+          <button type="button" class="tour-dot active" data-slide="0" aria-label="Slide 1"></button>
+          <button type="button" class="tour-dot" data-slide="1" aria-label="Slide 2"></button>
+          <button type="button" class="tour-dot" data-slide="2" aria-label="Slide 3"></button>
+          <button type="button" class="tour-dot" data-slide="3" aria-label="Slide 4"></button>
+          <button type="button" class="tour-dot" data-slide="4" aria-label="Slide 5"></button>
+        </div>
+        <div class="tour-actions">
+          <button type="button" class="btn-dispute" id="btnTourBack" style="flex:1;min-height:46px;border-radius:980px;display:none;align-items:center;justify-content:center;">Back</button>
+          <button type="button" class="btn-primary" id="btnTourNext" style="flex:2;min-height:46px;border-radius:980px;">Next</button>
+        </div>
+      </div>
+    </main>
+
     <main class="screen login-screen-layout hidden" id="loginScreen">
       <div aria-hidden="true"></div>
 
@@ -6379,6 +6545,8 @@
           </svg>
           <span>Continue with Google</span>
         </button>
+
+        <button type="button" id="btnLoginOpenTour" class="tour-skip-btn" style="align-self:center;font-size:12.5px;">Preview App Tour</button>
 
         <div class="login-legal-links">
           <a href="#privacy" id="linkLoginPrivacy">Privacy Policy</a>
@@ -6701,14 +6869,6 @@
           <p style="font-size:14px;font-weight:600;color:var(--text);margin:0 0 4px 0;">No upcoming classes scheduled</p>
           <p style="font-size:12px;color:var(--muted);margin:0;">Your published timetable classes will appear here.</p>
         </div>
-      </section>
-
-      <section id="homeGroupsSection" class="hidden" style="margin-bottom:14px;">
-        <div class="section-head">
-          <span class="section-label">My Groups & Postings</span>
-          <input type="file" id="postingGroupPhotoInput" accept="image/*" style="display:none;" />
-        </div>
-        <div id="homeGroupsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       </section>
 
       <section class="accordion">
@@ -7220,6 +7380,14 @@
           </div>
         </div>
 
+        <section id="homeGroupsSection" class="hidden" style="margin-bottom:14px;">
+          <div class="section-head">
+            <span class="section-label">My Groups & Postings</span>
+            <input type="file" id="postingGroupPhotoInput" accept="image/*" style="display:none;" />
+          </div>
+          <div id="homeGroupsList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </section>
+
         <div class="settings-section-header">PREFERENCES</div>
         <div class="settings-group-card">
 
@@ -7298,6 +7466,17 @@
 
         <div class="settings-section-header">SUPPORT</div>
         <div class="settings-group-card">
+          <div class="settings-row" id="linkOpenAppTutorial">
+            <div class="settings-row-left">
+              <div class="settings-icon-box">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+              </div>
+              <span class="settings-row-title">App Tour / How It Works</span>
+            </div>
+            <div class="settings-row-right">
+              <span class="settings-chevron">›</span>
+            </div>
+          </div>
           <div class="settings-row" id="linkOpenHelpModal">
             <div class="settings-row-left">
               <div class="settings-icon-box">
@@ -8035,6 +8214,12 @@
             <button type="button" class="theme-opt-btn" data-upload-mode="schedule" id="btnUploadModeSched" style="padding:6px 8px;font-size:11.5px;font-weight:600;">Schedule</button>
             <button type="button" class="theme-opt-btn" data-upload-mode="cloner" id="btnUploadModeCloner" style="padding:6px 8px;font-size:11.5px;font-weight:600;">Schedule Cloner</button>
           </div>
+          <div id="scheduleKindRow" style="display:none;margin-top:8px;">
+            <div class="theme-segmented glass-segmented" role="tablist" aria-label="Schedule upload type" id="scheduleKindGroup" style="display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;width:100%;">
+              <button type="button" class="theme-opt-btn active" data-sched-kind="subject" id="btnSchedKindSubject" style="padding:6px 8px;font-size:11.5px;font-weight:600;">Subject Schedule</button>
+              <button type="button" class="theme-opt-btn" data-sched-kind="posting" id="btnSchedKindPosting" style="padding:6px 8px;font-size:11.5px;font-weight:600;">Posting Schedule</button>
+            </div>
+          </div>
         </div>
 
         <div class="donor-manager-card">
@@ -8055,18 +8240,13 @@
           </div>
         </div>
 
-        <div style="display:flex;flex-direction:column;gap:8px;">
+        <div id="stagingGridSection" style="display:flex;flex-direction:column;gap:8px;">
           <div style="display:flex;justify-content:space-between;align-items:center;">
             <h4 style="margin:0;font-size:13px;font-weight:700;" id="stagingGridTitle">Staging Grid</h4>
             <span class="check-badge" id="stagingFlagCount">Awaiting Upload</span>
           </div>
 
-          <div id="adminAttSubjectRow" style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-            <label for="adminAttSubjectSelect" style="font-size:11.5px;font-weight:600;color:var(--muted);">Subject (if file omits Subject column)</label>
-            <select id="adminAttSubjectSelect" class="glass-select" style="flex:1;min-width:170px;max-width:260px;font-size:12px;padding:6px 28px 6px 10px;"></select>
-          </div>
-
-          <div class="staging-table-wrap" style="position:relative;">
+          <div class="staging-table-wrap" id="stagingTableWrap" style="position:relative;">
 
             <div id="stagingSkeleton" class="glass-skeleton-overlay hidden">
               <div class="glass-skeleton" style="height:14px;width:45%;border-radius:6px;"></div>
@@ -8094,6 +8274,35 @@
 
           <button type="button" class="btn-update-range btn-loading-action btn-pop" id="btnPublishStaged" style="background:var(--border-strong);cursor:not-allowed;" disabled>
             Upload a file to publish
+          </button>
+        </div>
+
+        <div id="postingOcrConfirmSection" class="hidden" style="display:none;flex-direction:column;gap:10px;">
+          <div class="donor-manager-card" style="padding:14px;display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <div>
+                <h4 style="margin:0;font-size:13.5px;font-weight:700;">Posting OCR & Group Preview</h4>
+                <p style="margin:2px 0 0 0;font-size:11.5px;color:var(--muted);" id="postingOcrSummarySub">Upload your batch posting PDF above to extract rotations & auto-generate groups.</p>
+              </div>
+              <span class="check-badge" id="postingOcrStatusBadge">Awaiting PDF</span>
+            </div>
+
+            <div id="postingOcrSummaryStats" style="display:none;grid-template-columns:1fr 1fr;gap:8px;">
+              <div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:10px;padding:10px;">
+                <div style="font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;">Posting Entries</div>
+                <div style="font-size:16px;font-weight:700;color:var(--text);margin-top:2px;" id="postingOcrEntriesCount">0</div>
+              </div>
+              <div style="background:var(--bg-hover);border:1px solid var(--border);border-radius:10px;padding:10px;">
+                <div style="font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;">Generated Groups</div>
+                <div style="font-size:16px;font-weight:700;color:var(--text);margin-top:2px;" id="postingOcrGroupsCount">0</div>
+              </div>
+            </div>
+
+            <div id="postingOcrGroupsPreview" style="display:flex;flex-direction:column;gap:6px;"></div>
+          </div>
+
+          <button type="button" class="btn-update-range btn-loading-action btn-pop" id="btnConfirmPostingOcr" style="background:var(--border-strong);cursor:not-allowed;" disabled>
+            Upload a posting PDF to confirm
           </button>
         </div>
       </section>
@@ -8628,12 +8837,31 @@
     function setAppState(flowState) {
       window.__bbAppFlowState = flowState;
       window.scrollTo({ top: 0, behavior: 'instant' });
-      [homeScreen, scheduleScreen, attendanceScreen, simulatorScreen, profileScreen, adminScreen, loginScreen, onboardingScreen].forEach(s => {
+      const appTourScreenEl = document.getElementById('appTourScreen');
+      [homeScreen, scheduleScreen, attendanceScreen, simulatorScreen, profileScreen, adminScreen, loginScreen, onboardingScreen, appTourScreenEl].forEach(s => {
         if (s) s.scrollTop = 0;
       });
       if (adminScreen) adminScreen.classList.add('hidden');
+      if (appTourScreenEl && flowState !== 'tour') appTourScreenEl.classList.add('hidden');
 
-      if (flowState === 'app') {
+      if (flowState === 'tour') {
+        if (appTourScreenEl) appTourScreenEl.classList.remove('hidden');
+        if (loginScreen) loginScreen.classList.add('hidden');
+        if (onboardingScreen) onboardingScreen.classList.add('hidden');
+        homeScreen.classList.add('hidden');
+        scheduleScreen.classList.add('hidden');
+        attendanceScreen.classList.add('hidden');
+        simulatorScreen.classList.add('hidden');
+        profileScreen.classList.add('hidden');
+        if (tabBar) {
+          tabBar.classList.add('hidden');
+          tabBar.style.display = 'none';
+        }
+        if (adminTabBar) {
+          adminTabBar.classList.add('hidden');
+          adminTabBar.style.display = 'none';
+        }
+      } else if (flowState === 'app') {
         if (loginScreen) loginScreen.classList.add('hidden');
         if (onboardingScreen) onboardingScreen.classList.add('hidden');
         if (adminScreen) adminScreen.classList.add('hidden');
@@ -9436,18 +9664,29 @@
 
     const btnGoogleSignIn = document.getElementById('btnGoogleSignIn');
     if (btnGoogleSignIn) {
+      const originalGoogleBtnHtml = btnGoogleSignIn.innerHTML;
+      const resetGoogleBtnState = () => {
+        btnGoogleSignIn.disabled = false;
+        btnGoogleSignIn.innerHTML = originalGoogleBtnHtml;
+      };
       btnGoogleSignIn.addEventListener('click', async () => {
+        if (btnGoogleSignIn.disabled) return;
         if (!window.bunkbuddySupabase) {
           const detail = window.__supabaseInitError ? ' (' + window.__supabaseInitError + ')' : '';
           showToast('Google Sign-In module failed to initialize' + detail + '.');
           return;
         }
         if (window.bunkbuddySupabase.isConfigured && window.bunkbuddySupabase.signInWithGoogle) {
+          btnGoogleSignIn.disabled = true;
+          btnGoogleSignIn.innerHTML = '<span class="spinner-ring"></span><span>Connecting to Google...</span>';
           showToast('Connecting to Google Identity...');
           const result = await window.bunkbuddySupabase.signInWithGoogle();
           if (result && !result.success) {
+            resetGoogleBtnState();
             showToast(result.error || 'Google Sign-In failed');
+            return;
           }
+          setTimeout(resetGoogleBtnState, 8000);
         } else {
           showToast('Google Sign-In is not configured.');
         }
@@ -11681,25 +11920,26 @@
         }
       });
 
-      let savedPhoto = '';
-      try {
-        savedPhoto = localStorage.getItem(getUserPostingPhotoStorageKey()) || '';
-      } catch (e) {}
-
       section.classList.remove('hidden');
-      listEl.innerHTML = displayCards.map((m) => `
-        <div class="class-card" style="padding:12px 14px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;">
+      listEl.innerHTML = displayCards.map((m) => {
+        const typeKey = normalizePostingPhotoTypeKey(m.type);
+        let savedPhoto = '';
+        try {
+          savedPhoto = localStorage.getItem(getUserPostingPhotoStorageKey(typeKey)) || '';
+        } catch (e) {}
+        return `
+        <div class="class-card" data-group-type="${escAdminHtml(typeKey)}" style="padding:12px 14px;display:flex;flex-direction:row;align-items:center;justify-content:space-between;gap:14px;">
           ${savedPhoto ? `
             <div class="posting-photo-thumb-box" style="position:relative;width:118px;height:78px;flex-shrink:0;border-radius:12px;overflow:hidden;border:1px solid var(--border);background:var(--bg-hover);">
-              <img src="${savedPhoto}" alt="Posting group photo" class="img-posting-group-preview" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;" title="Tap to view photo" />
-              <button type="button" class="btn-edit-posting-photo" aria-label="Change photo" title="Change photo" style="position:absolute;bottom:4px;right:4px;width:22px;height:22px;border-radius:999px;border:none;background:rgba(0,0,0,0.65);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;">
+              <img src="${savedPhoto}" alt="${escAdminHtml(m.type)} group photo" class="img-posting-group-preview" data-group-type="${escAdminHtml(typeKey)}" style="width:100%;height:100%;object-fit:cover;display:block;cursor:pointer;" title="Tap to view photo" />
+              <button type="button" class="btn-edit-posting-photo" data-group-type="${escAdminHtml(typeKey)}" aria-label="Change photo" title="Change photo" style="position:absolute;bottom:4px;right:4px;width:22px;height:22px;border-radius:999px;border:none;background:rgba(0,0,0,0.65);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;">
                 <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"></path>
                 </svg>
               </button>
             </div>
           ` : `
-            <button type="button" class="btn-upload-posting-photo" aria-label="Upload Group Photo" title="Upload Group Photo" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 12px;width:118px;height:78px;border:1.5px dashed var(--border-strong, var(--border));border-radius:12px;background:var(--bg-hover);color:var(--text);cursor:pointer;flex-shrink:0;transition:border-color 0.15s ease,transform 0.15s ease;">
+            <button type="button" class="btn-upload-posting-photo" data-group-type="${escAdminHtml(typeKey)}" aria-label="Upload Group Photo" title="Upload Group Photo" style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:10px 12px;width:118px;height:78px;border:1.5px dashed var(--border-strong, var(--border));border-radius:12px;background:var(--bg-hover);color:var(--text);cursor:pointer;flex-shrink:0;transition:border-color 0.15s ease,transform 0.15s ease;">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <rect x="3" y="4" width="18" height="16" rx="3" fill="rgba(34,197,94,0.14)" stroke="#16A34A" stroke-width="1.6"/>
                 <circle cx="8.5" cy="9.5" r="1.5" fill="#16A34A"/>
@@ -11715,9 +11955,11 @@
             <span class="badge" style="display:inline-block;margin-top:6px;background:var(--bg-hover);color:var(--text);border:1px solid var(--border);font-size:10.5px;font-weight:600;padding:3px 8px;border-radius:980px;white-space:nowrap;">${escAdminHtml(m.rollRange)}</span>
           </div>
         </div>
-      `).join('');
+      `;
+      }).join('');
       listEl.querySelectorAll('.btn-upload-posting-photo').forEach((btn) => {
         btn.addEventListener('click', () => {
+          activePostingPhotoType = btn.getAttribute('data-group-type') || 'clinical_posting';
           const input = document.getElementById('postingGroupPhotoInput');
           if (input) input.click();
         });
@@ -11731,66 +11973,93 @@
         btn.addEventListener('drop', (e) => {
           e.preventDefault();
           btn.style.borderColor = 'var(--border-strong, var(--border))';
+          const typeKey = btn.getAttribute('data-group-type') || 'clinical_posting';
           const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-          if (file) handlePostingPhotoFile(file);
+          if (file) handlePostingPhotoFile(file, typeKey);
         });
       });
       listEl.querySelectorAll('.btn-edit-posting-photo').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
+          activePostingPhotoType = btn.getAttribute('data-group-type') || 'clinical_posting';
           const input = document.getElementById('postingGroupPhotoInput');
           if (input) input.click();
         });
       });
       listEl.querySelectorAll('.img-posting-group-preview').forEach((img) => {
         img.addEventListener('click', () => {
+          const typeKey = img.getAttribute('data-group-type') || 'clinical_posting';
+          let photoSrc = '';
+          try {
+            photoSrc = localStorage.getItem(getUserPostingPhotoStorageKey(typeKey)) || '';
+          } catch (e) {}
           const w = window.open('');
-          if (w) {
-            w.document.write(`<img src="${savedPhoto}" style="max-width:100%;height:auto;display:block;margin:auto;" />`);
+          if (w && photoSrc) {
+            w.document.write(`<img src="${photoSrc}" style="max-width:100%;height:auto;display:block;margin:auto;" />`);
           }
         });
       });
       syncUserPostingPhotoFromDatabase();
     }
 
-    function getUserPostingPhotoStorageKey() {
+    let activePostingPhotoType = 'clinical_posting';
+
+    function normalizePostingPhotoTypeKey(rawType) {
+      return String(rawType || 'clinical_posting').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    }
+
+    function getUserPostingPhotoStorageKey(groupType = 'clinical_posting') {
+      const typeKey = normalizePostingPhotoTypeKey(groupType);
       try {
         const raw = localStorage.getItem('bunkbuddy_user_session');
         if (raw) {
           const s = JSON.parse(raw);
           const ident = String(s.email || s.id || s.roll || '').trim().toLowerCase();
-          if (ident) return `bunkbuddy_posting_photo_${ident}`;
+          if (ident) return `bunkbuddy_posting_photo_${ident}_${typeKey}`;
         }
       } catch (e) {}
-      return 'bunkbuddy_posting_photo_guest';
+      return `bunkbuddy_posting_photo_guest_${typeKey}`;
     }
 
     let _lastSyncedPhotoKey = '';
     function syncUserPostingPhotoFromDatabase() {
-      const storageKey = getUserPostingPhotoStorageKey();
-      if (_lastSyncedPhotoKey === storageKey) return;
+      const baseKey = getUserPostingPhotoStorageKey('clinical_posting');
+      if (_lastSyncedPhotoKey === baseKey) return;
       if (!window.bunkbuddySupabase?.fetchUserPostingPhotoFromDatabase) return;
-      _lastSyncedPhotoKey = storageKey;
+      _lastSyncedPhotoKey = baseKey;
       window.bunkbuddySupabase.fetchUserPostingPhotoFromDatabase().then((remotePhoto) => {
-        if (remotePhoto) {
+        if (!remotePhoto) return;
+        let updated = false;
+        if (typeof remotePhoto === 'string') {
           try {
-            localStorage.setItem(storageKey, remotePhoto);
+            localStorage.setItem(getUserPostingPhotoStorageKey('clinical_posting'), remotePhoto);
+            updated = true;
           } catch (e) {}
-          renderStudentDashboardGroups();
+        } else if (typeof remotePhoto === 'object') {
+          Object.entries(remotePhoto).forEach(([k, v]) => {
+            if (typeof v === 'string' && v) {
+              try {
+                localStorage.setItem(getUserPostingPhotoStorageKey(k), v);
+                updated = true;
+              } catch (e) {}
+            }
+          });
         }
+        if (updated) renderStudentDashboardGroups();
       }).catch(() => {});
     }
 
-    function handlePostingPhotoFile(file) {
+    function handlePostingPhotoFile(file, groupType = activePostingPhotoType) {
       if (!file || !file.type.startsWith('image/')) {
         showToast('Please select a PNG, JPG, JPEG, or WEBP image.');
         return;
       }
+      const typeKey = normalizePostingPhotoTypeKey(groupType);
       const reader = new FileReader();
       reader.onload = (ev) => {
         const dataUrl = ev.target && ev.target.result;
         if (!dataUrl || typeof dataUrl !== 'string') return;
-        const storageKey = getUserPostingPhotoStorageKey();
+        const storageKey = getUserPostingPhotoStorageKey(typeKey);
         try {
           localStorage.setItem(storageKey, dataUrl);
         } catch (err) {
@@ -11798,7 +12067,7 @@
           return;
         }
         if (window.bunkbuddySupabase?.saveUserPostingPhotoToDatabase) {
-          window.bunkbuddySupabase.saveUserPostingPhotoToDatabase(dataUrl).catch(() => {});
+          window.bunkbuddySupabase.saveUserPostingPhotoToDatabase(dataUrl, typeKey).catch(() => {});
         }
         renderStudentDashboardGroups();
         showToast('Group photo uploaded to your account ✓');
@@ -11811,7 +12080,7 @@
       if (!input) return;
       input.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
-        if (file) handlePostingPhotoFile(file);
+        if (file) handlePostingPhotoFile(file, activePostingPhotoType);
         input.value = '';
       });
     })();
@@ -14733,11 +15002,20 @@
         }
       });
     }
-    function getAttendanceColumnsForCohort(cohort) {
+    function hasStagedValue(row, keys) {
+      return keys.some((k) => {
+        const v = row?.[k];
+        return v !== null && v !== undefined && String(v).trim() !== '';
+      });
+    }
+
+    function resolveFlexibleAttendanceColumns(cohort, entries = [], selectedSubject = '') {
       const baseStart = [
         { key: 'rollNo', label: 'Roll No' },
         { key: 'name', label: 'Name' },
-        { key: 'subject', label: 'Subject' },
+        { key: 'subject', label: 'Subject' }
+      ];
+      const theoryCols = [
         { key: 'theoryAttended', label: 'Theory Attended' },
         { key: 'theoryHeld', label: 'Theory Held' }
       ];
@@ -14762,18 +15040,123 @@
         { key: 'cumPostingHeld', label: 'Cum. Posting Held' }
       ];
 
+      const rows = Array.isArray(entries) ? entries : [];
+      if (rows.length > 0) {
+        const hasTheory = rows.some((r) => hasStagedValue(r, ['theoryAttended', 'theoryHeld']));
+        const hasPractical = rows.some((r) => hasStagedValue(r, ['practicalAttended', 'practicalHeld']));
+        const hasPosting = rows.some((r) => hasStagedValue(r, ['postingAttended', 'postingHeld']));
+        const hasCumTheory = rows.some((r) => hasStagedValue(r, ['cumTheoryAttended', 'cumTheoryHeld']));
+        const hasCumPractical = rows.some((r) => hasStagedValue(r, ['cumPracticalAttended', 'cumPracticalHeld']));
+        const hasCumPosting = rows.some((r) => hasStagedValue(r, ['cumPostingAttended', 'cumPostingHeld']));
+
+        if (hasTheory || hasPractical || hasPosting || hasCumTheory || hasCumPractical || hasCumPosting) {
+          return [
+            ...baseStart,
+            ...(hasTheory ? theoryCols : []),
+            ...(hasPractical ? practicalCols : []),
+            ...(hasPosting ? postingCols : []),
+            ...(hasCumTheory ? cumTheoryCols : []),
+            ...(hasCumPractical ? cumPracticalCols : []),
+            ...(hasCumPosting ? cumPostingCols : [])
+          ];
+        }
+      }
+
+      const cohortData = COHORT_SUBJECTS[cohort] || COHORT_SUBJECTS['2024'];
+      const allSubjects = [...(cohortData.primary || []), ...(cohortData.secondary || [])];
+      const subjHint = selectedSubject && selectedSubject !== 'AUTO'
+        ? selectedSubject
+        : (rows[0]?.subject || rows[0]?.col2 || '');
+      const matchedSubj = subjHint ? matchCohortSubject(subjHint, allSubjects) : null;
+
+      if (matchedSubj && Array.isArray(matchedSubj.components)) {
+        const comps = matchedSubj.components.map((c) => String(c).toLowerCase());
+        const hasTheory = comps.some((c) => c.includes('theory'));
+        const hasPractical = comps.some((c) => c.includes('practical'));
+        const hasPosting = comps.some((c) => c.includes('posting'));
+        return [
+          ...baseStart,
+          ...(hasTheory ? theoryCols : []),
+          ...(hasPractical ? practicalCols : []),
+          ...(hasPosting ? postingCols : []),
+          ...(hasTheory ? cumTheoryCols : []),
+          ...(hasPractical ? cumPracticalCols : []),
+          ...(hasPosting ? cumPostingCols : [])
+        ];
+      }
+
       if (cohort === '2026') {
-        return [...baseStart, ...practicalCols, ...cumTheoryCols, ...cumPracticalCols];
+        return [...baseStart, ...theoryCols, ...practicalCols, ...cumTheoryCols, ...cumPracticalCols];
       }
       if (cohort === '2023') {
-        return [...baseStart, ...postingCols, ...cumTheoryCols, ...cumPostingCols];
+        return [...baseStart, ...theoryCols, ...postingCols, ...cumTheoryCols, ...cumPostingCols];
       }
-      return [...baseStart, ...practicalCols, ...postingCols, ...cumTheoryCols, ...cumPracticalCols, ...cumPostingCols];
+      return [...baseStart, ...theoryCols, ...practicalCols, ...postingCols, ...cumTheoryCols, ...cumPracticalCols, ...cumPostingCols];
+    }
+
+    function getAttendanceColumnsForCohort(cohort, entries = []) {
+      const selVal = document.getElementById('adminAttSubjectSelect')?.value || 'AUTO';
+      return resolveFlexibleAttendanceColumns(cohort, entries, selVal);
+    }
+
+    function renderAttendanceStagingTable(entries = lastStagedOcrEntries) {
+      const attCols = getAttendanceColumnsForCohort(currentAdminCohort, entries);
+      const colCount = attCols.length + 1;
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      if (stagingTableHead) {
+        stagingTableHead.innerHTML = `
+          <tr>
+            ${attCols.map((c) => `<th>${c.label}</th>`).join('')}
+            <th>Action</th>
+          </tr>
+        `;
+      }
+      if (!stagingTableBody) return;
+      if (!Array.isArray(entries) || entries.length === 0) {
+        stagingTableBody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:18px 12px;font-size:12px;">No file uploaded yet. Choose a file above to scan.</td></tr>`;
+        return;
+      }
+      stagingTableBody.innerHTML = entries.map((row, idx) => {
+        const cells = attCols.map((col) => {
+          const val = row[col.key];
+          return `<td>${val === null || val === undefined || val === '' ? '—' : esc(val)}</td>`;
+        }).join('');
+        return `
+          <tr class="staging-row" data-staged-idx="${idx}">
+            ${cells}
+            <td><button type="button" class="chip-btn btn-remove-staged" style="font-size:10px;">Remove</button></td>
+          </tr>
+        `;
+      }).join('');
+      stagingTableBody.querySelectorAll('.btn-remove-staged').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const tr = btn.closest('tr');
+          const idx = tr ? parseInt(tr.getAttribute('data-staged-idx') || '-1', 10) : -1;
+          if (idx >= 0 && idx < lastStagedOcrEntries.length) {
+            lastStagedOcrEntries.splice(idx, 1);
+            renderAttendanceStagingTable(lastStagedOcrEntries);
+          } else if (tr) {
+            tr.remove();
+          }
+          const remaining = stagingTableBody.querySelectorAll('tr.staging-row').length;
+          if (stagingFlagCount) {
+            stagingFlagCount.textContent = remaining > 0 ? `✓ ${remaining} Rows Extracted` : 'Awaiting Upload';
+          }
+          if (btnPublishStaged) {
+            btnPublishStaged.disabled = remaining === 0;
+            btnPublishStaged.style.background = remaining > 0 ? '' : 'var(--border-strong)';
+            btnPublishStaged.style.cursor = remaining > 0 ? 'pointer' : 'not-allowed';
+            btnPublishStaged.textContent = remaining > 0 ? `Publish ${remaining} Extracted Rows` : 'Upload a file to publish';
+          }
+        });
+      });
     }
 
     let lastStagedOcrEntries = [];
+    let lastStagedPostingGroups = [];
     let lastStagedSourceFile = null;
     let lastStagedRawFile = null;
+    let currentScheduleKind = 'subject';
 
     function parseIndianOrIsoToIso(val) {
       const s = String(val ?? '').trim();
@@ -14840,6 +15223,7 @@
             mimeType: inferredMime,
             fileSizeBytes: file.size,
             mode: currentUploadMode,
+            scheduleKind: currentScheduleKind,
             batchLabel: cohortLabels[currentAdminCohort] || 'MBBS',
           };
 
@@ -14876,6 +15260,7 @@
 
           const entries = Array.isArray(data?.entries) ? data.entries : [];
           lastStagedOcrEntries = entries.slice();
+          lastStagedPostingGroups = Array.isArray(data?.groups) ? data.groups.slice() : [];
           const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
           const toIndianDate = (val) => {
             const str = String(val ?? '').trim();
@@ -14883,80 +15268,64 @@
             return m ? `${m[3].padStart(2, '0')}/${m[2].padStart(2, '0')}/${m[1]}` : str;
           };
 
-          if (stagingTableBody) {
-            const attCols = getAttendanceColumnsForCohort(currentAdminCohort);
-            const colCount = currentUploadMode === 'attendance' ? attCols.length + 1 : 8;
-            if (entries.length === 0) {
-              stagingTableBody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:18px 12px;font-size:12px;">No rows detected in this file.</td></tr>`;
-            } else if (currentUploadMode === 'attendance') {
-              stagingTableBody.innerHTML = entries.map((row) => {
-                const subjName = String(row.subject || row.col2 || '');
-                const isFmt = /fmt|forensic/i.test(subjName);
-                const cells = attCols.map((col) => {
-                  const key = col.key;
-                  if (currentAdminCohort === '2024') {
-                    if (!isFmt && (key === 'practicalAttended' || key === 'practicalHeld' || key === 'cumPracticalAttended' || key === 'cumPracticalHeld')) {
-                      return '<td style="color:var(--muted);">—</td>';
-                    }
-                    if (isFmt && (key === 'postingAttended' || key === 'postingHeld' || key === 'cumPostingAttended' || key === 'cumPostingHeld')) {
-                      return '<td style="color:var(--muted);">—</td>';
-                    }
-                  }
-                  const val = row[key];
-                  return `<td>${val === null || val === undefined || val === '' ? '—' : esc(val)}</td>`;
-                }).join('');
-                return `
-                  <tr class="staging-row">
-                    ${cells}
-                    <td><button type="button" class="chip-btn btn-remove-staged" style="font-size:10px;">Remove</button></td>
-                  </tr>
-                `;
-              }).join('');
+          if (currentUploadMode === 'schedule' && currentScheduleKind === 'posting') {
+            renderPostingOcrConfirmation(entries, lastStagedPostingGroups);
+            showToast(`Posting OCR extracted ${entries.length} rotations from ${file.name}`);
+          } else if (currentUploadMode === 'attendance') {
+            showToast(`Extracted ${entries.length} attendance row(s) from ${file.name}`);
+          } else if (stagingTableBody) {
+            if (currentUploadMode === 'attendance') {
+              renderAttendanceStagingTable(entries);
             } else {
-              stagingTableBody.innerHTML = entries.map((row) => {
-                const rawType = String(row.classType || 'Theory').trim();
-                const normType = /elective/i.test(rawType)
-                  ? 'Elective'
-                  : /posting|clinical/i.test(rawType)
-                    ? 'Posting'
-                    : /practical|lab|dissection/i.test(rawType)
-                      ? 'Practical'
-                      : 'Theory';
-                const sDate = toIndianDate(row.startDate || row.date || row.col1 || '');
-                const eDate = row.endDate ? toIndianDate(row.endDate) : '';
-                const dateLabel = eDate && eDate !== sDate ? `${sDate} – ${eDate}` : sDate;
-                const grpLabel = row.group ? ` • ${esc(row.group)}` : '';
-                const statusText = esc(row.status || 'Ready');
-                return `
-                  <tr class="staging-row">
-                    <td style="white-space:nowrap;">${esc(dateLabel)}</td>
-                    <td>${esc(row.subject || row.col2 || '')}</td>
-                    <td>${esc(row.topic || '')}</td>
-                    <td><span class="type-pill">${normType}${grpLabel}</span></td>
-                    <td>${esc(row.professor || row.col3 || '')}</td>
-                    <td>${esc(row.time || ((normType === 'Posting' || normType === 'Elective') ? '10:00 AM - 1:00 PM' : ''))}</td>
-                    <td><span style="color:var(--green);font-weight:600;">${statusText}</span></td>
-                    <td><button type="button" class="chip-btn btn-remove-staged" style="font-size:10px;">Remove</button></td>
-                  </tr>
-                `;
-              }).join('');
-            }
-            stagingTableBody.querySelectorAll('.btn-remove-staged').forEach((btn) => {
-              btn.addEventListener('click', () => {
-                const tr = btn.closest('tr');
-                if (tr) tr.remove();
-                const remaining = stagingTableBody.querySelectorAll('tr.staging-row').length;
-                if (stagingFlagCount) {
-                  stagingFlagCount.textContent = remaining > 0 ? `✓ ${remaining} Rows Extracted` : 'Awaiting Upload';
-                }
-                if (btnPublishStaged) {
-                  btnPublishStaged.disabled = remaining === 0;
-                  btnPublishStaged.style.background = remaining > 0 ? '' : 'var(--border-strong)';
-                  btnPublishStaged.style.cursor = remaining > 0 ? 'pointer' : 'not-allowed';
-                  btnPublishStaged.textContent = remaining > 0 ? `Publish ${remaining} Extracted Rows` : 'Upload a file to publish';
-                }
+              const colCount = 8;
+              if (entries.length === 0) {
+                stagingTableBody.innerHTML = `<tr><td colspan="${colCount}" style="text-align:center;color:var(--muted);padding:18px 12px;font-size:12px;">No rows detected in this file.</td></tr>`;
+              } else {
+                stagingTableBody.innerHTML = entries.map((row) => {
+                  const rawType = String(row.classType || 'Theory').trim();
+                  const normType = /elective/i.test(rawType)
+                    ? 'Elective'
+                    : /posting|clinical/i.test(rawType)
+                      ? 'Posting'
+                      : /practical|lab|dissection/i.test(rawType)
+                        ? 'Practical'
+                        : 'Theory';
+                  const sDate = toIndianDate(row.startDate || row.date || row.col1 || '');
+                  const eDate = row.endDate ? toIndianDate(row.endDate) : '';
+                  const dateLabel = eDate && eDate !== sDate ? `${sDate} – ${eDate}` : sDate;
+                  const grpLabel = row.group ? ` • ${esc(row.group)}` : '';
+                  const statusText = esc(row.status || 'Ready');
+                  return `
+                    <tr class="staging-row">
+                      <td style="white-space:nowrap;">${esc(dateLabel)}</td>
+                      <td>${esc(row.subject || row.col2 || '')}</td>
+                      <td>${esc(row.topic || '')}</td>
+                      <td><span class="type-pill">${normType}${grpLabel}</span></td>
+                      <td>${esc(row.professor || row.col3 || '')}</td>
+                      <td>${esc(row.time || ((normType === 'Posting' || normType === 'Elective') ? '10:00 AM - 1:00 PM' : ''))}</td>
+                      <td><span style="color:var(--green);font-weight:600;">${statusText}</span></td>
+                      <td><button type="button" class="chip-btn btn-remove-staged" style="font-size:10px;">Remove</button></td>
+                    </tr>
+                  `;
+                }).join('');
+              }
+              stagingTableBody.querySelectorAll('.btn-remove-staged').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                  const tr = btn.closest('tr');
+                  if (tr) tr.remove();
+                  const remaining = stagingTableBody.querySelectorAll('tr.staging-row').length;
+                  if (stagingFlagCount) {
+                    stagingFlagCount.textContent = remaining > 0 ? `✓ ${remaining} Rows Extracted` : 'Awaiting Upload';
+                  }
+                  if (btnPublishStaged) {
+                    btnPublishStaged.disabled = remaining === 0;
+                    btnPublishStaged.style.background = remaining > 0 ? '' : 'var(--border-strong)';
+                    btnPublishStaged.style.cursor = remaining > 0 ? 'pointer' : 'not-allowed';
+                    btnPublishStaged.textContent = remaining > 0 ? `Publish ${remaining} Extracted Rows` : 'Upload a file to publish';
+                  }
+                });
               });
-            });
+            }
           }
 
           if (stagingFlagCount) {
@@ -15264,6 +15633,273 @@ const scheduleStagingRowsHTML = `
       if (prev && allSubjs.some((s) => s.name === prev)) {
         sel.value = prev;
       }
+      if (!sel.dataset.boundFlexibleGrid) {
+        sel.dataset.boundFlexibleGrid = '1';
+        sel.addEventListener('change', () => {
+          if (currentUploadMode === 'attendance') {
+            renderAttendanceStagingTable(lastStagedOcrEntries);
+          }
+        });
+      }
+    }
+
+    function normalizePostingRollNumber(val, cohort) {
+      const n = parseInt(String(val || '').replace(/\D/g, ''), 10);
+      if (!Number.isFinite(n) || n <= 0) return 0;
+      if (n >= 10000) return n;
+      const prefix = parseInt(String(cohort || '2024').slice(2), 10);
+      if (Number.isFinite(prefix) && n < 1000) {
+        return prefix * 1000 + n;
+      }
+      return n;
+    }
+
+    function buildNormalizedPostingGroups(entries, rawGroups, cohort) {
+      const cohortKey = cohort || currentAdminCohort || '2024';
+      const byKey = new Map();
+      (Array.isArray(rawGroups) ? rawGroups : []).forEach((g) => {
+        const rawName = String(g?.name || '').trim();
+        if (!rawName) return;
+        const cleanName = /^group\s+/i.test(rawName) ? rawName : `Group ${rawName}`;
+        const minRoll = normalizePostingRollNumber(g?.rollMin ?? g?.min, cohortKey);
+        const maxRoll = normalizePostingRollNumber(g?.rollMax ?? g?.max, cohortKey);
+        if (!minRoll || !maxRoll) return;
+        const minVal = Math.min(minRoll, maxRoll);
+        const maxVal = Math.max(minRoll, maxRoll);
+        const cat = String(g?.category || '').toLowerCase().includes('elective') ? 'elective_posting' : 'clinical_posting';
+        const parentRaw = String(g?.parentGroup || '').trim();
+        const parentGroup = parentRaw ? (/^group\s+/i.test(parentRaw) ? parentRaw : `Group ${parentRaw}`) : '';
+        byKey.set(`${cat}::${cleanName.toLowerCase()}`, {
+          category: cat,
+          name: cleanName,
+          badge: cat === 'elective_posting' ? 'ELECTIVE POSTING' : 'CLINICAL POSTING',
+          parentGroup,
+          min: minVal,
+          max: maxVal,
+          rollRange: `Roll No. ${minVal} - ${maxVal}`,
+          students: maxVal - minVal + 1
+        });
+      });
+
+      if (byKey.size === 0 && Array.isArray(entries)) {
+        entries.forEach((row) => {
+          const code = String(row?.group || '').trim();
+          if (!code) return;
+          const cleanName = /^group\s+/i.test(code) ? code : `Group ${code}`;
+          const cat = /elective/i.test(String(row?.classType || '')) ? 'elective_posting' : 'clinical_posting';
+          const key = `${cat}::${cleanName.toLowerCase()}`;
+          if (!byKey.has(key)) {
+            const subMatch = cleanName.match(/^Group\s+([A-Z])(\d+)$/i);
+            const parentGroup = subMatch ? `Group ${subMatch[1].toUpperCase()}` : '';
+            byKey.set(key, {
+              category: cat,
+              name: cleanName,
+              badge: cat === 'elective_posting' ? 'ELECTIVE POSTING' : 'CLINICAL POSTING',
+              parentGroup,
+              min: 0,
+              max: 0,
+              rollRange: 'Roll range pending',
+              students: 0
+            });
+          }
+        });
+      }
+
+      return Array.from(byKey.values());
+    }
+
+    function renderPostingOcrConfirmation(entries = [], rawGroups = []) {
+      const summarySub = document.getElementById('postingOcrSummarySub');
+      const statusBadge = document.getElementById('postingOcrStatusBadge');
+      const statsWrap = document.getElementById('postingOcrSummaryStats');
+      const entriesCountEl = document.getElementById('postingOcrEntriesCount');
+      const groupsCountEl = document.getElementById('postingOcrGroupsCount');
+      const previewEl = document.getElementById('postingOcrGroupsPreview');
+      const confirmBtn = document.getElementById('btnConfirmPostingOcr');
+      const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+      const normGroups = buildNormalizedPostingGroups(entries, rawGroups, currentAdminCohort);
+      lastStagedPostingGroups = normGroups;
+
+      const hasData = Array.isArray(entries) && entries.length > 0;
+      if (statsWrap) statsWrap.style.display = hasData ? 'grid' : 'none';
+      if (entriesCountEl) entriesCountEl.textContent = String(entries.length || 0);
+      if (groupsCountEl) groupsCountEl.textContent = String(normGroups.length || 0);
+
+      if (statusBadge) {
+        statusBadge.textContent = hasData ? 'Ready to Confirm' : 'Awaiting PDF';
+        statusBadge.style.background = hasData ? 'rgba(52, 199, 89, 0.12)' : '';
+        statusBadge.style.borderColor = hasData ? 'rgba(52, 199, 89, 0.3)' : '';
+        statusBadge.style.color = hasData ? '#34C759' : '';
+      }
+      if (summarySub) {
+        summarySub.textContent = hasData
+          ? `Detected ${entries.length} posting rotation(s) and ${normGroups.length} group(s). Review and confirm to publish.`
+          : 'Upload your batch posting PDF above to extract rotations & auto-generate groups.';
+      }
+      if (previewEl) {
+        previewEl.innerHTML = normGroups.length > 0
+          ? normGroups.map((g) => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--bg-hover);gap:8px;">
+                <div>
+                  <div style="font-size:12.5px;font-weight:700;color:var(--text);">${esc(g.name)} <span style="font-size:10px;font-weight:600;color:var(--muted);margin-left:4px;">${esc(g.badge)}</span></div>
+                  <div style="font-size:11px;color:var(--muted);margin-top:2px;">${esc(g.rollRange)}${g.parentGroup ? ` • Sub-group of ${esc(g.parentGroup)}` : ''}</div>
+                </div>
+                ${g.students > 0 ? `<span style="font-size:11px;font-weight:600;color:var(--text);">${g.students} Students</span>` : ''}
+              </div>
+            `).join('')
+          : '';
+      }
+      if (confirmBtn) {
+        confirmBtn.disabled = !hasData;
+        confirmBtn.style.background = hasData ? '' : 'var(--border-strong)';
+        confirmBtn.style.cursor = hasData ? 'pointer' : 'not-allowed';
+        confirmBtn.textContent = hasData
+          ? `Confirm & Publish ${entries.length} Rotations + ${normGroups.length} Groups`
+          : 'Upload a posting PDF to confirm';
+      }
+    }
+
+    function setScheduleKind(kind) {
+      currentScheduleKind = kind === 'posting' ? 'posting' : 'subject';
+      const schedKindBtns = document.querySelectorAll('#scheduleKindGroup .theme-opt-btn');
+      schedKindBtns.forEach((b) => b.classList.toggle('active', b.dataset.schedKind === currentScheduleKind));
+      if (currentUploadMode !== 'schedule') return;
+
+      const stagingSection = document.getElementById('stagingGridSection');
+      const postingSection = document.getElementById('postingOcrConfirmSection');
+      const attSubjRow = document.getElementById('adminAttSubjectRow');
+      if (attSubjRow) attSubjRow.style.display = 'none';
+
+      if (currentScheduleKind === 'posting') {
+        if (uploadCardTitle) uploadCardTitle.textContent = 'Batch Posting Roster';
+        if (uploadCardFormats) uploadCardFormats.textContent = 'PDF, PNG, JPG';
+        if (uploadDropTitle) uploadDropTitle.textContent = 'Upload Batch Posting PDF';
+        if (uploadDropSubtitle) uploadDropSubtitle.textContent = 'Auto-extracts Posting Schedule & Groups';
+        if (stagingSection) stagingSection.style.display = 'none';
+        if (postingSection) {
+          postingSection.classList.remove('hidden');
+          postingSection.style.display = 'flex';
+        }
+        renderPostingOcrConfirmation(lastStagedOcrEntries, lastStagedPostingGroups);
+      } else {
+        if (uploadCardTitle) uploadCardTitle.textContent = 'Subject Schedule';
+        if (uploadCardFormats) uploadCardFormats.textContent = 'PDF, XLSX, CSV';
+        if (uploadDropTitle) uploadDropTitle.textContent = 'Upload Subject Schedule';
+        if (uploadDropSubtitle) uploadDropSubtitle.textContent = 'Weekly Timetable';
+        if (stagingSection) stagingSection.style.display = 'flex';
+        if (postingSection) {
+          postingSection.classList.add('hidden');
+          postingSection.style.display = 'none';
+        }
+      }
+    }
+
+    document.querySelectorAll('#scheduleKindGroup .theme-opt-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        setScheduleKind(btn.dataset.schedKind);
+      });
+    });
+
+    const btnConfirmPostingOcr = document.getElementById('btnConfirmPostingOcr');
+    if (btnConfirmPostingOcr) {
+      btnConfirmPostingOcr.addEventListener('click', () => {
+        if (btnConfirmPostingOcr.disabled || !lastStagedOcrEntries.length) return;
+        const cohort = currentAdminCohort || '2024';
+        let firstIso = '';
+        let publishedCount = 0;
+
+        lastStagedOcrEntries.forEach((row, idx) => {
+          const startRaw = row.startDate || row.date || row.col1 || '';
+          const startIso = parseIndianOrIsoToIso(startRaw);
+          const endIso = row.endDate ? parseIndianOrIsoToIso(row.endDate) : startIso;
+          if (!firstIso) firstIso = startIso;
+          const rawType = String(row.classType || 'Posting').trim();
+          const normType = /elective/i.test(rawType) ? 'Elective' : 'Posting';
+          const grp = String(row.group || '').trim();
+          const timeStr = String(row.time || '').trim() || '10:00 AM - 1:00 PM';
+          const baseItem = {
+            subject: String(row.subject || row.col2 || 'Clinical Posting').trim(),
+            topic: String(row.topic || 'Clinical Posting').trim(),
+            classType: normType,
+            group: grp,
+            professor: String(row.professor || '').trim(),
+            time: timeStr
+          };
+
+          if (endIso && endIso > startIso) {
+            const cur = new Date(`${startIso}T00:00:00`);
+            const end = new Date(`${endIso}T00:00:00`);
+            let dayStep = 0;
+            while (cur <= end && dayStep < 400) {
+              if (cur.getDay() !== 0) {
+                const dIso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+                const list = getAdminDayClasses(cohort, dIso);
+                const dup = list.some(x => x.subject === baseItem.subject && x.group === baseItem.group && x.time === baseItem.time);
+                if (!dup) {
+                  list.push({ id: `posting-ocr-${Date.now()}-${idx}-${dayStep}`, ...baseItem });
+                  publishedCount++;
+                }
+              }
+              cur.setDate(cur.getDate() + 1);
+              dayStep++;
+            }
+          } else {
+            const list = getAdminDayClasses(cohort, startIso);
+            const dup = list.some(x => x.subject === baseItem.subject && x.group === baseItem.group && x.time === baseItem.time);
+            if (!dup) {
+              list.push({ id: `posting-ocr-${Date.now()}-${idx}`, ...baseItem });
+              publishedCount++;
+            }
+          }
+        });
+
+        let savedGroupsCount = 0;
+        if (Array.isArray(lastStagedPostingGroups) && lastStagedPostingGroups.length > 0) {
+          if (!adminGroupsStore[cohort]) adminGroupsStore[cohort] = {};
+          lastStagedPostingGroups.forEach((g) => {
+            const cat = g.category || 'clinical_posting';
+            if (!Array.isArray(adminGroupsStore[cohort][cat])) adminGroupsStore[cohort][cat] = [];
+            const list = adminGroupsStore[cohort][cat];
+            const payload = {
+              name: g.name,
+              badge: g.badge,
+              parentGroup: g.parentGroup || '',
+              rollRange: g.rollRange,
+              students: g.students,
+              min: g.min,
+              max: g.max
+            };
+            const existingIdx = list.findIndex((item) => String(item.name || '').toLowerCase() === g.name.toLowerCase());
+            if (existingIdx >= 0) {
+              list[existingIdx] = { ...list[existingIdx], ...payload };
+            } else {
+              list.push(payload);
+            }
+            savedGroupsCount++;
+          });
+          saveAdminGroupsStore(cohort);
+          if (typeof renderAdminGroups === 'function') renderAdminGroups();
+          if (typeof renderStudentDashboardGroups === 'function') renderStudentDashboardGroups();
+        }
+
+        if (firstIso) {
+          const p = firstIso.split('-').map(Number);
+          if (p.length === 3) {
+            adminCalState.year = p[0];
+            adminCalState.month = p[1] - 1;
+            adminCalState.selectedDay = p[2];
+            calYear = p[0];
+            calMonth = p[1] - 1;
+            selectedDay = p[2];
+          }
+        }
+
+        saveAdminCalendarStore();
+        syncAdminScheduleToStudent(cohort);
+        renderAdminScheduleView();
+        showToast(`Confirmed & published ${publishedCount} posting classes & ${savedGroupsCount} groups ✓`);
+      });
     }
 
     function setUploadMode(mode) {
@@ -15272,16 +15908,26 @@ const scheduleStagingRowsHTML = `
         btn.classList.toggle('active', btn.dataset.uploadMode === mode);
       });
 
-      const attSubjRow = document.getElementById('adminAttSubjectRow');
-      if (attSubjRow) {
-        attSubjRow.style.display = mode === 'attendance' ? 'flex' : 'none';
-      }
-      if (mode === 'attendance') {
-        populateAdminAttSubjectSelect(currentAdminCohort || '2024');
+      const schedKindRow = document.getElementById('scheduleKindRow');
+      if (schedKindRow) {
+        schedKindRow.style.display = mode === 'schedule' ? 'block' : 'none';
       }
 
-      const attCols = getAttendanceColumnsForCohort(currentAdminCohort);
-      const colSpan = mode === 'attendance' ? attCols.length + 1 : 8;
+      const stagingSection = document.getElementById('stagingGridSection');
+      const stagingTableWrap = document.getElementById('stagingTableWrap');
+      const postingSection = document.getElementById('postingOcrConfirmSection');
+      if (mode !== 'schedule') {
+        if (stagingSection) stagingSection.style.display = 'flex';
+        if (postingSection) {
+          postingSection.classList.add('hidden');
+          postingSection.style.display = 'none';
+        }
+      }
+      if (stagingTableWrap) {
+        stagingTableWrap.style.display = mode === 'attendance' ? 'none' : '';
+      }
+
+      const colSpan = 8;
       const emptyRowHTML = `
         <tr>
           <td colspan="${colSpan}" style="text-align:center;color:var(--muted);padding:18px 12px;font-size:12px;">No file uploaded yet. Choose a file above to scan.</td>
@@ -15293,15 +15939,7 @@ const scheduleStagingRowsHTML = `
         if (uploadCardFormats) uploadCardFormats.textContent = 'PDF, XLSX, CSV';
         if (uploadDropTitle) uploadDropTitle.textContent = 'Upload Attendance';
         if (uploadDropSubtitle) uploadDropSubtitle.textContent = 'PDF, XLSX, CSV';
-        if (stagingGridTitle) stagingGridTitle.textContent = 'Staging Grid';
-        if (stagingTableHead) {
-          stagingTableHead.innerHTML = `
-            <tr>
-              ${attCols.map((c) => `<th>${c.label}</th>`).join('')}
-              <th>Action</th>
-            </tr>
-          `;
-        }
+        if (stagingGridTitle) stagingGridTitle.textContent = 'Extracted Attendance';
       } else if (mode === 'cloner') {
         if (uploadCardTitle) uploadCardTitle.textContent = 'Schedule Cloner';
         if (uploadCardFormats) uploadCardFormats.textContent = 'PDF, Images, Schedules';
@@ -15323,11 +15961,7 @@ const scheduleStagingRowsHTML = `
           `;
         }
       } else {
-        if (uploadCardTitle) uploadCardTitle.textContent = 'Schedule Routine';
-        if (uploadCardFormats) uploadCardFormats.textContent = 'PDF, XLSX, CSV';
-        if (uploadDropTitle) uploadDropTitle.textContent = 'Upload Schedule';
-        if (uploadDropSubtitle) uploadDropSubtitle.textContent = 'Weekly Timetable';
-        if (stagingGridTitle) stagingGridTitle.textContent = 'Staging Grid';
+        setScheduleKind(currentScheduleKind);
         if (stagingTableHead) {
           stagingTableHead.innerHTML = `
             <tr>
@@ -15784,13 +16418,15 @@ const scheduleStagingRowsHTML = `
             } else {
               currentSimUser = 'student';
               updateProfileAdminVisibility();
-              setAppState('login');
+              const tourSeen = (() => { try { return localStorage.getItem('bunkbuddy_tour_seen_v1') === 'true'; } catch (e) { return false; } })();
+              setAppState(tourSeen ? 'login' : 'tour');
               finishStartup();
             }
           } else {
             currentSimUser = 'student';
             updateProfileAdminVisibility();
-            setAppState('login');
+            const tourSeen = (() => { try { return localStorage.getItem('bunkbuddy_tour_seen_v1') === 'true'; } catch (e) { return false; } })();
+            setAppState(tourSeen ? 'login' : 'tour');
             finishStartup();
           }
         }
@@ -16095,13 +16731,8 @@ const scheduleStagingRowsHTML = `
 
       let publishedCount = 0;
       const dbEntries = [];
-      const attSubjOverride = document.getElementById('adminAttSubjectSelect')?.value || 'AUTO';
       (lastStagedOcrEntries || []).forEach((row) => {
-        const fileSubj = String(row.subject || row.col2 || '').trim();
-        const useOverride = attSubjOverride !== 'AUTO' || !fileSubj || /^attendance register$/i.test(fileSubj);
-        const rawSubj = useOverride && attSubjOverride !== 'AUTO'
-          ? attSubjOverride
-          : fileSubj;
+        const rawSubj = String(row.subject || row.col2 || '').trim();
         if (!rawSubj) return;
         const matched = matchCohortSubject(rawSubj, allCohortSubjects);
         const subjCode = matched ? matched.code : rawSubj.toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 10);
@@ -16114,14 +16745,19 @@ const scheduleStagingRowsHTML = `
         const tAtt = num(row.cumTheoryHeld) > 0 ? num(row.cumTheoryAttended) : num(row.theoryAttended);
         const tTot = num(row.cumTheoryHeld) > 0 ? num(row.cumTheoryHeld) : num(row.theoryHeld);
 
+        const pracAtt = num(row.cumPracticalHeld) > 0 ? num(row.cumPracticalAttended) : num(row.practicalAttended);
+        const pracTot = num(row.cumPracticalHeld) > 0 ? num(row.cumPracticalHeld) : num(row.practicalHeld);
+        const postAtt = num(row.cumPostingHeld) > 0 ? num(row.cumPostingAttended) : num(row.postingAttended);
+        const postTot = num(row.cumPostingHeld) > 0 ? num(row.cumPostingHeld) : num(row.postingHeld);
+
         let pAtt = 0;
         let pTot = 0;
         if (secondLabel === 'Practical') {
-          pAtt = num(row.cumPracticalHeld) > 0 ? num(row.cumPracticalAttended) : (num(row.practicalHeld) > 0 ? num(row.practicalAttended) : (num(row.cumPostingHeld) > 0 ? num(row.cumPostingAttended) : num(row.postingAttended)));
-          pTot = num(row.cumPracticalHeld) > 0 ? num(row.cumPracticalHeld) : (num(row.practicalHeld) > 0 ? num(row.practicalHeld) : (num(row.cumPostingHeld) > 0 ? num(row.cumPostingHeld) : num(row.postingHeld)));
+          pAtt = pracTot > 0 ? pracAtt : postAtt;
+          pTot = pracTot > 0 ? pracTot : postTot;
         } else {
-          pAtt = num(row.cumPostingHeld) > 0 ? num(row.cumPostingAttended) : (num(row.postingHeld) > 0 ? num(row.postingAttended) : (num(row.cumPracticalHeld) > 0 ? num(row.cumPracticalAttended) : num(row.practicalAttended)));
-          pTot = num(row.cumPostingHeld) > 0 ? num(row.cumPostingHeld) : (num(row.postingHeld) > 0 ? num(row.postingHeld) : (num(row.cumPracticalHeld) > 0 ? num(row.cumPracticalHeld) : num(row.practicalHeld)));
+          pAtt = postTot > 0 ? postAtt : pracAtt;
+          pTot = postTot > 0 ? postTot : pracTot;
         }
 
         if (!attStore[cohortKey][rollKey]) attStore[cohortKey][rollKey] = {};
@@ -16140,10 +16776,10 @@ const scheduleStagingRowsHTML = `
           subjectCode: subjCode,
           theoryAttended: tAtt,
           theoryTotal: tTot,
-          practicalAttended: secondLabel === 'Practical' ? pAtt : 0,
-          practicalTotal: secondLabel === 'Practical' ? pTot : 0,
-          postingAttended: secondLabel === 'Posting' ? pAtt : 0,
-          postingTotal: secondLabel === 'Posting' ? pTot : 0
+          practicalAttended: pracTot > 0 ? pracAtt : (secondLabel === 'Practical' ? pAtt : 0),
+          practicalTotal: pracTot > 0 ? pracTot : (secondLabel === 'Practical' ? pTot : 0),
+          postingAttended: postTot > 0 ? postAtt : (secondLabel === 'Posting' ? pAtt : 0),
+          postingTotal: postTot > 0 ? postTot : (secondLabel === 'Posting' ? pTot : 0)
         });
 
         if (!pastStore[cohortKey][rollKey]) pastStore[cohortKey][rollKey] = {};
@@ -16481,6 +17117,150 @@ const scheduleStagingRowsHTML = `
         setTimeout(renderPastAttendance, 50);
       });
     }
+
+    (function initAppTour() {
+      const tourScreen = document.getElementById('appTourScreen');
+      const screenImg = document.getElementById('tourScreenImg');
+      const screenFallback = document.getElementById('tourScreenFallback');
+      const fallbackIcon = document.getElementById('tourFallbackIcon');
+      const fallbackChips = document.getElementById('tourFallbackChips');
+      const slideTitle = document.getElementById('tourSlideTitle');
+      const slideDesc = document.getElementById('tourSlideDesc');
+      const btnBack = document.getElementById('btnTourBack');
+      const btnNext = document.getElementById('btnTourNext');
+      const dots = Array.from(document.querySelectorAll('#tourDots .tour-dot'));
+      const openFromProfileBtn = document.getElementById('linkOpenAppTutorial');
+      const openFromLoginBtn = document.getElementById('btnLoginOpenTour');
+
+      if (!tourScreen) return;
+
+      const TOUR_SLIDES = [
+        {
+          img: '/tour/tour-home.png',
+          title: 'Track NMC 75% Attendance',
+          desc: 'Monitor Theory, Practical, and Clinical Posting separately with a 76% safety buffer so you always know how many classes you can safely skip.',
+          chips: ['75% NMC Rule', '76% Safe Zone', 'Can Skip Counter'],
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>'
+        },
+        {
+          img: '/tour/tour-schedule.png',
+          title: 'Daily Schedule & Quick Marking',
+          desc: 'Switch between Week and Month views, browse your personalized posting & practical groups, and mark Present or Absent with one tap.',
+          chips: ['Week / Month Toggle', 'Group Personalized', 'One-Tap Present'],
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>'
+        },
+        {
+          img: '/tour/tour-simulator.png',
+          title: 'Simulate Before You Bunk',
+          desc: 'Use the Simulator tab to test future absences or attended classes and preview the exact impact on your percentage before skipping.',
+          chips: ['What-If Projections', 'Safe Bunk Preview', 'Subject Breakdown'],
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>'
+        },
+        {
+          img: '/tour/tour-profile.png',
+          title: 'Official Attendance & Downloads',
+          desc: 'Review published departmental attendance records, verify AETCOM and clinical postings, and download official sheets anytime.',
+          chips: ['Official PDFs', 'Departmental Sync', 'One-Tap Download'],
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>'
+        },
+        {
+          img: '/tour/tour-feedback.png',
+          title: 'Report Discrepancies & Feedback',
+          desc: 'Flag missing classes, timetable swaps, or attendance discrepancies directly to your batch admin and manage your account safely.',
+          chips: ['Direct Admin Sync', 'Timetable Fixes', 'DPDP Privacy'],
+          icon: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>'
+        }
+      ];
+
+      let currentSlide = 0;
+      let returnToApp = false;
+
+      function renderTourSlide(idx) {
+        currentSlide = Math.max(0, Math.min(TOUR_SLIDES.length - 1, idx));
+        const slide = TOUR_SLIDES[currentSlide];
+        if (screenImg && screenFallback) {
+          screenFallback.classList.add('hidden');
+          screenImg.classList.remove('hidden');
+          screenImg.onerror = () => {
+            screenImg.classList.add('hidden');
+            screenFallback.classList.remove('hidden');
+          };
+          screenImg.src = slide.img;
+        }
+        if (fallbackIcon) fallbackIcon.innerHTML = slide.icon;
+        if (fallbackChips) {
+          fallbackChips.innerHTML = slide.chips
+            .map((c) => `<span class="tour-preview-chip">${c}</span>`)
+            .join('');
+        }
+        if (slideTitle) slideTitle.textContent = slide.title;
+        if (slideDesc) slideDesc.textContent = slide.desc;
+
+        dots.forEach((dot, dIdx) => {
+          dot.classList.toggle('active', dIdx === currentSlide);
+        });
+
+        if (btnBack) {
+          btnBack.style.display = currentSlide === 0 ? 'none' : 'inline-flex';
+        }
+        if (btnNext) {
+          if (currentSlide === TOUR_SLIDES.length - 1) {
+            btnNext.textContent = returnToApp ? 'Done' : 'Continue to Sign In';
+          } else {
+            btnNext.textContent = 'Next';
+          }
+        }
+      }
+
+      function openTour(fromProfile = false) {
+        returnToApp = Boolean(fromProfile);
+        renderTourSlide(0);
+        setAppState('tour');
+      }
+
+      function finishTour() {
+        try {
+          localStorage.setItem('bunkbuddy_tour_seen_v1', 'true');
+        } catch (e) {}
+        if (returnToApp) {
+          setAppState('app');
+          switchTab('profile');
+        } else {
+          setAppState('login');
+        }
+      }
+
+      window.openAppTourScreen = openTour;
+
+      if (btnBack) {
+        btnBack.addEventListener('click', () => {
+          if (currentSlide > 0) renderTourSlide(currentSlide - 1);
+        });
+      }
+      if (btnNext) {
+        btnNext.addEventListener('click', () => {
+          if (currentSlide < TOUR_SLIDES.length - 1) {
+            renderTourSlide(currentSlide + 1);
+          } else {
+            finishTour();
+          }
+        });
+      }
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          const idx = parseInt(dot.getAttribute('data-slide') || '0', 10);
+          renderTourSlide(idx);
+        });
+      });
+      if (openFromProfileBtn) {
+        openFromProfileBtn.addEventListener('click', () => openTour(true));
+      }
+      if (openFromLoginBtn) {
+        openFromLoginBtn.addEventListener('click', () => openTour(false));
+      }
+
+      renderTourSlide(0);
+    })();
 
   </script>
 </body>

@@ -220,6 +220,7 @@ function ocrApiPlugin(apiKey: string): Plugin {
           const mimeType = typeof body?.mimeType === 'string' ? body.mimeType : '';
           const fileSizeBytes = typeof body?.fileSizeBytes === 'number' ? body.fileSizeBytes : 0;
           const uploadMode = typeof body?.mode === 'string' ? body.mode : 'attendance';
+          const scheduleKind = body?.scheduleKind === 'posting' ? 'posting' : 'subject';
           const batchLabel = typeof body?.batchLabel === 'string' ? body.batchLabel : 'MBBS';
 
           if ((!fileBase64 || fileBase64.length < 10) && (!fileText || fileText.trim().length < 5)) {
@@ -246,11 +247,13 @@ function ocrApiPlugin(apiKey: string): Plugin {
           const prompt = uploadMode === 'attendance'
             ? `You are an expert Indian MBBS medical academic document parser for ${batchLabel} (attendance mode).
 Extract all student attendance rows from the attached file.
-Year rules:
-- 1st Year (2026): Theory and Practical only (no Posting; treat Early Clinical Exposure as a Subject).
-- 2nd Year (2025): Theory, Practical, and Posting are all present.
-- 3rd Year (2024): Theory is present; only FMT (Forensic Medicine) has Practical; all other subjects have Posting only.
-- Final Year (2023): Theory and Posting only (no Practical).
+Detect the exact column structure present in the document (some subjects have Theory + Practical, some have Theory + Posting, some have all three: Theory + Practical + Posting, and some have Theory only).
+Rules:
+- Always populate theoryAttended and theoryHeld if Theory columns exist (otherwise null).
+- Only populate practicalAttended / practicalHeld if Practical / Lab columns exist in the document (otherwise null).
+- Only populate postingAttended / postingHeld if Posting / Clinical Posting columns exist in the document (otherwise null).
+- Only populate cumTheory*, cumPractical*, cumPosting* if Cumulative columns exist in the document (otherwise null).
+- Do not invent 0s for component columns that do not appear in the document.
 Return strictly valid JSON with no markdown backticks or commentary:
 {
   "entries": [
@@ -264,8 +267,8 @@ Return strictly valid JSON with no markdown backticks or commentary:
       "practicalHeld": null,
       "postingAttended": null,
       "postingHeld": null,
-      "cumTheoryAttended": 0,
-      "cumTheoryHeld": 0,
+      "cumTheoryAttended": null,
+      "cumTheoryHeld": null,
       "cumPracticalAttended": null,
       "cumPracticalHeld": null,
       "cumPostingAttended": null,
@@ -273,7 +276,45 @@ Return strictly valid JSON with no markdown backticks or commentary:
     }
   ]
 }`
-            : `You are an expert medical academic timetable and clinical posting rotation parser for ${batchLabel} (${uploadMode} mode).
+            : (uploadMode === 'schedule' && scheduleKind === 'posting')
+              ? `You are an expert Indian MBBS clinical & elective posting roster parser for ${batchLabel}.
+Analyze the uploaded batch posting PDF/image and extract BOTH:
+1. "entries": every posting rotation entry (date range, subject, group/sub-group, classType "Posting" or "Elective", time "10:00 AM - 1:00 PM" if not printed).
+   - For split subjects like "Psychiatry/Dermatology" with "C1/C2", emit separate entries per subject and sub-group.
+   - Skip vacations, internal assessments, preparatory leave, and exams.
+   - Format all dates strictly as DD/MM/YYYY.
+2. "groups": every group and sub-group roll-number mapping printed on the posting roster (e.g. A = 1-18, A1 = 1-9, A2 = 10-18, C = 37-54, C1 = 37-45, C2 = 46-54).
+   - Convert short roll numbers (e.g. 1-18) to 5-digit batch roll numbers if the batch year is known (e.g. 2024 batch -> 24001 to 24018), or return the exact numbers shown.
+   - Set "category" to "elective_posting" if it belongs to Elective Posting, otherwise "clinical_posting".
+   - Set "parentGroup" to "Group A" for sub-groups like "Group A1" or "Group A2" (empty string for main groups).
+Return strictly valid JSON with no markdown backticks or commentary:
+{
+  "entries": [
+    {
+      "date": "DD/MM/YYYY",
+      "startDate": "DD/MM/YYYY",
+      "endDate": "DD/MM/YYYY",
+      "subject": "Subject name",
+      "topic": "Clinical Posting",
+      "classType": "Posting | Elective",
+      "group": "Group code (e.g. A, A1, C2)",
+      "professor": "",
+      "time": "10:00 AM - 1:00 PM",
+      "status": "Ready",
+      "confidence": 96
+    }
+  ],
+  "groups": [
+    {
+      "name": "Group A",
+      "category": "clinical_posting | elective_posting",
+      "parentGroup": "",
+      "rollMin": 24001,
+      "rollMax": 24018
+    }
+  ]
+}`
+              : `You are an expert medical academic timetable and clinical posting rotation parser for ${batchLabel} (${uploadMode} mode).
 Extract every scheduled class or posting rotation entry from the attached file.
 If the document is a posting rotation matrix with date ranges (e.g. 01-01-2027 to 15-01-2027) and subject columns mapped to groups/sub-groups (e.g. A, B, C, D, E, F, G, H, A1, A2, C1, C2):
 - Emit one entry per (date range, subject, group/sub-group).
@@ -327,6 +368,7 @@ Return strictly valid JSON with no markdown backticks or commentary:
           const rawText = (response.text || '').replace(/```json/g, '').replace(/```/g, '').trim();
           const parsed = JSON.parse(rawText);
           const rawEntries = Array.isArray(parsed?.entries) ? parsed.entries : [];
+          const groups = Array.isArray(parsed?.groups) ? parsed.groups : [];
           const entries = rawEntries.map((entry: any) => ({
             ...entry,
             ...(entry?.date !== undefined ? { date: formatIndianDate(entry.date) } : {}),
@@ -334,7 +376,7 @@ Return strictly valid JSON with no markdown backticks or commentary:
             ...(entry?.endDate !== undefined ? { endDate: formatIndianDate(entry.endDate) } : {}),
             ...(entry?.col1 !== undefined ? { col1: formatIndianDate(entry.col1) } : {}),
           }));
-          sendJson(200, { entries });
+          sendJson(200, { entries, groups });
         } catch (err: any) {
           const status = typeof err?.status === 'number' ? err.status : 500;
           sendJson(status, { error: err?.message || 'Gemini OCR request failed.' });

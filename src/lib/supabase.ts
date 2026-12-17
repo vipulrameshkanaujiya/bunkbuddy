@@ -835,7 +835,8 @@ export async function fetchGroupsFromDatabase(
 }
 
 export async function saveUserPostingPhotoToDatabase(
-  photoData: string
+  photoData: string,
+  groupType: string = 'clinical_posting'
 ): Promise<{ success: boolean; error?: string }> {
   if (!supabase || !photoData) {
     return { success: false, error: 'Supabase not configured or missing photo data' };
@@ -844,12 +845,31 @@ export async function saveUserPostingPhotoToDatabase(
     const { data: authData } = await supabase.auth.getUser();
     const uid = authData?.user?.id;
     if (!uid) return { success: false, error: 'User not authenticated' };
+    const typeKey = String(groupType || 'clinical_posting').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_');
+    const { data: existing } = await supabase
+      .from('user_posting_photos')
+      .select('photo_data')
+      .eq('user_id', uid)
+      .maybeSingle();
+    let photoMap: Record<string, string> = {};
+    if (existing?.photo_data) {
+      const raw = String(existing.photo_data).trim();
+      if (raw.startsWith('{')) {
+        try {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') photoMap = parsed;
+        } catch (e) {}
+      } else {
+        photoMap.clinical_posting = raw;
+      }
+    }
+    photoMap[typeKey] = photoData;
     const { error } = await supabase
       .from('user_posting_photos')
       .upsert(
         {
           user_id: uid,
-          photo_data: photoData,
+          photo_data: JSON.stringify(photoMap),
           updated_at: new Date().toISOString(),
         },
         { onConflict: 'user_id' }
@@ -861,7 +881,7 @@ export async function saveUserPostingPhotoToDatabase(
   }
 }
 
-export async function fetchUserPostingPhotoFromDatabase(): Promise<string | null> {
+export async function fetchUserPostingPhotoFromDatabase(): Promise<Record<string, string> | string | null> {
   if (!supabase) return null;
   try {
     const { data: authData } = await supabase.auth.getUser();
@@ -873,7 +893,14 @@ export async function fetchUserPostingPhotoFromDatabase(): Promise<string | null
       .eq('user_id', uid)
       .maybeSingle();
     if (error || !data?.photo_data) return null;
-    return String(data.photo_data);
+    const raw = String(data.photo_data).trim();
+    if (raw.startsWith('{')) {
+      try {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') return parsed as Record<string, string>;
+      } catch (e) {}
+    }
+    return raw;
   } catch (err) {
     console.warn('[Supabase] Failed to fetch posting photo:', err);
     return null;

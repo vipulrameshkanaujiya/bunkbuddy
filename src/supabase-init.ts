@@ -2,6 +2,7 @@
 
 import { App as CapacitorApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
+import { StatusBar, Style } from '@capacitor/status-bar';
 import {
   supabase,
   resolveUserAccessFromDatabase,
@@ -60,6 +61,40 @@ function dispatchAuthSession(session: any) {
   isConfigured: isSupabaseConfigured,
   dispatchAuthSession,
 };
+
+async function syncStatusBarTheme(themeMode?: string) {
+  if (!(window as any).Capacitor?.isNativePlatform?.()) return;
+  try {
+    const attrTheme = document.documentElement.getAttribute('data-theme') || document.body.getAttribute('data-theme');
+    const isDark =
+      themeMode === 'dark' ||
+      (themeMode !== 'light' &&
+        (attrTheme === 'dark' ||
+          document.documentElement.classList.contains('dark') ||
+          document.body.classList.contains('dark')));
+    await StatusBar.setOverlaysWebView({ overlay: false });
+    await StatusBar.setStyle({ style: isDark ? Style.Dark : Style.Light });
+    await StatusBar.setBackgroundColor({ color: isDark ? '#0B0F17' : '#F5F5F7' });
+  } catch (err) {
+    console.warn('[Capacitor StatusBar] Failed syncing status bar:', err);
+  }
+}
+
+(window as any).bunkbuddyStatusBar = {
+  sync: syncStatusBarTheme,
+};
+
+if (typeof MutationObserver !== 'undefined') {
+  const themeObserver = new MutationObserver(() => {
+    syncStatusBarTheme();
+  });
+  themeObserver.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ['data-theme', 'class'],
+  });
+}
+
+syncStatusBarTheme();
 window.dispatchEvent(new CustomEvent('bunkbuddy:supabase-ready'));
 
 if (supabase) {
