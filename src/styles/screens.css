@@ -4174,7 +4174,7 @@
 
     .glass-toast {
       position: absolute;
-      bottom: 80px;
+      bottom: calc(88px + env(safe-area-inset-bottom, 0px));
       left: 16px;
       right: 16px;
       padding: 10px 16px;
@@ -4223,16 +4223,16 @@
       flex: 1;
     }
     .glass-toast-dot {
-      width: 7px;
-      height: 7px;
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
       background: var(--text);
-      box-shadow: 0 0 8px rgba(0, 122, 255, 0.6);
+      opacity: 0.75;
       flex: none;
     }
     html[data-theme="dark"] .glass-toast-dot {
-      background: #0A84FF;
-      box-shadow: 0 0 10px rgba(10, 132, 255, 0.8);
+      background: #FFFFFF;
+      opacity: 0.85;
     }
     .glass-toast-msg {
       white-space: nowrap;
@@ -4244,8 +4244,8 @@
       min-height: 28px;
       padding: 4px 12px;
       border-radius: 980px;
-      border: 1px solid rgba(0, 122, 255, 0.3) !important;
-      background: rgba(0, 122, 255, 0.12) !important;
+      border: 1px solid var(--border-strong) !important;
+      background: var(--bg-hover) !important;
       color: var(--text) !important;
       font-size: 12px;
       font-weight: 600;
@@ -4254,9 +4254,9 @@
       flex: none;
     }
     html[data-theme="dark"] .glass-toast-action.toast-undo {
-      border: 1px solid rgba(10, 132, 255, 0.4) !important;
-      background: rgba(10, 132, 255, 0.2) !important;
-      color: #0A84FF !important;
+      border: 1px solid rgba(255, 255, 255, 0.2) !important;
+      background: rgba(255, 255, 255, 0.12) !important;
+      color: #FFFFFF !important;
     }
     .glass-toast-action.toast-undo:hover {
       background: var(--text) !important;

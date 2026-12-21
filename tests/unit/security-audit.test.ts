@@ -1,4 +1,4 @@
-
+﻿
 
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { apiRouter } from '../../src/backend/api/router';
@@ -178,7 +178,7 @@ describe('Phase 4: Dynamic Application Security Testing (DAST) & Penetration Aud
           StudentIdentitySchema.parse({
             email: `${payload}@aiims.edu`,
             name: 'Vipul',
-            rollNumber: '24082',
+            rollNumber: '24052',
             cohort: 'MBBS 2024',
           });
         }).toThrow();

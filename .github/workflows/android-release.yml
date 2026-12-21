@@ -10,6 +10,8 @@ on:
 jobs:
   build-and-release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout Repository
@@ -36,6 +38,32 @@ jobs:
 
       - name: Install NPM Dependencies
         run: npm ci
+
+      - name: Sync Release Version for Tagged or Dispatched Builds
+        id: release_meta
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        run: |
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            TAG="${{ github.ref_name }}"
+          else
+            TAG="v2.0.${{ github.run_number }}"
+          fi
+          VER="${TAG#v}"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          node -e "
+            const fs = require('fs');
+            const ver = '$VER';
+            const updater = fs.readFileSync('src/services/app-updater.ts', 'utf8')
+              .replace(/export const APP_VERSION = '[^']+';/, \"export const APP_VERSION = '\" + ver + \"';\");
+            fs.writeFileSync('src/services/app-updater.ts', updater);
+            const parts = ver.split('.').map(n => parseInt(n, 10) || 0);
+            const code = (parts[0] || 2) * 10000 + (parts[1] || 0) * 100 + (parts[2] || 0);
+            const gradle = fs.readFileSync('android/app/build.gradle', 'utf8')
+              .replace(/versionCode \d+/, 'versionCode ' + code)
+              .replace(/versionName \"[^\"]+\"/, 'versionName \"' + ver + '\"');
+            fs.writeFileSync('android/app/build.gradle', gradle);
+          "
 
       - name: Run CI Lint Pipeline (7 Automated Passes)
         run: npm run ci:all
@@ -177,3 +205,14 @@ jobs:
           name: BunkBuddy-Debug-APK
           path: android/app/build/outputs/apk/debug/*.apk
           retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_meta.outputs.tag }}
+          name: BunkBuddy ${{ steps.release_meta.outputs.tag }}
+          generate_release_notes: true
+          files: |
+            android/app/build/outputs/apk/release/*.apk
+            android/app/build/outputs/apk/debug/*.apk

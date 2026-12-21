@@ -4,6 +4,12 @@ import { App as CapacitorApp } from '@capacitor/app';
 import { Browser } from '@capacitor/browser';
 import { StatusBar, Style } from '@capacitor/status-bar';
 import {
+  APP_VERSION,
+  checkForGitHubUpdate,
+  skipUpdateVersion,
+  clearSkippedUpdateVersion,
+} from './services/app-updater';
+import {
   supabase,
   resolveUserAccessFromDatabase,
   fetchStudentAttendanceFromDatabase,
@@ -159,3 +165,34 @@ if (supabase) {
 } else {
   console.info('[Supabase] Running with database schema layer. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY in .env to connect to live Supabase.');
 }
+
+async function resolveCurrentAppVersion(): Promise<string> {
+  try {
+    if ((window as any).Capacitor?.isNativePlatform?.()) {
+      const info = await CapacitorApp.getInfo();
+      if (info?.version) return info.version;
+    }
+  } catch {
+  }
+  return APP_VERSION;
+}
+
+(window as any).bunkbuddyUpdater = {
+  getCurrentVersion: resolveCurrentAppVersion,
+  checkForUpdates: async (manual = false) => {
+    const currentVersion = await resolveCurrentAppVersion();
+    return checkForGitHubUpdate({ manual, currentVersion });
+  },
+  skipVersion: skipUpdateVersion,
+  clearSkippedVersion: clearSkippedUpdateVersion,
+  openExternalUrl: async (url: string) => {
+    try {
+      if ((window as any).Capacitor?.isNativePlatform?.()) {
+        await Browser.open({ url });
+        return;
+      }
+    } catch {
+    }
+    window.open(url, '_blank', 'noopener');
+  },
+};

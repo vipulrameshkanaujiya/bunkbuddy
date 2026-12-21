@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+﻿import { describe, it, expect } from 'vitest';
 import { evaluateNMCEligibility, calculateTrackPercentage } from '../../lib/compliance/nmc';
 import { validateDataMinimization } from '../../lib/compliance/dpdp';
 
@@ -58,7 +58,7 @@ describe('DPDP Act Data Minimization', () => {
     const payload = {
       full_name: 'Vipul',
       aiims_email: 'vipul@aiims.edu',
-      roll_number: '24082',
+      roll_number: '24052',
       birth_year: 2005,
     };
     const check = validateDataMinimization(payload);

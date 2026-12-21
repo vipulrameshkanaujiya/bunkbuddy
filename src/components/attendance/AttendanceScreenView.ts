@@ -1,4 +1,4 @@
-
+﻿
 
 import { HapticsService } from '../../services/haptics';
 
@@ -721,7 +721,7 @@ export class AttendanceScreenView {
 
             const exportCsv = [
               'AIIMS Patna MBBS Batch 2026 - Academic Attendance Summary',
-              `Student: Vipul Kumar | Roll: 24082 | Generated: ${new Date().toLocaleDateString('en-IN')}`,
+              `Student: Vipul Kumar | Roll: 24052 | Generated: ${new Date().toLocaleDateString('en-IN')}`,
               '',
               'Subject,Component,Attended,Total,Percentage,NMC Requirement,Status',
               'Anatomy,Theory,25,30,83.3%,75%,Eligible',

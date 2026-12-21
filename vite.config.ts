@@ -1,5 +1,7 @@
 import { defineConfig, loadEnv, Plugin } from 'vite';
 import { GoogleGenAI } from '@google/genai';
+import fs from 'node:fs';
+import path from 'node:path';
 
 const ALLOWED_OCR_MIME_TYPES = new Set([
   'image/jpeg',
@@ -415,16 +417,30 @@ function inlineModuleScriptPlugin(): Plugin {
   };
 }
 
+function copyLandingPagePlugin(): Plugin {
+  return {
+    name: 'bunkbuddy-copy-landing',
+    closeBundle() {
+      const src = path.resolve(process.cwd(), 'index.html');
+      const dest = path.resolve(process.cwd(), 'dist', 'index.html');
+      if (fs.existsSync(src)) {
+        fs.copyFileSync(src, dest);
+      }
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '');
   return {
     root: '.',
-    plugins: [ocrApiPlugin(env.GEMINI_API_KEY || ''), inlineModuleScriptPlugin()],
+    plugins: [ocrApiPlugin(env.GEMINI_API_KEY || ''), inlineModuleScriptPlugin(), copyLandingPagePlugin()],
     build: {
       outDir: 'dist',
       emptyOutDir: true,
       target: 'es2017',
       rollupOptions: {
+        input: 'app.html',
         output: {
           format: 'iife',
           inlineDynamicImports: true,

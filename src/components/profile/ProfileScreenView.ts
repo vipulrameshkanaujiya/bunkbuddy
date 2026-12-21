@@ -1,4 +1,4 @@
-
+﻿
 
 import { HapticsService } from '../../services/haptics';
 import { StorageService } from '../../services/storage';
@@ -74,7 +74,7 @@ export class ProfileScreenView {
                 </svg>
               </button>
             </div>
-            <div style="font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:500;" id="profileRollDisplay">Roll No. 24082</div>
+            <div style="font-size:12.5px;color:var(--muted);margin-top:3px;font-weight:500;" id="profileRollDisplay">Roll No. 24052</div>
             <div style="font-size:12px;color:var(--muted);margin-top:1px;" id="profileCohortDisplay">1st Proff MBBS (2026)</div>
             <div style="font-size:11.5px;color:var(--muted);margin-top:2px;font-family:monospace,sans-serif;" id="profileEmailDisplay">vipul.mbbs24@gmail.com</div>
           </div>

@@ -1,4 +1,4 @@
-
+﻿
 
 import { createStore } from 'zustand/vanilla';
 import { UserRole } from '../../lib/auth/guards';
@@ -33,9 +33,9 @@ interface AuthState {
 }
 
 export const DEFAULT_STUDENT_VIPUL: StudentProfile = {
-  id: 'usr_vipul_24082',
+  id: 'usr_vipul_24052',
   name: 'Vipul',
-  rollNumber: '24082',
+  rollNumber: '24052',
   email: 'vipul.mbbs24@gmail.com',
   cohort: '2026',
   cohortLabel: '1st Proff MBBS (2026)',
