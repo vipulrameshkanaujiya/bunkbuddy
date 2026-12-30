@@ -182,31 +182,7 @@ jobs:
         if: always()
         run: rm -f android/app/bunkbuddy-release.keystore
 
-      - name: Upload Release APK Artifact
-        if: steps.keystore.outputs.has_keystore == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: BunkBuddy-Release-APK
-          path: android/app/build/outputs/apk/release/*.apk
-          retention-days: 30
-
-      - name: Upload Google Play AAB Artifact
-        if: steps.keystore.outputs.has_keystore == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: BunkBuddy-GooglePlay-AAB
-          path: android/app/build/outputs/bundle/release/*.aab
-          retention-days: 30
-
-      - name: Upload Debug APK Artifact
-        if: steps.keystore.outputs.has_keystore != 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: BunkBuddy-Debug-APK
-          path: android/app/build/outputs/apk/debug/*.apk
-          retention-days: 30
-
-      - name: Publish GitHub Release
+      - name: Publish GitHub Release (APK attached)
         if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
         uses: softprops/action-gh-release@v2
         with:
@@ -215,4 +191,3 @@ jobs:
           generate_release_notes: true
           files: |
             android/app/build/outputs/apk/release/*.apk
-            android/app/build/outputs/apk/debug/*.apk

@@ -116,6 +116,15 @@ export class AppOrchestrator {
       }
     });
 
+    // Check for app updates on startup (non-blocking)
+    if (typeof (window as any).bunkbuddyUpdater?.checkForUpdates === 'function') {
+      (window as any).bunkbuddyUpdater.checkForUpdates(false).then((result: any) => {
+        if (result.updateAvailable && result.isApkAsset && this.commonModals) {
+          this.commonModals.showUpdateModal(result);
+        }
+      }).catch(() => {}); // Silently fail
+    }
+
     this.switchTab('home');
   }
 

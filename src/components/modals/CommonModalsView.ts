@@ -1,6 +1,7 @@
 ﻿
 
 import { HapticsService } from '../../services/haptics';
+import { UpdateCheckResult } from '../../services/app-updater';
 
 export class CommonModalsView {
   private container: HTMLElement;
@@ -277,6 +278,28 @@ export class CommonModalsView {
       </div>
     </div>
 
+<!-- Modal: updateModal -->
+<div class="modal-backdrop hidden" id="updateModal" role="dialog" aria-modal="true" aria-labelledby="updateModalTitle">
+  <div class="modal-card" style="max-width:400px;">
+    <div style="text-align:center;padding:24px 20px 16px;">
+      <div style="width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,#0071E3,#0051D5);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;">
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      </div>
+      <h2 class="modal-title" id="updateModalTitle" style="font-size:20px;margin:0 0 8px;">Update Available</h2>
+      <p class="modal-desc" id="updateModalDesc" style="font-size:14px;color:var(--muted);margin:0 0 16px;">Version <strong id="updateNewVersion"></strong> is ready.</p>
+      <div id="updateReleaseNotes" style="font-size:12px;color:var(--text);text-align:left;background:var(--bg-hover);border:1px solid var(--border);border-radius:var(--radius);padding:12px;max-height:160px;overflow-y:auto;margin-bottom:16px;white-space:pre-wrap;"></div>
+    </div>
+    <div class="modal-actions" style="display:flex;gap:8px;justify-content:center;">
+      <button type="button" class="btn-primary" id="updateDownloadBtn" style="flex:1;min-width:120px;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-right:6px;vertical-align:middle;"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Download APK
+      </button>
+      <button type="button" class="btn-secondary" id="updateLaterBtn" style="flex:1;min-width:120px;">Later</button>
+    </div>
+    <button type="button" class="modal-close" id="updateModalClose" aria-label="Close" style="position:absolute;top:12px;right:12px;">✕</button>
+  </div>
+</div>
+
 <!-- Modal: undoToast -->
 <div class="glass-toast toast hidden" id="undoToast" role="status" aria-live="polite">
       <div class="glass-toast-content">
@@ -409,6 +432,25 @@ export class CommonModalsView {
         });
       }
     });
+
+    // Update Modal Event Bindings
+    const updateModal = document.getElementById('updateModal');
+    const updateClose = document.getElementById('updateModalClose');
+    const updateLaterBtn = document.getElementById('updateLaterBtn');
+
+    const closeUpdateModal = () => {
+      if (updateModal) updateModal.classList.add('hidden');
+    };
+
+    if (updateClose) updateClose.addEventListener('click', closeUpdateModal);
+    if (updateLaterBtn) updateLaterBtn.addEventListener('click', closeUpdateModal);
+
+    // Escape key also closes update modal
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && updateModal && !updateModal.classList.contains('hidden')) {
+        closeUpdateModal();
+      }
+    });
   }
 
   public showToast(message: string): void {
@@ -422,6 +464,29 @@ export class CommonModalsView {
     setTimeout(() => {
       toast.classList.add('hidden');
     }, 3000);
+  }
+
+  public showUpdateModal(result: UpdateCheckResult): void {
+    const modal = document.getElementById('updateModal');
+    const versionEl = document.getElementById('updateNewVersion');
+    const notesEl = document.getElementById('updateReleaseNotes');
+    const downloadBtn = document.getElementById('updateDownloadBtn');
+    if (!modal || !versionEl || !notesEl || !downloadBtn) return;
+
+    versionEl.textContent = result.latestVersion;
+    notesEl.textContent = result.releaseNotes || 'Bug fixes and improvements.';
+
+    // Store download URL and handle click
+    const downloadUrl = result.downloadUrl;
+    downloadBtn.onclick = () => {
+      HapticsService.success();
+      modal.classList.add('hidden');
+      if (typeof (window as any).bunkbuddyUpdater?.openExternalUrl === 'function') {
+        (window as any).bunkbuddyUpdater.openExternalUrl(downloadUrl);
+      }
+    };
+
+    modal.classList.remove('hidden');
   }
 
   public destroy(): void {
